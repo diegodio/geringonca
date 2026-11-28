@@ -13,10 +13,10 @@ const kChapters = [
   ('Gravidade', 'Sem motor: rampas, quedas e alavancas', 10),
   ('Cenário vivo', 'Elevadores, gangorras, portas e botões', 10),
   ('Ímãs e braços', 'Atração, repulsão e guindastes', 9),
-  ('Mestre de obras', 'Tudo junto, do jeito difícil', 8),
+  ('Mestre de obras', 'Tudo junto, do jeito difícil', 9),
 ];
 
-/// As 67 fases prontas, em ordem crescente de dificuldade, divididas em 7
+/// As 68 fases prontas, em ordem crescente de dificuldade, divididas em 7
 /// capítulos por tema. Cada fase pede uma ideia própria. As ids não seguem a
 /// ordem porque as fases mantêm a id original (o progresso salvo usa a id). Cada fase tem uma
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
@@ -876,6 +876,26 @@ List<Level> buildBuiltinLevels() => [
         doors: [R(840, 150, 25, 150)],
         buttons: [Pt(40, 500)],
         targets: Targets(t: 4.0, n: 9, c: 130),
+      ),
+      // 68
+      Level(
+        id: 'l68',
+        name: 'Obra-prima',
+        tip: 'Morro, gangorra, elevador e a porta com o botão lá atrás, com a bola solta e orçamento curto. A última obra.',
+        ground: false,
+        looseBall: true,
+        budget: 130,
+        zone: R(70, 330, 230, 170),
+        goal: R(870, 170, 120, 130),
+        ball: Pt(185, 440),
+        plats: [_s(0, 508, 430, 508)],
+        hills: [R(300, 458, 120, 50)],
+        seesaws: [_s(440, 500, 560, 500)],
+        blocks: [R(760, 300, 240, 200)],
+        lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 3.6)],
+        doors: [R(840, 150, 25, 150)],
+        buttons: [Pt(25, 500)],
+        targets: Targets(t: 9.0, n: 8, c: 120),
       ),
     ];
 

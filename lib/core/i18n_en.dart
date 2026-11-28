@@ -2,6 +2,12 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Obra-prima':
+      'Masterpiece',
+  'Morro, gangorra, elevador e a porta com o botão lá atrás, com a bola solta e orçamento curto. A última obra.':
+      'Hill, seesaw, lift and the door with the button way back, with a loose ball and a tight budget. The last build.',
+  'Fase 68, Obra-prima: a mais difícil de todas, no fim do capítulo Mestre de obras.':
+      'Level 68, Masterpiece: the hardest of them all, at the end of the Master builder chapter.',
   'Conta com o Google: entre para jogar todas as fases e guardar o progresso e as suas fases na nuvem, iguais em qualquer aparelho.':
       'Google account: sign in to play every level and keep your progress and your levels in the cloud, the same on any device.',
   'Sem conta, as 7 primeiras fases continuam abertas, com o progresso guardado no aparelho.':
