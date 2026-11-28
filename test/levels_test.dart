@@ -248,6 +248,8 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     'l87': cageB(140, 50, w: 50, half: 20),
     'l88': ([...cageB(230, 50, w: 50, half: 20).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(230, 50, w: 50, half: 20).$2),
     'l89': p(craneAt(310, 330, Pt(170, 440), l1: 20, l2: 65)),
+    // o motor anti-horário freia a descida, e a bola cai dentro do vão
+    'l101': p([wh('ccw', 130, 40, 22)]),
     // ---------- capítulo 10: Grandes obras ----------
     'l90': cageB(180, 50, w: 50, half: 20),
     'l91': ([...cageB(190, 40, w: 50, half: 20).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(190, 40, w: 50, half: 20).$2),
@@ -365,6 +367,12 @@ Map<String, Map<String, List<Part>>> tooSimple() {
     'l87': {'carrinho de exemplo': sampleFor(l['l87']!, l['l87']!.ball) ?? []},
     'l88': {'carrinho de exemplo': sampleFor(l['l88']!, l['l88']!.ball) ?? []},
     'l89': {'roda grande na bola': axle(l['l89']!, 60)},
+    'l101': {
+      'nada': [],
+      'roda livre': [wh('free', 130, 40, 28)],
+      'roda horária': [wh('cw', 130, 40, 22)],
+      'roda anti-horária grande': [wh('ccw', 130, 40, 40)],
+    },
     'l90': {'carrinho de exemplo': sampleFor(l['l90']!, l['l90']!.ball) ?? []},
     'l91': {'carrinho de exemplo': sampleFor(l['l91']!, l['l91']!.ball) ?? []},
     'l92': {'carrinho de exemplo': sampleFor(l['l92']!, l['l92']!.ball) ?? []},
@@ -382,10 +390,10 @@ Map<String, Map<String, List<Part>>> tooSimple() {
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 100 fases em 10 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(100));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 100);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(100));
+  test('são 101 fases em 10 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(101));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 101);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(101));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 
