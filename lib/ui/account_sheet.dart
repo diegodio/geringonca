@@ -12,6 +12,12 @@ import 'widgets.dart';
 
 bool _open = false;
 
+/// Login por e-mail e senha. Desligado enquanto o projeto usa o e-mail grátis do
+/// Supabase, que só entrega mensagens para a equipe do projeto (a confirmação de
+/// conta e o "esqueci minha senha" não chegariam aos jogadores). Com um serviço
+/// de e-mail próprio configurado (docs/SUPABASE.md), basta voltar para true.
+const kEmailLogin = false;
+
 /// Abre a conta numa folha de baixo. Não abre duas ao mesmo tempo.
 Future<void> showAccountSheet(BuildContext context, GameController g) async {
   final a = g.account;
@@ -263,10 +269,19 @@ class _AccountPanelState extends State<AccountPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _title(_create ? 'Criar conta' : 'Entrar'),
+        _title(kEmailLogin && _create ? 'Criar conta' : 'Entrar'),
         _sub(tr('Com uma conta você joga todas as fases (sem conta, só as {n} primeiras) e guarda o progresso e as suas fases na nuvem.', {'n': kGuestLevels})),
         // Google: um toque, sem senha e sem e-mail de confirmação
         TB(c: c, primary: true, icon: Icons.account_circle_outlined, label: 'Continuar com o Google', onTap: _busy ? null : _google),
+        if (kEmailLogin) ..._emailForm() else ...[
+          if (_busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
+          _message(),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _emailForm() => [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Row(children: [
@@ -304,7 +319,5 @@ class _AccountPanelState extends State<AccountPanel> {
           ),
         if (_busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
         _message(),
-      ],
-    );
-  }
+      ];
 }

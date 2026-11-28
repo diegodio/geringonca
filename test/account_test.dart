@@ -286,6 +286,7 @@ void main() {
     final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
     final a = Account(fb, g.progress, pushDelay: Duration.zero);
     await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: AccountPanel(account: a, c: Palette.light)))));
+    expect(find.text('Esqueci minha senha'), findsNothing, reason: 'por enquanto, só o Google');
     await t.tap(find.text('CONTINUAR COM O GOOGLE'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 50));
