@@ -14,9 +14,12 @@ const kChapters = [
   ('Cenário vivo', 'Elevadores, gangorras, portas e botões', 10),
   ('Ímãs e braços', 'Atração, repulsão e guindastes', 9),
   ('Mestre de obras', 'Tudo junto, do jeito difícil', 9),
+  ('Engrenagens', 'Tetos baixos, balsas e gangorras', 10),
+  ('Truques', 'Ímãs, guindastes, portas e relógios', 11),
+  ('Grandes obras', 'Tudo junto, até a fase 100', 11),
 ];
 
-/// As 68 fases prontas, em ordem crescente de dificuldade, divididas em 7
+/// As 100 fases prontas, em ordem crescente de dificuldade, divididas em 10
 /// capítulos por tema. Cada fase pede uma ideia própria. As ids não seguem a
 /// ordem porque as fases mantêm a id original (o progresso salvo usa a id). Cada fase tem uma
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
@@ -896,6 +899,262 @@ List<Level> buildBuiltinLevels() => [
         doors: [R(840, 150, 25, 150)],
         buttons: [Pt(25, 500)],
         targets: Targets(t: 9.0, n: 8, c: 120),
+      ),
+      // 69
+      Level(
+        id: 'l69',
+        name: 'Escadaria',
+        tip: 'Dois elevadores, um depois do outro, e a bola solta: a gaiola precisa caber nos dois.',
+        looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 60, 160, 140), ball: Pt(160, 440), blocks: [R(560, 340, 180, 160), R(780, 200, 220, 300)], lifts: [Lift(Pt(440, 508), Pt(440, 348), 200, 0), Lift(Pt(670, 340), Pt(670, 208), 200, 1.5)],
+        targets: Targets(t: 2.5, n: 6, c: 90),
+      ),
+      // 70
+      Level(
+        id: 'l70',
+        name: 'Poço com teto',
+        tip: 'O elevador afunda no poço e sobe; logo depois, um teto baixo. Nem alto demais, nem pequeno demais.',
+        looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), lifts: [Lift(Pt(520, 508), Pt(520, 340), 240, 1.5)], blocks: [R(660, 0, 140, 380)],
+        targets: Targets(t: 4.4, n: 6, c: 90),
+      ),
+      // 71
+      Level(
+        id: 'l71',
+        name: 'Ilhas com teto',
+        tip: 'Vãos no chão e um teto baixo em cima: rodas grandes passam os vãos, mas batem no teto.',
+        ground: false, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(380, 508, 520, 508), _s(600, 508, 1000, 508)], blocks: [R(300, 0, 400, 390)],
+        targets: Targets(t: 2.2, n: 5, c: 80),
+      ),
+      // 72
+      Level(
+        id: 'l72',
+        name: 'Morro com teto',
+        tip: 'Um morro comprido embaixo de um teto: a engenhoca precisa subir sem raspar em cima.',
+        zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 470), blocks: [R(330, 0, 440, 355)], hills: [R(420, 450, 260, 50)],
+        targets: Targets(t: 2.1, n: 5, c: 80),
+      ),
+      // 73
+      Level(
+        id: 'l73',
+        name: 'Morros e teto',
+        tip: 'Três morros e um teto baixo, com a bola solta: a gaiola sobe e desce sem raspar.',
+        looseBall: true, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 440), hills: [R(320, 450, 140, 50), R(480, 450, 140, 50), R(640, 450, 140, 50)], blocks: [R(300, 0, 500, 345)],
+        targets: Targets(t: 4.1, n: 6, c: 90),
+      ),
+      // 74
+      Level(
+        id: 'l74',
+        name: 'Elevador com teto',
+        tip: 'O elevador sobe até a borda, mas há um teto no caminho até ele.',
+        zone: R(40, 330, 240, 170), goal: R(830, 230, 160, 140), ball: Pt(160, 440), blocks: [R(330, 0, 300, 170), R(720, 370, 280, 130)], lifts: [Lift(Pt(520, 508), Pt(520, 378), 180, 0.5)],
+        targets: Targets(t: 4.2, n: 6, c: 90),
+      ),
+      // 75
+      Level(
+        id: 'l75',
+        name: 'Teto baixo',
+        tip: 'Um túnel baixo com um calombo no meio: só passa o que for bem baixinho.',
+        zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 470), blocks: [R(340, 0, 420, 410)], hills: [R(470, 470, 160, 30)],
+        targets: Targets(t: 2.7, n: 5, c: 80),
+      ),
+      // 76
+      Level(
+        id: 'l76',
+        name: 'Duas balsas',
+        tip: 'Duas balsas andando de lado, cada uma no seu ritmo, e a bola solta.',
+        looseBall: true, ground: false, zone: R(40, 330, 220, 170), goal: R(860, 360, 130, 140), ball: Pt(150, 440), plats: [_s(0, 508, 260, 508), _s(560, 508, 600, 508), _s(880, 508, 1000, 508)], lifts: [Lift(Pt(330, 508), Pt(490, 508), 120, 0.5), Lift(Pt(660, 508), Pt(820, 508), 120, 1)],
+        targets: Targets(t: 3.4, n: 6, c: 90),
+      ),
+      // 77
+      Level(
+        id: 'l77',
+        name: 'Gangorra tripla',
+        tip: 'Três gangorras seguidas sobre o vazio. Cada uma balança de um jeito.',
+        ground: false, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508), _s(850, 508, 1000, 508)], seesaws: [_s(300, 500, 470, 500), _s(480, 500, 650, 500), _s(660, 500, 840, 500)],
+        targets: Targets(t: 3.5, n: 6, c: 90),
+      ),
+      // 78
+      Level(
+        id: 'l78',
+        name: 'Balsa',
+        tip: 'Uma balsa atravessa o vão de lado. Chegue na hora certa, com a bola solta.',
+        looseBall: true, ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(720, 508, 1000, 508)], lifts: [Lift(Pt(390, 508), Pt(630, 508), 160, 1)],
+        targets: Targets(t: 3.4, n: 6, c: 90),
+      ),
+      // 79
+      Level(
+        id: 'l79',
+        name: 'Balsa e porta',
+        tip: 'A porta só abre com o botão lá atrás, e a balsa não espera.',
+        ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(870, 360, 120, 140), ball: Pt(240, 440), plats: [_s(0, 508, 350, 508), _s(740, 508, 1000, 508)], lifts: [Lift(Pt(430, 508), Pt(650, 508), 160, 0.5)], doors: [R(840, 340, 25, 160)], buttons: [Pt(-10, 500)],
+        targets: Targets(t: 2.2, n: 8, c: 120),
+      ),
+      // 80
+      Level(
+        id: 'l80',
+        name: 'Ilhas',
+        tip: 'Ilhas com vãos largos e a bola solta: rodas pequenas caem.',
+        ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(410, 508, 480, 508), _s(590, 508, 660, 508), _s(770, 508, 1000, 508)],
+        targets: Targets(t: 3.1, n: 6, c: 90),
+      ),
+      // 81
+      Level(
+        id: 'l81',
+        name: 'Cabo de guerra',
+        tip: 'Sem motor. Dois ímãs norte, um em cada ponta: a engenhoca para onde as forças se igualam.',
+        zone: R(80, 300, 200, 200), goal: R(420, 380, 80, 120), ball: Pt(180, 472), magnets: [FixedMag(40, 472, 'N'), FixedMag(760, 472, 'N')], allowed: _noMotor,
+        targets: Targets(t: 5.6, n: 3, c: 55),
+      ),
+      // 82
+      Level(
+        id: 'l82',
+        name: 'Balança de ímãs',
+        tip: 'Sem motor. Um ímã atrás e dois na frente: o ponto de equilíbrio não fica no meio.',
+        zone: R(80, 300, 160, 200), goal: R(340, 380, 70, 120), ball: Pt(160, 472), magnets: [FixedMag(40, 472, 'N'), FixedMag(700, 472, 'N'), FixedMag(760, 472, 'N')], allowed: _noMotor,
+        targets: Targets(t: 3.6, n: 3, c: 55),
+      ),
+      // 83
+      Level(
+        id: 'l83',
+        name: 'Muralha',
+        tip: 'Uma muralha alta entre a bola e a meta: passe por cima.',
+        zone: R(100, 200, 330, 300), goal: R(500, 360, 200, 140), ball: Pt(170, 440), blocks: [R(440, 300, 40, 200)],
+        targets: Targets(t: 3.1, n: 6, c: 75),
+      ),
+      // 84
+      Level(
+        id: 'l84',
+        name: 'Caixa, botão e elevador',
+        tip: 'A porta lá em cima abre com o botão perto do elevador. A caixa está no caminho.',
+        looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 160, 160, 140), ball: Pt(160, 440), blocks: [R(780, 300, 220, 200)], crates: [R(380, 440, 60, 60)], buttons: [Pt(700, 500)], doors: [R(780, 140, 25, 160)], lifts: [Lift(Pt(670, 508), Pt(670, 308), 180, 1)],
+        targets: Targets(t: 5.8, n: 6, c: 90),
+      ),
+      // 85
+      Level(
+        id: 'l85',
+        name: 'Degrau e porta',
+        tip: 'Um degrau alto e uma porta com o botão lá atrás.',
+        zone: R(70, 330, 260, 170), goal: R(800, 250, 180, 140), ball: Pt(200, 440), blocks: [R(560, 390, 440, 110)], doors: [R(760, 220, 25, 170)], buttons: [Pt(25, 500)],
+        targets: Targets(t: 4.4, n: 7, c: 110),
+      ),
+      // 86
+      Level(
+        id: 'l86',
+        name: 'Ponte de gangorras',
+        tip: 'Duas gangorras seguidas sobre o vazio: a primeira vira, a segunda também.',
+        ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(780, 508, 1000, 508)], seesaws: [_s(310, 500, 530, 500), _s(550, 500, 770, 500)],
+        targets: Targets(t: 3.2, n: 6, c: 90),
+      ),
+      // 87
+      Level(
+        id: 'l87',
+        name: 'Portão-relógio',
+        tip: 'A porta no alto abre e fecha sozinha. O elevador tem o seu ritmo: combine os dois.',
+        looseBall: true, zone: R(40, 330, 240, 170), goal: R(870, 160, 120, 140), ball: Pt(160, 440), blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 1)], doors: [R(840, 140, 25, 160)],
+        targets: Targets(t: 11.1, n: 6, c: 90),
+      ),
+      // 88
+      Level(
+        id: 'l88',
+        name: 'Gangorra e porta',
+        tip: 'Uma gangorra longa sobre o vazio e uma porta com o botão lá atrás.',
+        ground: false, looseBall: true, zone: R(70, 330, 260, 170), goal: R(860, 360, 130, 140), ball: Pt(200, 440), plats: [_s(0, 508, 350, 508), _s(700, 508, 1000, 508)], seesaws: [_s(360, 500, 690, 500)], doors: [R(830, 340, 25, 160)], buttons: [Pt(25, 500)],
+        targets: Targets(t: 4.8, n: 8, c: 120),
+      ),
+      // 89
+      Level(
+        id: 'l89',
+        name: 'Muralha com teto',
+        tip: 'A muralha de novo, mas agora com um teto: o braço não pode subir muito.',
+        zone: R(100, 200, 330, 300), goal: R(500, 360, 200, 140), ball: Pt(170, 440), blocks: [R(440, 300, 40, 200), R(100, 0, 500, 150)],
+        targets: Targets(t: 10.1, n: 6, c: 75),
+      ),
+      // 90
+      Level(
+        id: 'l90',
+        name: 'Ilhas e elevador',
+        tip: 'Uma ilha no meio do vazio e o elevador até o alto, com a bola solta.',
+        ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(370, 508, 520, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 2)],
+        targets: Targets(t: 4.6, n: 6, c: 90),
+      ),
+      // 91
+      Level(
+        id: 'l91',
+        name: 'Escadaria e porta',
+        tip: 'Dois elevadores e, lá no alto, uma porta com o botão lá atrás.',
+        looseBall: true, zone: R(70, 330, 240, 170), goal: R(870, 60, 120, 140), ball: Pt(200, 440), blocks: [R(560, 340, 180, 160), R(780, 200, 220, 300)], lifts: [Lift(Pt(440, 508), Pt(440, 348), 200, 0), Lift(Pt(670, 340), Pt(670, 208), 200, 1)], doors: [R(840, 40, 25, 160)], buttons: [Pt(25, 500)],
+        targets: Targets(t: 4.1, n: 8, c: 120),
+      ),
+      // 92
+      Level(
+        id: 'l92',
+        name: 'Gangorra e elevador',
+        tip: 'Uma gangorra sobre o vazio leva até o elevador.',
+        looseBall: true, ground: false, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508)], seesaws: [_s(310, 500, 530, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 1)],
+        targets: Targets(t: 6.4, n: 6, c: 90),
+      ),
+      // 93
+      Level(
+        id: 'l93',
+        name: 'Balsa e elevador',
+        tip: 'A balsa leva até o elevador; o elevador leva até a meta.',
+        ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(870, 160, 120, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 120, 0.5), Lift(Pt(660, 508), Pt(660, 308), 180, 1)],
+        targets: Targets(t: 6.3, n: 6, c: 90),
+      ),
+      // 94
+      Level(
+        id: 'l94',
+        name: 'Duas balsas e porta',
+        tip: 'Duas balsas fora de ritmo e uma porta com o botão lá atrás.',
+        ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 360, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(620, 508, 660, 508), _s(920, 508, 1000, 508)], lifts: [Lift(Pt(410, 508), Pt(550, 508), 120, 0.5), Lift(Pt(720, 508), Pt(860, 508), 120, 0.5)], doors: [R(870, 340, 20, 160)], buttons: [Pt(-10, 500)],
+        targets: Targets(t: 4.3, n: 8, c: 120),
+      ),
+      // 95
+      Level(
+        id: 'l95',
+        name: 'Ilhas e balsa',
+        tip: 'Uma ilha pequena e, depois, uma balsa: pule para ela na hora certa.',
+        ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508), _s(380, 508, 480, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(560, 508), Pt(780, 508), 140, 1)],
+        targets: Targets(t: 3.4, n: 6, c: 90),
+      ),
+      // 96
+      Level(
+        id: 'l96',
+        name: 'Escadaria tripla',
+        tip: 'Três elevadores, cada um mais estreito e mais alto que o anterior.',
+        looseBall: true, zone: R(40, 330, 220, 170), goal: R(880, 40, 110, 120), ball: Pt(150, 440), blocks: [R(450, 380, 140, 120), R(680, 260, 140, 240), R(880, 160, 120, 340)], lifts: [Lift(Pt(360, 508), Pt(360, 388), 160, 0), Lift(Pt(635, 380), Pt(635, 268), 80, 1), Lift(Pt(850, 260), Pt(850, 168), 60, 1.5)],
+        targets: Targets(t: 5.0, n: 6, c: 90),
+      ),
+      // 97
+      Level(
+        id: 'l97',
+        name: 'Morro e balsa',
+        tip: 'Suba o morro e desça direto na balsa, com a bola solta.',
+        ground: false, looseBall: true, zone: R(40, 330, 220, 170), goal: R(840, 360, 150, 140), ball: Pt(150, 440), plats: [_s(0, 508, 420, 508), _s(760, 508, 1000, 508)], hills: [R(270, 460, 140, 48)], lifts: [Lift(Pt(500, 508), Pt(680, 508), 140, 1)],
+        targets: Targets(t: 4.4, n: 6, c: 90),
+      ),
+      // 98
+      Level(
+        id: 'l98',
+        name: 'Balsa e gangorra',
+        tip: 'Da balsa para a gangorra, e da gangorra para a meta.',
+        ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 280, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 140, 1)], seesaws: [_s(610, 500, 850, 500)],
+        targets: Targets(t: 5.7, n: 6, c: 90),
+      ),
+      // 99
+      Level(
+        id: 'l99',
+        name: 'Gangorra com teto',
+        tip: 'A ponte de gangorras de novo, agora com um teto baixo em cima.',
+        ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(780, 508, 1000, 508)], seesaws: [_s(310, 500, 530, 500), _s(550, 500, 770, 500)], blocks: [R(320, 0, 440, 380)],
+        targets: Targets(t: 4.7, n: 5, c: 80),
+      ),
+      // 100
+      Level(
+        id: 'l100',
+        name: 'Centenário',
+        tip: 'Fase 100: gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!',
+        ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 160, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(560, 508, 600, 508)], seesaws: [_s(350, 500, 550, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(670, 508), Pt(670, 308), 160, 1.5)], doors: [R(860, 140, 25, 160)], buttons: [Pt(-10, 500)],
+        targets: Targets(t: 5.6, n: 8, c: 120),
       ),
     ];
 
