@@ -59,8 +59,10 @@ function cacheDe(url) {
 
 async function responde(req) {
   const nome = cacheDe(req.url);
-  // a página (qualquer endereço da pasta, com ou sem #link) vem do index guardado
-  const navega = req.mode === 'navigate';
+  // a página (qualquer endereço da pasta, com ou sem #link) vem do index guardado;
+  // outras páginas .html (como a de privacidade) vêm delas mesmas
+  const pag = req.url.slice(BASE.length).split(/[?#]/)[0];
+  const navega = req.mode === 'navigate' && !(pag.endsWith('.html') && pag !== 'index.html');
   const achado = navega
     ? await caches.match('./', { ignoreSearch: true }) || await caches.match('index.html', { ignoreSearch: true })
     : await caches.match(req);

@@ -12,6 +12,12 @@ import 'widgets.dart';
 
 bool _open = false;
 
+/// Login por e-mail e senha. Desligado enquanto o projeto usa o e-mail grátis do
+/// Supabase, que só entrega mensagens para a equipe do projeto (a confirmação de
+/// conta e o "esqueci minha senha" não chegariam aos jogadores). Com um serviço
+/// de e-mail próprio configurado (docs/SUPABASE.md), basta voltar para true.
+const kEmailLogin = false;
+
 /// Abre a conta numa folha de baixo. Não abre duas ao mesmo tempo.
 Future<void> showAccountSheet(BuildContext context, GameController g) async {
   final a = g.account;
@@ -74,6 +80,12 @@ class _AccountPanelState extends State<AccountPanel> {
     await f();
     if (mounted) setState(() => _busy = false);
   }
+
+  /// Na web a página vai para o Google e volta conectada; aqui só aparecem os erros.
+  Future<void> _google() => _run(() async {
+    final err = await a.signInWithGoogle();
+    if (err != null && mounted) setState(() => _error = tr(err));
+  });
 
   bool _validEmail() => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim());
 
@@ -257,8 +269,30 @@ class _AccountPanelState extends State<AccountPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _title(_create ? 'Criar conta' : 'Entrar'),
+        _title(kEmailLogin && _create ? 'Criar conta' : 'Entrar'),
         _sub(tr('Com uma conta você joga todas as fases (sem conta, só as {n} primeiras) e guarda o progresso e as suas fases na nuvem.', {'n': kGuestLevels})),
+        // Google: um toque, sem senha e sem e-mail de confirmação
+        TB(c: c, primary: true, icon: Icons.account_circle_outlined, label: 'Continuar com o Google', onTap: _busy ? null : _google),
+        if (kEmailLogin) ..._emailForm() else ...[
+          if (_busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
+          _message(),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _emailForm() => [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(children: [
+            Expanded(child: Divider(color: c.line)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(tr('ou com e-mail'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+            ),
+            Expanded(child: Divider(color: c.line)),
+          ]),
+        ),
         SegmentedButton<bool>(
           segments: [
             ButtonSegment(value: false, label: Text(tr('Entrar'))),
@@ -277,7 +311,7 @@ class _AccountPanelState extends State<AccountPanel> {
         if (_create) _field(_name, 'Nome', Icons.person_outline, hints: const [AutofillHints.nickname]),
         _field(_email, 'E-mail', Icons.mail_outline, type: TextInputType.emailAddress, hints: const [AutofillHints.email]),
         _field(_pass, 'Senha', Icons.lock_outline, password: true, hints: [_create ? AutofillHints.newPassword : AutofillHints.password]),
-        TB(c: c, primary: true, label: _create ? 'Criar conta' : 'Entrar', onTap: _busy ? null : _submit),
+        TB(c: c, label: _create ? 'Criar conta' : 'Entrar', onTap: _busy ? null : _submit),
         if (!_create)
           Align(
             alignment: Alignment.centerLeft,
@@ -285,7 +319,5 @@ class _AccountPanelState extends State<AccountPanel> {
           ),
         if (_busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
         _message(),
-      ],
-    );
-  }
+      ];
 }

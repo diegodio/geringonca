@@ -2,6 +2,18 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Conta com o Google: entre para jogar todas as fases e guardar o progresso e as suas fases na nuvem, iguais em qualquer aparelho.':
+      'Google account: sign in to play every level and keep your progress and your levels in the cloud, the same on any device.',
+  'Sem conta, as 7 primeiras fases continuam abertas, com o progresso guardado no aparelho.':
+      'Without an account, the first 7 levels stay open, with progress saved on the device.',
+  'Página de política de privacidade.':
+      'Privacy policy page.',
+  'Continuar com o Google':
+      'Continue with Google',
+  'ou com e-mail':
+      'or with email',
+  'Não deu para abrir o login do Google. Tente de novo.':
+      'Could not open Google sign-in. Please try again.',
   'O pingo do I no logotipo do menu fica parado: o menu quase não gasta bateria.':
       'The dot on the I in the menu logo stays still: the menu barely uses any battery.',
   'Abrir um link de compartilhamento com o jogo já aberto leva direto à fase.':

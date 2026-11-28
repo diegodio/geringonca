@@ -69,6 +69,27 @@ No GitHub, no repositório `diegodio/geringonca`:
 Pronto: no menu aparece o botão da conta, e sem conta só as 7 primeiras fases
 ficam abertas.
 
+## Entrar com o Google
+
+O botão "Continuar com o Google" usa o login do Google do próprio Supabase.
+Não precisa de e-mail de confirmação nem de senha.
+
+1. Em https://console.cloud.google.com, crie um projeto (ou use um que já
+   tenha) e abra **APIs e serviços → Tela de permissão OAuth** (ou "Google
+   Auth Platform"). Tipo **Externo**, nome do app `Geringonça`, seu e-mail
+   de suporte. Publique o app (status "Em produção") para qualquer conta
+   Google poder entrar.
+2. **Clientes → Criar cliente → Aplicativo da Web**:
+   - **Origens JavaScript autorizadas**: `https://diegodio.github.io`
+   - **URIs de redirecionamento autorizados**:
+     `https://kphgpybhubdluhjdresk.supabase.co/auth/v1/callback`
+3. Copie o **ID do cliente** e a **Chave secreta do cliente**.
+4. No Supabase: **Authentication → Sign In / Providers → Google**: ligue,
+   cole o ID e a chave secreta e salve.
+
+O jogo volta para a página certa porque o passo 3 da seção de e-mail já põe
+`https://diegodio.github.io/geringonca/**` nas Redirect URLs.
+
 ## Rodar no computador
 
 ```
