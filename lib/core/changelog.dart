@@ -14,6 +14,15 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.27.00',
+    date: '2026-11-28',
+    items: [
+      'Conta com o Google: entre para jogar todas as fases e guardar o progresso e as suas fases na nuvem, iguais em qualquer aparelho.',
+      'Sem conta, as 7 primeiras fases continuam abertas, com o progresso guardado no aparelho.',
+      'Página de política de privacidade.',
+    ],
+  ),
+  (
     version: '0.26.01',
     date: '2026-11-20',
     items: ['O pingo do I no logotipo do menu fica parado: o menu quase não gasta bateria.'],
