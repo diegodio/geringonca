@@ -2,6 +2,160 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Muralha':
+      'Rampart',
+  'Muralha com teto':
+      'Rampart under a ceiling',
+  'Ponte de gangorras':
+      'Seesaw bridge',
+  'A muralha de novo, mas agora com um teto: o braço não pode subir muito.':
+      'The rampart again, but now with a ceiling: the arm cannot go up much.',
+  'Uma muralha alta entre a bola e a meta: passe por cima.':
+      'A tall rampart between the ball and the goal: go over it.',
+  'A ponte de gangorras de novo, agora com um teto baixo em cima.':
+      'The seesaw bridge again, now with a low ceiling above.',
+  'Escadaria':
+      'Staircase',
+  'Poço com teto':
+      'Pit with a ceiling',
+  'Ilhas com teto':
+      'Islands under a ceiling',
+  'Morro com teto':
+      'Hill under a ceiling',
+  'Morros e teto':
+      'Hills and a ceiling',
+  'Elevador com teto':
+      'Lift under a ceiling',
+  'Teto baixo':
+      'Low ceiling',
+  'Duas balsas':
+      'Two ferries',
+  'Gangorra tripla':
+      'Triple seesaw',
+  'Balsa':
+      'Ferry',
+  'Balsa e porta':
+      'Ferry and door',
+  'Ilhas':
+      'Islands',
+  'Cabo de guerra':
+      'Tug of war',
+  'Balança de ímãs':
+      'Magnet scale',
+  'Muro':
+      'Wall',
+  'Caixa, botão e elevador':
+      'Crate, button and lift',
+  'Degrau e porta':
+      'Step and door',
+  'Gangorra dupla':
+      'Double seesaw',
+  'Portão-relógio':
+      'Clock gate',
+  'Gangorra e porta':
+      'Seesaw and door',
+  'Muro com teto':
+      'Wall under a ceiling',
+  'Ilhas e elevador':
+      'Islands and lift',
+  'Escadaria e porta':
+      'Staircase and door',
+  'Gangorra e elevador':
+      'Seesaw and lift',
+  'Balsa e elevador':
+      'Ferry and lift',
+  'Duas balsas e porta':
+      'Two ferries and a door',
+  'Ilhas e balsa':
+      'Islands and ferry',
+  'Escadaria tripla':
+      'Triple staircase',
+  'Morro e balsa':
+      'Hill and ferry',
+  'Balsa e gangorra':
+      'Ferry and seesaw',
+  'Gangorra com teto':
+      'Seesaw under a ceiling',
+  'Centenário':
+      'Centennial',
+  'Dois elevadores, um depois do outro, e a bola solta: a gaiola precisa caber nos dois.':
+      'Two lifts, one after the other, and a loose ball: the cage has to fit on both.',
+  'O elevador afunda no poço e sobe; logo depois, um teto baixo. Nem alto demais, nem pequeno demais.':
+      'The lift sinks into the pit and rises; right after it, a low ceiling. Not too tall, not too small.',
+  'Vãos no chão e um teto baixo em cima: rodas grandes passam os vãos, mas batem no teto.':
+      'Gaps in the floor and a low ceiling above: big wheels cross the gaps but hit the ceiling.',
+  'Um morro comprido embaixo de um teto: a engenhoca precisa subir sem raspar em cima.':
+      'A long hill under a ceiling: the contraption has to climb without scraping the top.',
+  'Três morros e um teto baixo, com a bola solta: a gaiola sobe e desce sem raspar.':
+      'Three hills and a low ceiling, with a loose ball: the cage goes up and down without scraping.',
+  'O elevador sobe até a borda, mas há um teto no caminho até ele.':
+      'The lift goes up to the ledge, but there is a ceiling on the way to it.',
+  'Um túnel baixo com um calombo no meio: só passa o que for bem baixinho.':
+      'A low tunnel with a bump in the middle: only something really short gets through.',
+  'Duas balsas andando de lado, cada uma no seu ritmo, e a bola solta.':
+      'Two ferries moving sideways, each at its own pace, and a loose ball.',
+  'Três gangorras seguidas sobre o vazio. Cada uma balança de um jeito.':
+      'Three seesaws in a row over the void. Each one tips its own way.',
+  'Uma balsa atravessa o vão de lado. Chegue na hora certa, com a bola solta.':
+      'A ferry crosses the gap sideways. Arrive at the right time, with a loose ball.',
+  'A porta só abre com o botão lá atrás, e a balsa não espera.':
+      'The door only opens with the button way back, and the ferry does not wait.',
+  'Ilhas com vãos largos e a bola solta: rodas pequenas caem.':
+      'Islands with wide gaps and a loose ball: small wheels fall in.',
+  'Sem motor. Dois ímãs norte, um em cada ponta: a engenhoca para onde as forças se igualam.':
+      'No motor. Two north magnets, one at each end: the contraption stops where the forces even out.',
+  'Sem motor. Um ímã atrás e dois na frente: o ponto de equilíbrio não fica no meio.':
+      'No motor. One magnet behind and two in front: the balance point is not in the middle.',
+  'Um muro alto entre a bola e a meta: passe por cima.':
+      'A tall wall between the ball and the goal: go over it.',
+  'A porta lá em cima abre com o botão perto do elevador. A caixa está no caminho.':
+      'The door up top opens with the button near the lift. The crate is in the way.',
+  'Um degrau alto e uma porta com o botão lá atrás.':
+      'A tall step and a door with the button way back.',
+  'Duas gangorras seguidas sobre o vazio: a primeira vira, a segunda também.':
+      'Two seesaws in a row over the void: the first tips, so does the second.',
+  'A porta no alto abre e fecha sozinha. O elevador tem o seu ritmo: combine os dois.':
+      'The door up top opens and closes on its own. The lift has its own pace: match them.',
+  'Uma gangorra longa sobre o vazio e uma porta com o botão lá atrás.':
+      'A long seesaw over the void and a door with the button way back.',
+  'O muro alto de novo, mas agora com um teto: o braço não pode subir muito.':
+      'The tall wall again, but now with a ceiling: the arm cannot go up much.',
+  'Uma ilha no meio do vazio e o elevador até o alto, com a bola solta.':
+      'An island in the void and the lift up high, with a loose ball.',
+  'Dois elevadores e, lá no alto, uma porta com o botão lá atrás.':
+      'Two lifts and, way up top, a door with the button way back.',
+  'Uma gangorra sobre o vazio leva até o elevador.':
+      'A seesaw over the void leads to the lift.',
+  'A balsa leva até o elevador; o elevador leva até a meta.':
+      'The ferry takes you to the lift; the lift takes you to the goal.',
+  'Duas balsas fora de ritmo e uma porta com o botão lá atrás.':
+      'Two ferries out of step and a door with the button way back.',
+  'Uma ilha pequena e, depois, uma balsa: pule para ela na hora certa.':
+      'A small island and then a ferry: jump onto it at the right moment.',
+  'Três elevadores, cada um mais estreito e mais alto que o anterior.':
+      'Three lifts, each one narrower and higher than the last.',
+  'Suba o morro e desça direto na balsa, com a bola solta.':
+      'Climb the hill and drop straight onto the ferry, with a loose ball.',
+  'Da balsa para a gangorra, e da gangorra para a meta.':
+      'From the ferry to the seesaw, and from the seesaw to the goal.',
+  'As duas gangorras de novo, agora com um teto baixo em cima.':
+      'The two seesaws again, now with a low ceiling above.',
+  'Fase 100: gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!':
+      'Level 100: seesaw, lift and the door with the button way back, with a loose ball. Congratulations on making it this far!',
+  'Engrenagens':
+      'Gears',
+  'Tetos baixos, balsas e gangorras':
+      'Low ceilings, ferries and seesaws',
+  'Truques':
+      'Tricks',
+  'Ímãs, guindastes, portas e relógios':
+      'Magnets, cranes, doors and clocks',
+  'Grandes obras':
+      'Great works',
+  'Tudo junto, até a fase 100':
+      'Everything together, up to level 100',
+  '32 fases novas, até a fase 100, em três capítulos: Engrenagens, Truques e Grandes obras.':
+      '32 new levels, up to level 100, in three chapters: Gears, Tricks and Great works.',
   'Obra-prima':
       'Masterpiece',
   'Morro, gangorra, elevador e a porta com o botão lá atrás, com a bola solta e orçamento curto. A última obra.':
@@ -154,8 +308,6 @@ const kEn = <String, String>{
       'Elevator and tunnel',
   'No alto do bloco o teto é baixo: só passa uma engenhoca pequena.':
       'On top of the block the ceiling is low: only a small contraption gets through.',
-  'Gangorra dupla':
-      'Double seesaw',
   'Duas gangorras seguidas sobre o vazio. Devagar, elas não viram a tempo.':
       'Two seesaws in a row over the void. Too slow and they won\'t tip in time.',
   'Na hora certa':
@@ -934,8 +1086,6 @@ const kEn = <String, String>{
       'Fill the pit',
   'O buraco é largo e fundo demais. Empurre a caixa para dentro dele e passe por cima.':
       'The pit is too wide and too deep. Push the crate into it and drive over.',
-  'Muro':
-      'Wall',
   'Arrastada pelo chão, a bola não sobe o muro. Leve-a no alto, entre duas rodas grandes.':
       'Dragged along the ground, the ball won\'t get up the wall. Carry it up high, between two big wheels.',
   'Antena':

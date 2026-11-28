@@ -225,6 +225,41 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     'l50': ([rod(420, 488, 560, 488), ...cage50, wh('ccw', 160, 472, 24), rod(160, 472, 165, 430, 'water')], ball50),
     // gaiola de rodas médias na medida certa para o morro e a gangorra; o rolo volta ao botão
     'l68': ([...cageB(200, 40, w: 60, half: 30).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(200, 40, w: 60, half: 30).$2),
+    // ---------- capítulo 8: Engrenagens ----------
+    'l69': cageB(160, 60, w: 60, half: 30),
+    'l70': cageB(180, 40, w: 60, half: 30),
+    'l71': ([wh('cw', 140, 460, 40), wh('cw', 240, 460, 40), rod(140, 460, 240, 460), rod(140, 460, 190, 410), rod(190, 410, 240, 460)], Pt(190, 410)),
+    'l72': ([wh('cw', 140, 460, 40), wh('cw', 240, 460, 40), rod(140, 460, 240, 460), rod(140, 460, 190, 410), rod(190, 410, 240, 460)], Pt(190, 410)),
+    'l73': cageB(160, 40, w: 50, half: 20),
+    'l74': cageB(160, 50, w: 50, half: 20),
+    'l75': ([wh('cw', 140, 472, 28), wh('cw', 240, 472, 28), rod(140, 472, 240, 472), rod(140, 472, 190, 446), rod(190, 446, 240, 472)], Pt(190, 446)),
+    'l76': cageB(140, 50, w: 50, half: 20),
+    'l77': cageB(180, 50, w: 50, half: 20),
+    'l78': cageB(160, 60, w: 60, half: 30),
+    // ---------- capítulo 9: Truques ----------
+    'l79': ([...cageB(200, 50, w: 60, half: 30).$1, wh('ccw', 70, 476, 24), rod(70, 476, 75, 434, 'water')], cageB(200, 50, w: 60, half: 30).$2),
+    'l80': cageB(160, 60, w: 50, half: 20),
+    'l81': ([wh('free', 180, 478, 22), Part.mag('N', Pt(108, 478)), rod(180, 478, 108, 478)], Pt(180, 478)),
+    'l82': ([wh('free', 160, 478, 22), Part.mag('N', Pt(112, 478)), rod(160, 478, 112, 478)], Pt(160, 478)),
+    'l83': p(craneAt(310, 300, Pt(170, 440), l1: -30, l2: 95)),
+    'l84': cageB(140, 50, w: 50, half: 20),
+    'l85': ([wh('cw', 170, 460, 40), wh('cw', 270, 460, 40), rod(170, 460, 270, 460), rod(170, 460, 220, 434), rod(220, 434, 270, 460), wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], Pt(220, 434)),
+    'l86': cageB(160, 50, w: 70, half: 40),
+    'l87': cageB(140, 50, w: 50, half: 20),
+    'l88': ([...cageB(230, 50, w: 50, half: 20).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(230, 50, w: 50, half: 20).$2),
+    'l89': p(craneAt(310, 330, Pt(170, 440), l1: 20, l2: 65)),
+    // ---------- capítulo 10: Grandes obras ----------
+    'l90': cageB(180, 50, w: 50, half: 20),
+    'l91': ([...cageB(190, 40, w: 50, half: 20).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(190, 40, w: 50, half: 20).$2),
+    'l92': cageB(160, 40, w: 80, half: 50),
+    'l93': cageB(160, 60, w: 50, half: 20),
+    'l94': ([...cageB(220, 50, w: 60, half: 30).$1, wh('ccw', 70, 476, 24), rod(70, 476, 75, 434, 'water')], cageB(220, 50, w: 60, half: 30).$2),
+    'l95': cageB(180, 50, w: 50, half: 20),
+    'l96': cageB(160, 50, w: 50, half: 20),
+    'l97': cageB(160, 50, w: 50, half: 20),
+    'l98': cageB(140, 50, w: 50, half: 20),
+    'l99': ([wh('cw', 80, 460, 40), wh('cw', 240, 460, 40), rod(80, 460, 240, 460), rod(80, 460, 160, 434), rod(160, 434, 240, 460)], Pt(160, 434)),
+    'l100': ([...cageB(240, 40, w: 60, half: 30).$1, wh('ccw', 70, 476, 24), rod(70, 476, 75, 434, 'water')], cageB(240, 40, w: 60, half: 30).$2),
   };
 }
 
@@ -309,16 +344,48 @@ Map<String, Map<String, List<Part>>> tooSimple() {
       'gaiola de rodas pequenas': [...cageB(200, 28, w: 60, half: 30).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')],
       'só o rolo do botão': [wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')],
     },
+    'l69': {'carrinho de exemplo': sampleFor(l['l69']!, l['l69']!.ball) ?? []},
+    'l70': {'carrinho de exemplo': sampleFor(l['l70']!, l['l70']!.ball) ?? []},
+    'l71': {'roda grande na bola': axle(l['l71']!, 60)},
+    'l72': {'roda grande na bola': axle(l['l72']!, 60)},
+    'l73': {'carrinho de exemplo': sampleFor(l['l73']!, l['l73']!.ball) ?? []},
+    'l74': {'roda grande na bola': axle(l['l74']!, 60)},
+    'l75': {'roda grande na bola': axle(l['l75']!, 60)},
+    'l76': {'carrinho de exemplo': sampleFor(l['l76']!, l['l76']!.ball) ?? []},
+    'l77': {'roda grande na bola': axle(l['l77']!, 60)},
+    'l78': {'carrinho de exemplo': sampleFor(l['l78']!, l['l78']!.ball) ?? []},
+    'l79': {'carrinho de exemplo': sampleFor(l['l79']!, l['l79']!.ball) ?? []},
+    'l80': {'carrinho de exemplo': sampleFor(l['l80']!, l['l80']!.ball) ?? []},
+    'l81': {'roda livre sem ímã': [wh('free', 180, 472, 28)], 'ímã sul atrás': [wh('free', 180, 472, 28), Part.mag('S', Pt(126, 472)), rod(180, 472, 126, 472)]},
+    'l82': {'roda livre sem ímã': [wh('free', 160, 472, 28)], 'ímã sul atrás': [wh('free', 160, 472, 28), Part.mag('S', Pt(106, 472)), rod(160, 472, 106, 472)]},
+    'l83': {'roda grande na bola': axle(l['l83']!, 60)},
+    'l84': {'carrinho de exemplo': sampleFor(l['l84']!, l['l84']!.ball) ?? []},
+    'l85': {'roda grande na bola': axle(l['l85']!, 60)},
+    'l86': {'roda grande na bola': axle(l['l86']!, 60)},
+    'l87': {'carrinho de exemplo': sampleFor(l['l87']!, l['l87']!.ball) ?? []},
+    'l88': {'carrinho de exemplo': sampleFor(l['l88']!, l['l88']!.ball) ?? []},
+    'l89': {'roda grande na bola': axle(l['l89']!, 60)},
+    'l90': {'carrinho de exemplo': sampleFor(l['l90']!, l['l90']!.ball) ?? []},
+    'l91': {'carrinho de exemplo': sampleFor(l['l91']!, l['l91']!.ball) ?? []},
+    'l92': {'carrinho de exemplo': sampleFor(l['l92']!, l['l92']!.ball) ?? []},
+    'l93': {'carrinho de exemplo': sampleFor(l['l93']!, l['l93']!.ball) ?? []},
+    'l94': {'carrinho de exemplo': sampleFor(l['l94']!, l['l94']!.ball) ?? []},
+    'l95': {'carrinho de exemplo': sampleFor(l['l95']!, l['l95']!.ball) ?? []},
+    'l96': {'carrinho de exemplo': sampleFor(l['l96']!, l['l96']!.ball) ?? []},
+    'l97': {'carrinho de exemplo': sampleFor(l['l97']!, l['l97']!.ball) ?? []},
+    'l98': {'carrinho de exemplo': sampleFor(l['l98']!, l['l98']!.ball) ?? []},
+    'l99': {'roda grande na bola': axle(l['l99']!, 60)},
+    'l100': {'carrinho de exemplo': sampleFor(l['l100']!, l['l100']!.ball) ?? []},
   };
 }
 
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 68 fases em 7 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(68));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 68);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(68));
+  test('são 100 fases em 10 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(100));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 100);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(100));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 
