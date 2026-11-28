@@ -223,6 +223,8 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     'l40': ([...cageB(290, 28, w: 70).$1, wh('ccw', 176, 476, 24), rod(176, 476, 181, 434, 'water')], cageB(290, 28, w: 70).$2),
     'l49': p([rod(420, 488, 560, 488), wh('cw', 330, 440, 60), wh('ccw', 140, 472, 24), rod(140, 472, 145, 430, 'water')]),
     'l50': ([rod(420, 488, 560, 488), ...cage50, wh('ccw', 160, 472, 24), rod(160, 472, 165, 430, 'water')], ball50),
+    // gaiola de rodas médias na medida certa para o morro e a gangorra; o rolo volta ao botão
+    'l68': ([...cageB(200, 40, w: 60, half: 30).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(200, 40, w: 60, half: 30).$2),
   };
 }
 
@@ -300,16 +302,23 @@ Map<String, Map<String, List<Part>>> tooSimple() {
       'roda grande': axle(l['l65']!, 60),
     },
     'l66': {'roda grande': axle(l['l66']!, 60), 'carrinho de exemplo': sampleFor(l['l66']!, l['l66']!.ball)!},
+    'l68': {
+      // sem o rolo, a porta continua fechada
+      'gaiola sem o rolo do botão': cageB(200, 40, w: 60, half: 30).$1,
+      // rodas pequenas não sobem o morro
+      'gaiola de rodas pequenas': [...cageB(200, 28, w: 60, half: 30).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')],
+      'só o rolo do botão': [wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')],
+    },
   };
 }
 
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 67 fases em 7 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(67));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 67);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(67));
+  test('são 68 fases em 7 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(68));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 68);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(68));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 
