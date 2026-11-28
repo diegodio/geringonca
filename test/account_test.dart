@@ -1,14 +1,17 @@
 // Conta e nuvem sem internet: um servidor falso, em memória, no lugar do Supabase.
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geringonca/core/levels.dart';
 import 'package:geringonca/game/account.dart';
 import 'package:geringonca/game/controller.dart';
+import 'package:geringonca/game/palette.dart';
 import 'package:geringonca/game/progress.dart';
 import 'package:geringonca/game/progress_sync.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/net/backend.dart';
+import 'package:geringonca/ui/account_sheet.dart';
 
 class FakeBackend implements Backend {
   final _ctl = StreamController<({AccountUser? user, bool recovery})>.broadcast();
@@ -45,6 +48,18 @@ class FakeBackend implements Backend {
     final a = accounts[email];
     if (a == null || a.password != password) throw const BackendError('E-mail ou senha incorretos.');
     user = AccountUser('u-$email', email, a.name);
+    _ctl.add((user: user, recovery: false));
+  }
+
+  /// Conta Google que o "Google" deste teste devolve.
+  ({String email, String name})? google;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    _check();
+    final g = google;
+    if (g == null) throw const BackendError('Login com o Google cancelado.');
+    user = AccountUser('u-${g.email}', g.email, g.name);
     _ctl.add((user: user, recovery: false));
   }
 
@@ -173,6 +188,36 @@ void main() {
       expect(g.progress.needsAccount(kBuiltin[kGuestLevels].id!), isTrue);
     });
 
+    test('entrar com o Google libera as fases e junta o progresso com a nuvem', () async {
+      final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
+      fb.progressOf['u-ana@gmail.com'] = {
+        'done': ['l8'],
+      };
+      final g = GameController(Store(null));
+      g.progress.recordWin(kBuiltin.first, 2, sampleFor(kBuiltin.first, kBuiltin.first.ball)!, kBuiltin.first.ball);
+      final a = Account(fb, g.progress, pushDelay: Duration.zero)..addListener(g.refresh);
+      expect(g.progress.needsAccount(kBuiltin[kGuestLevels].id!), isTrue);
+      expect(await a.signInWithGoogle(), isNull);
+      await settle();
+      expect(a.signedIn, isTrue);
+      expect(a.user!.name, 'Ana Souza');
+      expect(g.progress.needsAccount(kBuiltin[kGuestLevels].id!), isFalse);
+      expect(g.progress.isDone('l8'), isTrue, reason: 'veio da nuvem');
+      expect((fb.progressOf['u-ana@gmail.com']!['done'] as List).toSet(), {'l1', 'l8'}, reason: 'foi para a nuvem');
+    });
+
+    test('login com o Google cancelado ou sem internet avisa e continua sem conta', () async {
+      final g = GameController(Store(null));
+      final fb = FakeBackend();
+      final a = Account(fb, g.progress);
+      expect(await a.signInWithGoogle(), contains('cancelado'));
+      fb
+        ..google = (email: 'ana@gmail.com', name: 'Ana')
+        ..offline = true;
+      expect(await a.signInWithGoogle(), contains('internet'));
+      expect(a.signedIn, isFalse);
+    });
+
     test('criar conta com confirmação por e-mail não entra ainda', () async {
       final g = GameController(Store(null));
       final fb = FakeBackend()..confirmEmail = true;
@@ -234,5 +279,18 @@ void main() {
       g.progress.addTry('l1'); // continua gravando no aparelho
       expect(g.progress.triesOf('l1'), 1);
     });
+  });
+
+  testWidgets('tela da conta: botão do Google entra e mostra a conta', (t) async {
+    final g = GameController(Store(null));
+    final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
+    final a = Account(fb, g.progress, pushDelay: Duration.zero);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: AccountPanel(account: a, c: Palette.light)))));
+    await t.tap(find.text('CONTINUAR COM O GOOGLE'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(a.signedIn, isTrue);
+    expect(find.text('CONTINUAR COM O GOOGLE'), findsNothing);
+    expect(find.textContaining('Ana Souza'), findsWidgets);
   });
 }

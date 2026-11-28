@@ -40,6 +40,10 @@ abstract class Backend {
   /// Cria a conta. Devolve verdadeiro se já entrou; falso se precisa confirmar o e-mail.
   Future<bool> signUp(String email, String password, String name);
   Future<void> signIn(String email, String password);
+
+  /// Entra com a conta Google. Na web, a página vai para o Google e volta já
+  /// conectada (o resultado chega por [changes]).
+  Future<void> signInWithGoogle();
   Future<void> signOut();
   Future<void> sendPasswordReset(String email);
   Future<void> setNewPassword(String password);
@@ -65,7 +69,13 @@ class SupabaseBackend implements Backend {
 
   SupabaseClient get _db => Supabase.instance.client;
 
-  static AccountUser? _user(User? u) => u == null ? null : AccountUser(u.id, u.email ?? '', (u.userMetadata?['display_name'] as String?)?.trim() ?? '');
+  /// O nome vem do cadastro por e-mail (display_name) ou da conta Google (full_name/name).
+  static AccountUser? _user(User? u) {
+    if (u == null) return null;
+    final m = u.userMetadata ?? const {};
+    final name = [m['display_name'], m['full_name'], m['name']].whereType<String>().map((s) => s.trim()).firstWhere((s) => s.isNotEmpty, orElse: () => '');
+    return AccountUser(u.id, u.email ?? '', name);
+  }
 
   @override
   AccountUser? get user => _user(_db.auth.currentUser);
@@ -109,6 +119,12 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<void> signIn(String email, String password) => _run(() => _db.auth.signInWithPassword(email: email, password: password));
+
+  @override
+  Future<void> signInWithGoogle() => _run(() async {
+    final ok = await _db.auth.signInWithOAuth(OAuthProvider.google, redirectTo: redirectTo);
+    if (!ok) throw const BackendError('Não deu para abrir o login do Google. Tente de novo.');
+  });
 
   @override
   Future<void> signOut() => _run(() => _db.auth.signOut());

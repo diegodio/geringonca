@@ -75,6 +75,12 @@ class _AccountPanelState extends State<AccountPanel> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Na web a página vai para o Google e volta conectada; aqui só aparecem os erros.
+  Future<void> _google() => _run(() async {
+    final err = await a.signInWithGoogle();
+    if (err != null && mounted) setState(() => _error = tr(err));
+  });
+
   bool _validEmail() => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim());
 
   Future<void> _submit() => _run(() async {
@@ -259,6 +265,19 @@ class _AccountPanelState extends State<AccountPanel> {
       children: [
         _title(_create ? 'Criar conta' : 'Entrar'),
         _sub(tr('Com uma conta você joga todas as fases (sem conta, só as {n} primeiras) e guarda o progresso e as suas fases na nuvem.', {'n': kGuestLevels})),
+        // Google: um toque, sem senha e sem e-mail de confirmação
+        TB(c: c, primary: true, icon: Icons.account_circle_outlined, label: 'Continuar com o Google', onTap: _busy ? null : _google),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(children: [
+            Expanded(child: Divider(color: c.line)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(tr('ou com e-mail'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+            ),
+            Expanded(child: Divider(color: c.line)),
+          ]),
+        ),
         SegmentedButton<bool>(
           segments: [
             ButtonSegment(value: false, label: Text(tr('Entrar'))),
@@ -277,7 +296,7 @@ class _AccountPanelState extends State<AccountPanel> {
         if (_create) _field(_name, 'Nome', Icons.person_outline, hints: const [AutofillHints.nickname]),
         _field(_email, 'E-mail', Icons.mail_outline, type: TextInputType.emailAddress, hints: const [AutofillHints.email]),
         _field(_pass, 'Senha', Icons.lock_outline, password: true, hints: [_create ? AutofillHints.newPassword : AutofillHints.password]),
-        TB(c: c, primary: true, label: _create ? 'Criar conta' : 'Entrar', onTap: _busy ? null : _submit),
+        TB(c: c, label: _create ? 'Criar conta' : 'Entrar', onTap: _busy ? null : _submit),
         if (!_create)
           Align(
             alignment: Alignment.centerLeft,

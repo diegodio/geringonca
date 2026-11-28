@@ -86,6 +86,15 @@ class Account extends ChangeNotifier {
     return err;
   }
 
+  /// Entra com o Google. Antes de sair da página (na web o login acontece no
+  /// site do Google), grava o que estava esperando para gravar.
+  Future<String?> signInWithGoogle() async {
+    progress.store.flush();
+    final err = await _do(() => backend!.signInWithGoogle());
+    if (err == null) _refreshUser();
+    return err;
+  }
+
   Future<String?> signOut() async {
     await _flushPush();
     final err = await _do(() => backend!.signOut());
