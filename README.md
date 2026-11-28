@@ -1,7 +1,6 @@
 # Geringonça
 
 Jogo de física em Flutter com [Flame](https://flame-engine.org): monte uma engenhoca com barras, rodas e ímãs e leve a bola até a área vermelha.
-É a versão Flutter do jogo que começou como página HTML com Matter.js.
 
 ## O que tem
 
