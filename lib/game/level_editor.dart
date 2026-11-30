@@ -201,6 +201,7 @@ mixin _LevelEditor on GameState {
     }
     final parts = _testParts;
     final id = progress.saveLevel(lv);
+    track('fase_salva', props: {'verificada': lv.verified});
     _exitEdit();
     selectLevel(id);
     // a engenhoca do teste vem junto para a fase salva

@@ -69,6 +69,10 @@ abstract class Backend {
   /// Fases em que a pessoa deu joinha.
   Future<Set<String>> myLikes();
   Future<void> like(String id, bool on);
+
+  // ---------- métricas e erros (anônimos; veja telemetry.dart) ----------
+  Future<void> sendEvents(List<Map<String, dynamic>> rows);
+  Future<void> sendError(Map<String, dynamic> row);
 }
 
 /// Supabase de verdade.
@@ -221,6 +225,12 @@ class SupabaseBackend implements Backend {
     final rows = await _db.from('level_likes').select('level_id').eq('user_id', _uid);
     return {for (final r in rows) r['level_id'] as String};
   });
+
+  @override
+  Future<void> sendEvents(List<Map<String, dynamic>> rows) => _db.from('events').insert(rows);
+
+  @override
+  Future<void> sendError(Map<String, dynamic> row) => _db.from('errors').insert(row);
 
   @override
   Future<void> like(String id, bool on) => _run(() async {

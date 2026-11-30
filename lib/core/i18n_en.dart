@@ -2,6 +2,10 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Estatísticas anônimas':
+      'Anonymous statistics',
+  'Ajudam a melhorar as fases e a achar erros; sem nome, e-mail nem conta':
+      'They help improve the levels and find bugs; no name, email or account',
   'Comunidade':
       'Community',
   'Fases criadas pelos jogadores':

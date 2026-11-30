@@ -22,6 +22,7 @@ import '../core/model.dart';
 import '../core/share.dart';
 import '../core/sim.dart';
 import '../net/backend.dart';
+import '../net/telemetry.dart';
 import 'account.dart';
 import 'fx.dart';
 import 'progress.dart';
@@ -202,6 +203,13 @@ abstract class GameState extends ChangeNotifier {
 
   /// Saída de sons e vibração; a interface liga (nos testes fica muda).
   void Function(Sfx s, {required bool sound, required bool vibe})? fxOut;
+
+  /// Métricas e erros (nulo nos testes e sem servidor); a opção fica nas Opções.
+  Telemetry? telemetry;
+
+  /// Métricas de uso (anônimas; veja net/telemetry.dart). Nulo: não anota nada.
+  void Function(String name, {String? level, Map<String, Object?> props})? trackOut;
+  void track(String name, {String? level, Map<String, Object?> props = const {}}) => trackOut?.call(name, level: level, props: props);
   void fx(Sfx s) {
     if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn);
   }
@@ -332,6 +340,7 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
     }
     if (mode == Mode.run) stop();
     selectLevel(id);
+    track('fase', level: id);
   }
 
   // ---------- compartilhar ----------
@@ -365,6 +374,7 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
       notifyListeners();
       return false;
     }
+    track('link', level: o['ref'] is String ? o['ref'] as String : null, props: {'replay': o['replay'] == true});
     // replay: só assistir; não guarda a fase nem confere se ela está liberada
     if (o['replay'] == true) {
       final shown = lv ?? progress.find(o['ref'] as String)!;

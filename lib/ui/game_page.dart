@@ -114,6 +114,7 @@ class _GamePageState extends State<GamePage> {
     final on = !g.progress.isPublished(g.level.id!);
     if (on && !g.level.verified) return g.tell(tr('Vença a sua fase uma vez, do jeito que ela está, antes de publicar.'));
     final err = await a.publish(g.level.id!, on);
+    if (err == null) g.track(on ? 'publicar' : 'despublicar');
     g.tell(err != null
         ? tr(err)
         : on
@@ -127,6 +128,7 @@ class _GamePageState extends State<GamePage> {
     if (a == null || id == null) return;
     final on = !a.liked.contains(id);
     final err = await a.like(id, on);
+    if (err == null) g.track(on ? 'joinha' : 'joinha_tirado', level: g.level.id);
     g.tell(err != null ? tr(err) : tr(on ? 'Joinha dado!' : 'Joinha tirado.'));
   }
 

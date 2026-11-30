@@ -86,6 +86,7 @@ mixin _RunControl on GameState {
       return notifyListeners();
     }
     if (!isReplay && !testing) progress.addTry(level.id!);
+    if (!isReplay) track(testing ? 'teste_rodar' : 'rodar', level: level.id, props: {'n': ps.length, 'c': costOf(ps), 'tent': progress.triesOf(level.id!)});
     sim?.dispose();
     sim = Sim(level, ps.map((q) => q.copy()).toList(), b.copy());
     mode = Mode.run;
@@ -224,6 +225,8 @@ mixin _RunControl on GameState {
       fx(Sfx.win);
       return;
     }
+    track(testing ? 'teste_vitoria' : 'vitoria',
+        level: level.id, props: {'t': (s.t * 100).round() / 100, 'n': s.n, 'c': s.cost, 'tent': progress.triesOf(level.id!)});
     if (testing) {
       _testWon(s.t, s.n, s.cost);
       winInfo = WinInfo(false, s.t, s.n, s.cost, {}, [], level.targets);

@@ -108,6 +108,19 @@ class FakeBackend implements Backend {
     levelsOf[user!.id]?.remove(id);
   }
 
+  final List<Map<String, dynamic>> events = [], errors = [];
+  @override
+  Future<void> sendEvents(List<Map<String, dynamic>> rows) async {
+    _check();
+    events.addAll(rows);
+  }
+
+  @override
+  Future<void> sendError(Map<String, dynamic> row) async {
+    _check();
+    errors.add(row);
+  }
+
   // comunidade: fases públicas (id -> autor) e joinhas (id -> quem deu)
   final Map<String, String> public = {};
   final Map<String, Set<String>> likesOf = {};

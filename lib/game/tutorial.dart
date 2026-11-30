@@ -102,6 +102,7 @@ mixin _Tutorial on GameState, _BuildTools, _RunControl {
     if (i == null) return;
     if (i >= kTutorial.length - 1) return endTutorial();
     tutStep = i + 1;
+    track('tutorial', props: {'passo': i + 1});
     fx(Sfx.tap);
     _enterStep();
     notifyListeners();
@@ -110,6 +111,7 @@ mixin _Tutorial on GameState, _BuildTools, _RunControl {
   /// Fecha o tutorial (pulando ou concluindo). Dá para reabrir pelo menu.
   void endTutorial({bool skipped = false}) {
     if (tutStep == null) return;
+    track(skipped ? 'tutorial_pulado' : 'tutorial_fim', props: {'passo': tutStep});
     tutStep = null;
     _markSeen();
     if (mode == Mode.build) {
@@ -145,6 +147,7 @@ mixin _Tutorial on GameState, _BuildTools, _RunControl {
     }
     if (i != before) {
       tutStep = i;
+      track('tutorial', props: {'passo': i});
       // rodando, a linha de dicas fica com as mensagens da simulação
       if (mode == Mode.build) _enterStep();
     }

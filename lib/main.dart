@@ -12,7 +12,9 @@ import 'game/palette.dart';
 import 'game/storage.dart';
 import 'ui/game_page.dart';
 import 'ui/menu_page.dart';
+import 'core/version.dart';
 import 'net/backend.dart';
+import 'net/telemetry.dart';
 import 'ui/account_sheet.dart';
 import 'ui/platform/link.dart';
 
@@ -42,6 +44,27 @@ Future<void> main() async {
       backend = null; // sem servidor: o jogo segue só no aparelho
     }
   }
+  // métricas e erros, anônimos (dá para desligar nas Opções)
+  final telemetry = Telemetry(backend, store, version: kAppVersion, platform: kIsWeb ? 'web' : defaultTargetPlatform.name);
+  g
+    ..telemetry = telemetry
+    ..trackOut = telemetry.event;
+  FlutterError.onError = (d) {
+    FlutterError.presentError(d);
+    telemetry.error(d.exception, d.stack, context: d.context?.toString() ?? d.library ?? '');
+  };
+  PlatformDispatcher.instance.onError = (e, st) {
+    telemetry.error(e, st, context: 'plataforma');
+    return false; // segue o tratamento normal (mostra no console)
+  };
+  AppLifecycleListener(onHide: telemetry.flush, onPause: telemetry.flush, onDetach: telemetry.flush);
+  final view = PlatformDispatcher.instance.views.first;
+  final size = view.physicalSize / view.devicePixelRatio;
+  telemetry.event('abrir', props: {
+    'idioma': g.langPref,
+    'largura': (size.width / 50).round() * 50,
+    'altura': (size.height / 50).round() * 50,
+  });
   final account = Account(backend, g.progress);
   g.account = account;
   account.addListener(g.refresh);

@@ -68,6 +68,18 @@ class OptionsPanel extends StatelessWidget {
               subtitle: Text(tr('Em celulares que vibram pelo navegador (Android)'), style: sub),
             ),
             if (canFullscreen()) _FullscreenTile(c: c, title: title, sub: sub),
+            // métricas anônimas: só aparece quando o jogo tem servidor
+            if (g.telemetry?.backend != null)
+              SwitchListTile(
+                value: g.telemetry!.enabled,
+                onChanged: (v) {
+                  g.telemetry!.setEnabled(v);
+                  g.refresh();
+                },
+                secondary: Icon(Icons.insights_outlined, color: c.ink),
+                title: Text(tr('Estatísticas anônimas'), style: title),
+                subtitle: Text(tr('Ajudam a melhorar as fases e a achar erros; sem nome, e-mail nem conta'), style: sub),
+              ),
             SwitchListTile(
               value: g.lensOn,
               onChanged: g.setLens,
