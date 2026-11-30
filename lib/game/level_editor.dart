@@ -43,14 +43,11 @@ mixin _LevelEditor on GameState {
     notifyListeners();
   }
 
+  /// Edita a fase aberta. Só as próprias (criadas ou importadas): mexer numa fase
+  /// pronta daria a impressão de que dá para mudar a fase para passar.
   void editCurrent() {
-    final lv = level.copy();
-    if (!progress.isCustom(level.id)) {
-      lv.id = null;
-      lv.name = tr('Cópia de {n}', {'n': tr(level.name)});
-      lv.verified = false;
-    }
-    _enterEdit(lv);
+    if (!progress.isCustom(level.id)) return;
+    _enterEdit(level.copy());
   }
 
   /// Fase nova: sempre em branco, com chão, área de construção, meta e bola.

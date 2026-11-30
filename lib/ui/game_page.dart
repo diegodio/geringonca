@@ -266,7 +266,8 @@ class _GamePageState extends State<GamePage> {
         item('fit', Icons.fit_screen_outlined, 'Ver a bancada inteira'),
         const PopupMenuDivider(),
         item('share', Icons.ios_share, 'Compartilhar ou abrir link', enabled: build),
-        item('edit', Icons.edit_outlined, 'Editar esta fase', enabled: build),
+        // só as fases próprias (criadas ou importadas) se editam; as prontas, não
+        if (g.progress.isCustom(g.level.id)) item('edit', Icons.edit_outlined, 'Editar esta fase', enabled: build),
         item('new', Icons.add_box_outlined, 'Criar fase nova', enabled: build),
         if (edit) item('ground', Icons.horizontal_rule, 'Chão', check: g.editLevel!.ground),
         item('help', Icons.help_outline, 'Como jogar'),

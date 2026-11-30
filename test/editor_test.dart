@@ -260,4 +260,15 @@ void main() {
     expect(g.editLevel!.blocks, hasLength(1));
     expect(g.canEditRedo, isFalse);
   });
+
+  test('fase pronta não se edita; fase própria, sim', () {
+    final g = GameController(Store(null));
+    g.chooseLevel(kBuiltin.first.id!);
+    g.editCurrent();
+    expect(g.mode, isNot(Mode.edit), reason: 'editar a fase pronta daria a impressão de mudá-la para passar');
+    final id = g.progress.saveLevel(blankLevel()..name = 'Minha');
+    g.chooseLevel(id);
+    g.editCurrent();
+    expect(g.mode, Mode.edit);
+  });
 }
