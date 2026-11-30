@@ -123,14 +123,18 @@ String? _clash(Part q, List<Part> parts, Pt ballPos, bool looseBall, List<_Shape
   if (!q.isRod) return null;
   final mine = _capsOf(q, parts);
   bool hits(_Shape s) => mine.any((c) => s.distTo(c.a, c.b) < c.r - kClashTol);
-  for (final o in parts) {
-    if (identical(o, q) || linked(q, o)) continue;
-    // madeira contra madeira e roda/ímã; pontas de borracha contra qualquer peça sólida
-    for (final oc in _capsOf(o, parts)) {
-      if (hits(oc)) return 'parte';
+  // as argolas da borracha só batem no cenário: sobre peças e a bola, tudo bem
+  final rubber = q.k != 'solid';
+  if (!rubber) {
+    for (final o in parts) {
+      if (identical(o, q) || linked(q, o) || (o.isRod && o.k != 'solid')) continue;
+      // madeira contra madeira e roda/ímã
+      for (final oc in _capsOf(o, parts)) {
+        if (hits(oc)) return 'parte';
+      }
     }
+    if (!(linkedToBall(q, looseBall ? null : ballPos)) && hits(_Cap(ballPos, ballPos, kBallR))) return 'bola';
   }
-  if (!(linkedToBall(q, looseBall ? null : ballPos)) && hits(_Cap(ballPos, ballPos, kBallR))) return 'bola';
   for (final s in scenery) {
     if (hits(s)) return 'cenario';
   }

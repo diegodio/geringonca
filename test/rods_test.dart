@@ -44,14 +44,27 @@ void main() {
     s.dispose();
   });
 
-  test('ponta da borracha bate na madeira', () {
+  test('argola da borracha atravessa a madeira e para no chão', () {
     final s = _run([
       Part.rod('solid', Pt(300, 495), Pt(500, 495)), // no chão
       Part.rod('water', Pt(400, 400), Pt(400, 300)), // em pé, cai com a ponta em cima da madeira
     ], 1);
-    // a ponta de baixo fica sobre a madeira (topo em 491), não atravessa até o chão
+    // a ponta de baixo passa pela madeira (topo em 491) e para no chão (500)
     final p = s.pose(s.bodies[1].body);
-    expect(p.y + 50 * math.sin(p.angle).abs(), lessThan(491));
+    final bottom = p.y + 50 * math.sin(p.angle).abs();
+    expect(bottom, greaterThan(491));
+    expect(bottom, lessThan(500));
+    s.dispose();
+  });
+
+  test('argola da borracha atravessa roda e bola', () {
+    final s = _run([
+      Part.wheel('free', Pt(400, 472), 28), // no chão
+      Part.rod('water', Pt(400, 420), Pt(400, 320)), // cai em pé em cima da roda
+    ], 1);
+    // a ponta atravessa a roda e para no chão, em vez de ficar apoiada no alto da roda (444)
+    final p = s.pose(s.bodies[1].body);
+    expect(p.y + 50 * math.sin(p.angle).abs(), greaterThan(472));
     s.dispose();
   });
 
@@ -114,10 +127,11 @@ void main() {
       expect(cl([Part.rod('solid', Pt(300, 496), Pt(400, 496))]), isEmpty, reason: 'apoiada no chão');
     });
 
-    test('borracha: o corpo cruza tudo, as pontas não', () {
+    test('borracha: cruza as peças; as argolas só não podem começar dentro do cenário', () {
       final wood = Part.rod('solid', Pt(300, 300), Pt(460, 300));
       expect(cl([wood, Part.rod('water', Pt(380, 250), Pt(380, 350))]), isEmpty);
-      expect(cl([wood, Part.rod('water', Pt(380, 300), Pt(380, 400))]), isNotEmpty, reason: 'ponta dentro da madeira');
+      expect(cl([wood, Part.rod('water', Pt(380, 300), Pt(380, 400))]), isEmpty, reason: 'argola sobre a madeira pode');
+      expect(cl([Part.rod('water', Pt(380, 400), Pt(380, 505))]), isNotEmpty, reason: 'argola dentro do chão não');
     });
 
     test('na simulação, peças soltas que começam encostadas batem', () {
