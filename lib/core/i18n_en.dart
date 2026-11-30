@@ -2,6 +2,20 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Tela inicial nova, com as opções do jogo; as fases ficam numa tela própria.':
+      'New home screen with the game options; the levels have their own screen.',
+  'Replay por link: mande a sua engenhoca para alguém assistir no jogo, sem precisar de conta.':
+      'Replay link: send your contraption for someone to watch in the game, no account needed.',
+  'Comunidade: publique as suas fases e jogue e dê joinha nas dos outros (com conta).':
+      'Community: publish your levels, and play and give thumbs up to other players\' levels (with an account).',
+  'As argolas da borracha batem só no cenário e atravessam as outras peças e a bola.':
+      'Rubber rings only hit the scenery and pass through the other pieces and the ball.',
+  'A lupa fica num canto, longe do dedo; nas Opções dá para desligar ou escolher a posição.':
+      'The magnifier sits in a corner, away from your finger; in Options you can turn it off or choose where it goes.',
+  'As fases prontas não mostram mais a opção de editar.':
+      'Built-in levels no longer offer the edit option.',
+  'Estatísticas anônimas e registro de erros, para melhorar o jogo (dá para desligar nas Opções).':
+      'Anonymous statistics and error reports, to improve the game (can be turned off in Options).',
   'Estatísticas anônimas':
       'Anonymous statistics',
   'Ajudam a melhorar as fases e a achar erros; sem nome, e-mail nem conta':

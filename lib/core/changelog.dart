@@ -14,6 +14,19 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.31.00',
+    date: '2026-11-29',
+    items: [
+      'Tela inicial nova, com as opções do jogo; as fases ficam numa tela própria.',
+      'Replay por link: mande a sua engenhoca para alguém assistir no jogo, sem precisar de conta.',
+      'Comunidade: publique as suas fases e jogue e dê joinha nas dos outros (com conta).',
+      'As argolas da borracha batem só no cenário e atravessam as outras peças e a bola.',
+      'A lupa fica num canto, longe do dedo; nas Opções dá para desligar ou escolher a posição.',
+      'As fases prontas não mostram mais a opção de editar.',
+      'Estatísticas anônimas e registro de erros, para melhorar o jogo (dá para desligar nas Opções).',
+    ],
+  ),
+  (
     version: '0.30.00',
     date: '2026-11-28',
     items: ['Fase nova no capítulo Truques: Freio motor, uma ladeira em que a bola precisa cair dentro do vão. O jogo agora tem 101 fases.'],
