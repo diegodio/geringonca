@@ -70,6 +70,13 @@ abstract class Backend {
   Future<Set<String>> myLikes();
   Future<void> like(String id, bool on);
 
+  // ---------- painel de métricas (só para quem administra o jogo) ----------
+  /// A pessoa conectada administra o jogo (tabela admins)?
+  Future<bool> isAdmin();
+
+  /// Resumo das métricas dos últimos [days] dias (o banco recusa quem não é admin).
+  Future<Map<String, dynamic>> metrics(int days);
+
   // ---------- métricas e erros (anônimos; veja telemetry.dart) ----------
   Future<void> sendEvents(List<Map<String, dynamic>> rows);
   Future<void> sendError(Map<String, dynamic> row);
@@ -224,6 +231,20 @@ class SupabaseBackend implements Backend {
   Future<Set<String>> myLikes() => _run(() async {
     final rows = await _db.from('level_likes').select('level_id').eq('user_id', _uid);
     return {for (final r in rows) r['level_id'] as String};
+  });
+
+  @override
+  Future<bool> isAdmin() => _run(() async {
+    final u = _db.auth.currentUser;
+    if (u == null) return false;
+    final rows = await _db.from('admins').select('user_id').eq('user_id', u.id);
+    return rows.isNotEmpty;
+  });
+
+  @override
+  Future<Map<String, dynamic>> metrics(int days) => _run(() async {
+    final r = await _db.rpc('metricas', params: {'dias': days});
+    return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
   });
 
   @override
