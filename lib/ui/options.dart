@@ -68,6 +68,33 @@ class OptionsPanel extends StatelessWidget {
               subtitle: Text(tr('Em celulares que vibram pelo navegador (Android)'), style: sub),
             ),
             if (canFullscreen()) _FullscreenTile(c: c, title: title, sub: sub),
+            SwitchListTile(
+              value: g.lensOn,
+              onChanged: g.setLens,
+              secondary: Icon(Icons.zoom_in, color: c.ink),
+              title: Text(tr('Lupa'), style: title),
+              subtitle: Text(tr('Ampliação ao arrastar a ponta de uma barra ou uma junta'), style: sub),
+            ),
+            if (g.lensOn)
+              RadioGroup<LensPos>(
+                groupValue: g.lensPos,
+                onChanged: (v) => g.setLensPos(v ?? LensPos.auto),
+                child: Column(children: [
+                  for (final (v, t, s) in [
+                    (LensPos.auto, 'Lupa automática', 'No canto de cima, do lado oposto ao dedo'),
+                    (LensPos.left, 'Lupa no canto esquerdo', 'Sempre no alto, à esquerda'),
+                    (LensPos.right, 'Lupa no canto direito', 'Sempre no alto, à direita'),
+                    (LensPos.finger, 'Lupa acima do dedo', 'Segue o dedo, logo acima dele'),
+                  ])
+                    RadioListTile<LensPos>(
+                      value: v,
+                      dense: true,
+                      contentPadding: const EdgeInsets.only(left: 56, right: 16),
+                      title: Text(tr(t), style: title.copyWith(fontWeight: FontWeight.w500)),
+                      subtitle: Text(tr(s), style: sub),
+                    ),
+                ]),
+              ),
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),

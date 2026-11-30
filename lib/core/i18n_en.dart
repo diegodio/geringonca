@@ -2,6 +2,26 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Lupa':
+      'Magnifier',
+  'Ampliação ao arrastar a ponta de uma barra ou uma junta':
+      'Zoom in while dragging the end of a bar or a joint',
+  'Lupa automática':
+      'Automatic magnifier',
+  'No canto de cima, do lado oposto ao dedo':
+      'In the top corner, on the side opposite your finger',
+  'Lupa no canto esquerdo':
+      'Magnifier on the left corner',
+  'Sempre no alto, à esquerda':
+      'Always at the top left',
+  'Lupa no canto direito':
+      'Magnifier on the right corner',
+  'Sempre no alto, à direita':
+      'Always at the top right',
+  'Lupa acima do dedo':
+      'Magnifier above your finger',
+  'Segue o dedo, logo acima dele':
+      'Follows your finger, just above it',
   'Freio motor':
       'Engine brake',
   'Uma ladeira comprida e, no fim, a meta dentro do vão. Rápido demais, a bola pula por cima.':

@@ -38,6 +38,10 @@ enum Mode { build, run, edit }
 /// sempre na lateral ou sempre embaixo.
 enum PanelSide { auto, side, bottom }
 
+/// Onde a lupa aparece: num canto do alto, do lado oposto ao dedo (auto), sempre
+/// num canto, ou logo acima do dedo.
+enum LensPos { auto, left, right, finger }
+
 const kHints = {
   'rod': 'Arraste para criar uma barra. Solte perto de uma junta para conectar.',
   'water': 'Barra de borracha: o corpo atravessa tudo, inclusive outras barras; só as pontas batem, até no chão.',
@@ -133,6 +137,8 @@ abstract class GameState extends ChangeNotifier {
   // ---------- opções (ficam salvas no aparelho) ----------
   late PanelSide panelSide = PanelSide.values.firstWhere((v) => v.name == store.get<String>('ui-panel', 'auto'), orElse: () => PanelSide.auto);
   late bool soundOn = store.get<bool>('sound', true);
+  late bool lensOn = store.get<bool>('lens', true);
+  late LensPos lensPos = LensPos.values.firstWhere((v) => v.name == store.get<String>('lens-pos', 'auto'), orElse: () => LensPos.auto);
   late bool vibeOn = store.get<bool>('vibe', true);
 
   /// Idioma: 'auto' (o do aparelho), 'pt' ou 'en'.
@@ -160,6 +166,18 @@ abstract class GameState extends ChangeNotifier {
   }
 
   String get etoolName;
+
+  void setLens(bool on) {
+    lensOn = on;
+    store.set('lens', on);
+    notifyListeners();
+  }
+
+  void setLensPos(LensPos v) {
+    lensPos = v;
+    store.set('lens-pos', v.name);
+    notifyListeners();
+  }
 
   void setPanelSide(PanelSide v) {
     panelSide = v;

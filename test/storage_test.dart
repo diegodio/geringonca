@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geringonca/core/levels.dart';
+import 'package:geringonca/game/controller.dart';
 import 'package:geringonca/game/progress.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,5 +48,19 @@ void main() {
     expect({a, b, c}, hasLength(3));
     pr.deleteLevel(a);
     expect(pr.custom.map((l) => l.name), ['B', 'C']);
+  });
+
+  test('lupa: ligada no canto automático; a escolha fica guardada', () async {
+    final p = await SharedPreferences.getInstance();
+    final g = GameController(Store(p));
+    expect(g.lensOn, isTrue);
+    expect(g.lensPos, LensPos.auto);
+    g
+      ..setLens(false)
+      ..setLensPos(LensPos.right);
+    g.store.flush();
+    final g2 = GameController(Store(p));
+    expect(g2.lensOn, isFalse);
+    expect(g2.lensPos, LensPos.right);
   });
 }

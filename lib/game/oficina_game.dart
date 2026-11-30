@@ -350,10 +350,11 @@ class _Hud extends Component {
 
 extension _Lens on _Hud {
   /// Lupa: enquanto o dedo arrasta a ponta de uma barra (ou uma junta), mostra
-  /// ampliado o que está embaixo dele, num círculo acima do dedo.
+  /// ampliado o que está embaixo dele. Por padrão fica num canto do alto da
+  /// bancada, do lado oposto ao dedo, onde a mão não cobre (veja [LensPos]).
   void _lens(Canvas canvas) {
     final g = game.g, a = g.action;
-    if (a == null) return;
+    if (a == null || !g.lensOn) return;
     final Pt p;
     if (a.type == 'draft' && a.d!.isRod) {
       p = a.d!.b!;
@@ -365,10 +366,24 @@ extension _Lens on _Hud {
     final cam = g.cam;
     final s = Offset((p.x - cam.x) * cam.z, (p.y - cam.y) * cam.z); // onde está o dedo, na bancada
     final u = kW / math.max(1, game.size.x); // unidades da bancada por pixel de tela
-    final r = 54 * u, gap = 46 * u;
-    var c = s.translate(0, -(r + gap)); // acima do dedo; sem espaço, embaixo
-    if (c.dy - r < 0) c = s.translate(0, r + gap);
-    c = Offset(clampD(c.dx, r, kW - r), c.dy);
+    final r = 54 * u, gap = 46 * u, m = 10 * u;
+    Offset c;
+    if (g.lensPos == LensPos.finger) {
+      c = s.translate(0, -(r + gap)); // acima do dedo; sem espaço, embaixo
+      if (c.dy - r < 0) c = s.translate(0, r + gap);
+      c = Offset(clampD(c.dx, r, kW - r), c.dy);
+    } else {
+      final left = Offset(r + m, r + m), right = Offset(kW - r - m, r + m);
+      c = switch (g.lensPos) {
+        LensPos.left => left,
+        LensPos.right => right,
+        // do lado oposto ao dedo; se o dedo chegar perto desse canto, troca de lado
+        _ => s.dx > kW / 2 ? ((s - left).distance < r * 2.2 ? right : left) : ((s - right).distance < r * 2.2 ? left : right),
+      };
+      // ligação discreta entre o dedo e a lupa, para saber o que está ampliado
+      final ink0 = game.ink.on(canvas);
+      canvas.drawCircle(s, 10 * u, ink0.stroke(ink0.c.accent.withValues(alpha: .7), 1.5 * u));
+    }
     const mag = 3.0; // aumento em relação ao que está na tela
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
