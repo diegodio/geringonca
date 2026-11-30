@@ -13,6 +13,7 @@ import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/net/backend.dart';
 import 'package:geringonca/ui/account_sheet.dart';
 import 'package:geringonca/ui/menu_page.dart';
+import 'package:geringonca/ui/metrics_page.dart';
 
 class FakeBackend implements Backend {
   final _ctl = StreamController<({AccountUser? user, bool recovery})>.broadcast();
@@ -106,6 +107,42 @@ class FakeBackend implements Backend {
   Future<void> deleteLevel(String id) async {
     _check();
     levelsOf[user!.id]?.remove(id);
+  }
+
+  final Set<String> admins = {};
+  @override
+  Future<bool> isAdmin() async {
+    _check();
+    return user != null && admins.contains(user!.id);
+  }
+
+  @override
+  Future<Map<String, dynamic>> metrics(int days) async {
+    _check();
+    if (!admins.contains(user?.id)) throw const BackendError('sem permissão');
+    return {
+      'aparelhos': 42,
+      'aberturas': 97,
+      'vitorias': 310,
+      'contas': 5,
+      'publicadas': 2,
+      'joinhas': 7,
+      'por_dia': [
+        for (var i = 1; i <= 14; i++) {'dia': '2026-11-${i.toString().padLeft(2, '0')}', 'aparelhos': i * 3 % 17 + 1, 'aberturas': i * 5, 'vitorias': i * 9},
+      ],
+      'fases': [
+        {'fase': 'l1', 'rodaram': 40, 'venceram': 38, 'tentativas': 1.6, 'tempo': 3.2},
+        {'fase': 'l8', 'rodaram': 30, 'venceram': 12, 'tentativas': 4.1, 'tempo': 5.07},
+        {'fase': 'pabc', 'rodaram': 3, 'venceram': 1, 'tentativas': null, 'tempo': null},
+      ],
+      'tutorial': [for (var p = 0; p < 8; p++) {'passo': p, 'aparelhos': 40 - p * 4}],
+      'tutorial_fim': 9,
+      'tutorial_pulado': 6,
+      'eventos': {'abrir': 97, 'rodar': 800, 'vitoria': 310},
+      'erros': [
+        {'msg': 'Null check operator used on a null value', 'vezes': 3, 'aparelhos': 2, 'ultimo': '2026-11-29T21:10:03.123+00:00', 'versao': '0.31.00'},
+      ],
+    };
   }
 
   final List<Map<String, dynamic>> events = [], errors = [];
@@ -433,5 +470,80 @@ void main() {
     }
     expect(g.progress.isCommunity(g.level.id), isTrue);
     expect(g.level.name, 'Rampa da Ana');
+  });
+
+  group('métricas para quem administra', () {
+    test('só a conta admin vê; as outras não, nem chamando direto', () async {
+      final fb = FakeBackend()
+        ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+        ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+        ..admins.add('u-dono@x.com');
+      final g = GameController(Store(null));
+      final a = Account(fb, g.progress, pushDelay: Duration.zero);
+      await a.signIn('ana@x.com', 'segredo');
+      await settle();
+      expect(a.admin, isFalse);
+      expect((await a.metrics(14)).error, isNotNull);
+      await a.signOut();
+      await a.signIn('dono@x.com', 'segredo');
+      await settle();
+      expect(a.admin, isTrue);
+      expect((await a.metrics(14)).data, isNotNull);
+      await a.signOut();
+      expect(a.admin, isFalse);
+    });
+  });
+
+  testWidgets('painel de métricas mostra os totais, as fases e os erros', (t) async {
+    final fb = FakeBackend()
+      ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+      ..admins.add('u-dono@x.com');
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero);
+    g.account = a;
+    await t.runAsync(() async {
+      await a.signIn('dono@x.com', 'segredo');
+      await settle();
+    });
+    t.view
+      ..physicalSize = const Size(412, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(home: MetricsPage(g: g)));
+    await t.runAsync(() => settle());
+    await t.pump();
+    expect(find.text('Métricas'), findsOneWidget);
+    expect(find.text('JOGADORES'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text('01 Primeiros passos'), findsOneWidget);
+    expect(find.text('40%'), findsOneWidget, reason: '12 de 30 venceram a fase 8');
+    expect(find.textContaining('Null check'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('o ícone das métricas só aparece para a conta admin', (t) async {
+    final fb = FakeBackend()
+      ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+      ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+      ..admins.add('u-dono@x.com');
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero)..addListener(g.refresh);
+    g.account = a;
+    await t.pumpWidget(MaterialApp(home: MenuPage(g: g)));
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsNothing, reason: 'sem conta');
+    await t.runAsync(() async {
+      await a.signIn('ana@x.com', 'segredo');
+      await settle();
+    });
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsNothing, reason: 'outra conta');
+    await t.runAsync(() async {
+      await a.signOut();
+      await a.signIn('dono@x.com', 'segredo');
+      await settle();
+    });
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsOneWidget, reason: 'a conta admin');
   });
 }

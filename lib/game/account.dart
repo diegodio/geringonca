@@ -45,6 +45,9 @@ class Account extends ChangeNotifier {
     if (user != null) unawaited(sync());
   }
 
+  /// A pessoa administra o jogo (vê o painel de métricas)? Conferido no servidor ao entrar.
+  bool admin = false;
+
   bool get enabled => backend != null;
   bool get signedIn => user != null;
 
@@ -100,6 +103,7 @@ class Account extends ChangeNotifier {
     final err = await _do(() => backend!.signOut());
     if (err == null) {
       user = null;
+      admin = false;
       _applyLimit();
       notifyListeners();
     }
@@ -145,6 +149,7 @@ class Account extends ChangeNotifier {
     syncing = true;
     notifyListeners();
     try {
+      admin = await b.isAdmin();
       final remote = await b.loadProgress();
       final merged = progress.mergeFrom(remote ?? {});
       // fases da nuvem que este aparelho ainda não tem (ou que mudaram em outro)
@@ -253,6 +258,19 @@ class Account extends ChangeNotifier {
     if (err == null) on ? liked.add(remoteId) : liked.remove(remoteId);
     notifyListeners();
     return err;
+  }
+
+  /// Resumo das métricas (só para quem administra; o banco confere de novo).
+  Future<({Map<String, dynamic>? data, String? error})> metrics(int days) async {
+    final b = backend;
+    if (b == null || !admin) return (data: null, error: 'Só quem administra o jogo vê as métricas.');
+    try {
+      return (data: await b.metrics(days), error: null);
+    } on BackendError catch (e) {
+      return (data: null, error: e.message);
+    } catch (_) {
+      return (data: null, error: 'Não deu certo. Tente de novo.');
+    }
   }
 
   @override

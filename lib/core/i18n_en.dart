@@ -2,6 +2,24 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Ajustes internos.':
+      'Internal adjustments.',
+  'Jogadores':
+      'Players',
+  'Aberturas':
+      'Opens',
+  'Vitórias':
+      'Wins',
+  'Contas':
+      'Accounts',
+  'Publicadas':
+      'Published',
+  'Joinhas':
+      'Thumbs up',
+  'Métricas':
+      'Metrics',
+  'Painel de métricas para quem administra o jogo.':
+      'Metrics dashboard for the game admin.',
   'Copiar para Minhas fases':
       'Copy to My levels',
   'Nas fases prontas, "Editar esta fase" virou "Copiar para Minhas fases": a cópia abre no editor e a original não muda.':

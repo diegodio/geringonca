@@ -18,6 +18,7 @@ import 'account_sheet.dart';
 import 'changelog_dialog.dart';
 import 'level_thumb.dart';
 import 'logo.dart';
+import 'metrics_page.dart';
 import 'options.dart';
 import 'widgets.dart';
 
@@ -106,6 +107,13 @@ class MenuPage extends StatelessWidget {
                             icon: Icon(g.account!.signedIn ? Icons.account_circle : Icons.account_circle_outlined,
                                 color: g.account!.signedIn ? c.zone : c.muted, size: 24),
                             onPressed: () => showAccountSheet(context, g),
+                          ),
+                        // painel de métricas: só para quem administra o jogo
+                        if (g.account?.admin ?? false)
+                          IconButton(
+                            tooltip: 'Métricas',
+                            icon: Icon(Icons.insights, color: c.accent, size: 22),
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MetricsPage(g: g))),
                           ),
                         // opções num canto discreto: sons, vibração e posição do painel
                         IconButton(
