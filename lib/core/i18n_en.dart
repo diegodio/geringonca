@@ -2,6 +2,20 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Jogadores':
+      'Players',
+  'Aberturas':
+      'Opens',
+  'Vitórias':
+      'Wins',
+  'Contas':
+      'Accounts',
+  'Publicadas':
+      'Published',
+  'Joinhas':
+      'Thumbs up',
+  'Métricas':
+      'Metrics',
   'Painel de métricas para quem administra o jogo.':
       'Metrics dashboard for the game admin.',
   'Copiar para Minhas fases':
