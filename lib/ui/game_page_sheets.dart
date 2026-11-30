@@ -105,6 +105,16 @@ extension _Sheets on _GamePageState {
         ]);
       });
 
+  /// Compartilha um replay: quem abre o link só assiste à engenhoca rodando, no jogo.
+  Future<void> _shareReplay(List<Part> ps, Pt ball) async {
+    final link = g.replayLinkFor(pageUrl(), ps, ball);
+    final ok = await systemShare(link, tr('Geringonça: replay de {lv}', {'lv': tr(g.level.name)}));
+    if (!ok) {
+      await Clipboard.setData(ClipboardData(text: link));
+      g.tell(tr('Link do replay copiado. Cole numa conversa para compartilhar.'));
+    }
+  }
+
   /// Compartilhar: um link que abre o jogo direto nesta fase com a engenhoca montada.
   /// Embaixo, um campo para colar um link ou código recebido (e o código antigo, OG1:).
   void _shareSheet(Palette c) {
@@ -140,6 +150,24 @@ extension _Sheets on _GamePageState {
             TB(c: c, icon: Icons.link, label: 'Copiar link', onTap: () => copy(ctx, link, tr('Link copiado.'))),
             TB(c: c, icon: Icons.copy, label: 'Copiar código', onTap: () => copy(ctx, g.currentCode(), tr('Código copiado.'))),
           ]),
+          // replay da melhor solução: a outra pessoa só assiste, sem conta e sem liberar a fase
+          if (g.best != null) ...[
+            const SizedBox(height: 18),
+            Text(tr('Replay: manda a sua melhor solução para alguém assistir rodando, sem precisar jogar.'), style: sub),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TB(
+                  c: c,
+                  icon: Icons.movie_outlined,
+                  label: 'Compartilhar replay',
+                  onTap: () {
+                    final b = g.best!;
+                    Navigator.of(ctx).pop();
+                    _shareReplay((b['parts'] as List).map((q) => Part.fromJson(q)).whereType<Part>().toList(), Pt.fromJson(b['ball']) ?? g.level.ball.copy());
+                  }),
+            ),
+          ],
           const SizedBox(height: 18),
           Text(tr('Recebeu um link ou código? Cole aqui:'), style: sub),
           const SizedBox(height: 8),

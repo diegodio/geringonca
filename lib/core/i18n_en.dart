@@ -2,6 +2,126 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Copiar para Minhas fases':
+      'Copy to My levels',
+  'Nas fases prontas, "Editar esta fase" virou "Copiar para Minhas fases": a cópia abre no editor e a original não muda.':
+      'In built-in levels, "Edit this level" became "Copy to My levels": the copy opens in the editor and the original stays the same.',
+  'Tela inicial nova, com as opções do jogo; as fases ficam numa tela própria.':
+      'New home screen with the game options; the levels have their own screen.',
+  'Replay por link: mande a sua engenhoca para alguém assistir no jogo, sem precisar de conta.':
+      'Replay link: send your contraption for someone to watch in the game, no account needed.',
+  'Comunidade: publique as suas fases e jogue e dê joinha nas dos outros (com conta).':
+      'Community: publish your levels, and play and give thumbs up to other players\' levels (with an account).',
+  'As argolas da borracha batem só no cenário e atravessam as outras peças e a bola.':
+      'Rubber rings only hit the scenery and pass through the other pieces and the ball.',
+  'A lupa fica num canto, longe do dedo; nas Opções dá para desligar ou escolher a posição.':
+      'The magnifier sits in a corner, away from your finger; in Options you can turn it off or choose where it goes.',
+  'As fases prontas não mostram mais a opção de editar.':
+      'Built-in levels no longer offer the edit option.',
+  'Estatísticas anônimas e registro de erros, para melhorar o jogo (dá para desligar nas Opções).':
+      'Anonymous statistics and error reports, to improve the game (can be turned off in Options).',
+  'Estatísticas anônimas':
+      'Anonymous statistics',
+  'Ajudam a melhorar as fases e a achar erros; sem nome, e-mail nem conta':
+      'They help improve the levels and find bugs; no name, email or account',
+  'Comunidade':
+      'Community',
+  'Fases criadas pelos jogadores':
+      'Levels made by players',
+  'Atualizar':
+      'Refresh',
+  'Fases criadas pelos jogadores. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".':
+      'Levels made by players. To publish yours, beat it once and use its ⋮ menu: "Publish to the community".',
+  'Entre na sua conta para jogar as fases da comunidade e dar joinha.':
+      'Sign in to play community levels and give thumbs up.',
+  'Mais joinhas':
+      'Most liked',
+  'Recentes':
+      'Recent',
+  'Ainda não há fases publicadas. Seja a primeira pessoa a publicar!':
+      'No levels published yet. Be the first to publish!',
+  'Sem nome':
+      'Untitled',
+  'por {a}':
+      'by {a}',
+  'Anônimo':
+      'Anonymous',
+  'Entre na sua conta para publicar.':
+      'Sign in to publish.',
+  'Vença a sua fase uma vez, do jeito que ela está, antes de publicar.':
+      'Beat your level once, just as it is, before publishing.',
+  'Fase publicada! Quem entrar na conta pode jogar e dar joinha.':
+      'Level published! Anyone signed in can play it and give it a thumbs up.',
+  'A fase saiu da comunidade.':
+      'The level was removed from the community.',
+  'Joinha dado!':
+      'Thumbs up given!',
+  'Joinha tirado.':
+      'Thumbs up removed.',
+  'Publicar na comunidade':
+      'Publish to the community',
+  'Tirar da comunidade':
+      'Remove from the community',
+  'Dar joinha':
+      'Give thumbs up',
+  'Tirar o joinha':
+      'Remove thumbs up',
+  'Joinha dado':
+      'Thumbs up given',
+  'Entre na sua conta para ver as fases da comunidade.':
+      'Sign in to see the community levels.',
+  'Entre na sua conta para dar joinha.':
+      'Sign in to give thumbs up.',
+  'Não deu para enviar a fase. Tente de novo.':
+      'Could not upload the level. Please try again.',
+  'Assistindo a um replay. Para jogar, saia do replay.':
+      'Watching a replay. To play, leave the replay.',
+  'Replay recebido: só para assistir.':
+      'Replay received: just for watching.',
+  'Ver de novo':
+      'Watch again',
+  'Sair do replay':
+      'Leave replay',
+  'Compartilhar replay':
+      'Share replay',
+  'Geringonça: replay de {lv}':
+      'Geringonça: replay of {lv}',
+  'Link do replay copiado. Cole numa conversa para compartilhar.':
+      'Replay link copied. Paste it in a chat to share.',
+  'Replay: manda a sua melhor solução para alguém assistir rodando, sem precisar jogar.':
+      'Replay: send your best solution for someone to watch it run, without having to play.',
+  '{d} de {n} concluídas':
+      '{d} of {n} completed',
+  'Monte a sua no editor':
+      'Build your own in the editor',
+  'O básico, passo a passo':
+      'The basics, step by step',
+  'Peças, regras e medalhas':
+      'Pieces, rules and medals',
+  'Voltar':
+      'Back',
+  'Fases':
+      'Levels',
+  'Lupa':
+      'Magnifier',
+  'Ampliação ao arrastar a ponta de uma barra ou uma junta':
+      'Zoom in while dragging the end of a bar or a joint',
+  'Lupa automática':
+      'Automatic magnifier',
+  'No canto de cima, do lado oposto ao dedo':
+      'In the top corner, on the side opposite your finger',
+  'Lupa no canto esquerdo':
+      'Magnifier on the left corner',
+  'Sempre no alto, à esquerda':
+      'Always at the top left',
+  'Lupa no canto direito':
+      'Magnifier on the right corner',
+  'Sempre no alto, à direita':
+      'Always at the top right',
+  'Lupa acima do dedo':
+      'Magnifier above your finger',
+  'Segue o dedo, logo acima dele':
+      'Follows your finger, just above it',
   'Freio motor':
       'Engine brake',
   'Uma ladeira comprida e, no fim, a meta dentro do vão. Rápido demais, a bola pula por cima.':
@@ -806,8 +926,6 @@ const kEn = <String, String>{
       'Fixed magnet N',
   'Ímã fixo S':
       'Fixed magnet S',
-  'Fases':
-      'Levels',
   'Compartilhar':
       'Share',
   'O objetivo':
@@ -896,8 +1014,6 @@ const kEn = <String, String>{
       'Next level',
   'Tentar de novo':
       'Try again',
-  'Ver de novo':
-      'Watch again',
   'Melhorar':
       'Improve',
   'Desafios':

@@ -43,13 +43,21 @@ mixin _LevelEditor on GameState {
     notifyListeners();
   }
 
+  /// Edita a fase aberta. Só as próprias (criadas ou importadas): mexer numa fase
+  /// pronta daria a impressão de que dá para mudar a fase para passar.
   void editCurrent() {
-    final lv = level.copy();
-    if (!progress.isCustom(level.id)) {
-      lv.id = null;
-      lv.name = tr('Cópia de {n}', {'n': tr(level.name)});
-      lv.verified = false;
-    }
+    if (!progress.isCustom(level.id)) return;
+    _enterEdit(level.copy());
+  }
+
+  /// Fase pronta: abre uma cópia no editor ("Cópia de …"), que vira uma fase
+  /// própria ao salvar. A original continua igual.
+  void copyCurrent() {
+    if (!isBuiltin(level.id)) return;
+    final lv = level.copy()
+      ..id = null
+      ..name = tr('Cópia de {n}', {'n': tr(level.name)})
+      ..verified = false;
     _enterEdit(lv);
   }
 
@@ -204,6 +212,7 @@ mixin _LevelEditor on GameState {
     }
     final parts = _testParts;
     final id = progress.saveLevel(lv);
+    track('fase_salva', props: {'verificada': lv.verified});
     _exitEdit();
     selectLevel(id);
     // a engenhoca do teste vem junto para a fase salva

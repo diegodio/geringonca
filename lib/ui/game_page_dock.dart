@@ -4,10 +4,21 @@ part of 'game_page.dart';
 extension _Dock on _GamePageState {
   // ---------- dock ----------
   Widget _dockBody(Palette c, bool vertical) => switch (g.mode) {
-        Mode.run when g.winInfo != null => WinPanel(g: g, c: c, onMenu: _backToMenu),
+        Mode.run when g.winInfo != null => WinPanel(g: g, c: c, onMenu: _backToMenu, onShareReplay: () => _shareReplay(g.parts, g.ball0)),
         Mode.run => _runControls(c, vertical),
+        _ when g.watching => _watchBar(c),
         _ => _buildControls(c, vertical),
       };
+
+  /// Assistindo a um replay recebido, parado: ver de novo ou sair (nada se constrói).
+  Widget _watchBar(Palette c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Text(tr('Replay recebido: só para assistir.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          TB(c: c, primary: true, icon: Icons.play_arrow_rounded, label: 'Ver de novo', onTap: g.retry),
+          TB(c: c, icon: Icons.logout, label: 'Sair do replay', onTap: g.endWatch),
+        ]),
+      ]);
 
   Widget _dock(Palette c, {required bool vertical, required double maxHeight}) {
     final body = _dockBody(c, vertical);

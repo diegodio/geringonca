@@ -300,6 +300,14 @@ class Sim {
         );
         // ponta presa na argola de uma roda: tem massa, mas não bate em nada
         final rimDef = ShapeDef(density: _dPart, filter: Filter(categoryBits: catRod, maskBits: 0));
+        // argola da borracha: bate só no cenário (chão, blocos, plataformas, gangorras,
+        // caixas, botões); atravessa as outras peças e a bola, como o corpo da borracha
+        final tipDef = ShapeDef(
+          density: _dPart,
+          material: SurfaceMaterial(friction: .8),
+          enableSensorEvents: true,
+          filter: Filter(categoryBits: catRod, maskBits: catEnv | catScen),
+        );
         if (q.k == 'solid') {
           // Madeira em três pedaços (ponta, meio, ponta): na junta só as pontas se
           // ignoram; o resto da barra bate em tudo, inclusive em outra barra presa ali.
@@ -325,14 +333,14 @@ class Sim {
           }
           sh = pieces.last.$2;
         } else {
-          // Borracha: o corpo atravessa tudo, mas as pontas batem em tudo, até no chão.
+          // Borracha: o corpo atravessa tudo; as pontas (argolas) batem só no cenário.
           sh = b.createShape(
             Polygon.box(len / 2 / kScale, 4 / kScale),
             ShapeDef(density: _dPart, filter: Filter(categoryBits: catWater, maskBits: 0)),
           );
           _tag(sh);
           for (final (x, end) in [(-len / 2, q.a!), (len / 2, q.b!)]) {
-            final tip = b.createShape(Circle(radius: kTipR / kScale, center: Vector2(x, 0) / kScale), onWheelRim(end, parts) ? rimDef : solidDef);
+            final tip = b.createShape(Circle(radius: kTipR / kScale, center: Vector2(x, 0) / kScale), onWheelRim(end, parts) ? rimDef : tipDef);
             _tag(tip);
             pieces.add((b, tip, end, end, kTipR));
           }

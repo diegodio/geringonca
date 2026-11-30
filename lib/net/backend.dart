@@ -22,6 +22,9 @@ class AccountUser {
 /// Uma fase guardada na nuvem.
 typedef RemoteLevel = ({String id, Map<String, dynamic> data, bool verified});
 
+/// Uma fase publicada na comunidade.
+typedef CommunityLevel = ({String id, String name, String author, int likes, Map<String, dynamic> data});
+
 /// Erro com uma mensagem já pronta para mostrar (em português; a tela traduz).
 class BackendError implements Exception {
   final String message;
@@ -55,6 +58,21 @@ abstract class Backend {
   /// Cria (id nulo) ou atualiza uma fase; devolve o id dela na nuvem.
   Future<String> saveLevel(String? id, String name, Map<String, dynamic> data, bool verified);
   Future<void> deleteLevel(String id);
+
+  // ---------- comunidade ----------
+  /// Publica (ou tira) uma fase da pessoa na comunidade, com o nome do autor.
+  Future<void> setPublic(String id, bool on, String author);
+
+  /// Fases publicadas: as com mais joinhas, ou as mais recentes.
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false});
+
+  /// Fases em que a pessoa deu joinha.
+  Future<Set<String>> myLikes();
+  Future<void> like(String id, bool on);
+
+  // ---------- métricas e erros (anônimos; veja telemetry.dart) ----------
+  Future<void> sendEvents(List<Map<String, dynamic>> rows);
+  Future<void> sendError(Map<String, dynamic> row);
 }
 
 /// Supabase de verdade.
@@ -173,4 +191,53 @@ class SupabaseBackend implements Backend {
 
   @override
   Future<void> deleteLevel(String id) => _run(() => _db.from('levels').delete().eq('id', id));
+
+  @override
+  Future<void> setPublic(String id, bool on, String author) => _run(() => _db.from('levels').update({
+        'is_public': on,
+        'author_name': author.length > 40 ? author.substring(0, 40) : author,
+        'published_at': on ? DateTime.now().toUtc().toIso8601String() : null,
+      }).eq('id', id));
+
+  @override
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) => _run(() async {
+    final rows = await _db
+        .from('levels')
+        .select('id, name, author_name, likes, data')
+        .eq('is_public', true)
+        .order(recent ? 'published_at' : 'likes', ascending: false)
+        .limit(100);
+    return [
+      for (final r in rows)
+        if (r['data'] is Map)
+          (
+            id: r['id'] as String,
+            name: (r['name'] as String?) ?? '',
+            author: (r['author_name'] as String?) ?? '',
+            likes: (r['likes'] as num?)?.toInt() ?? 0,
+            data: Map<String, dynamic>.from(r['data'] as Map),
+          ),
+    ];
+  });
+
+  @override
+  Future<Set<String>> myLikes() => _run(() async {
+    final rows = await _db.from('level_likes').select('level_id').eq('user_id', _uid);
+    return {for (final r in rows) r['level_id'] as String};
+  });
+
+  @override
+  Future<void> sendEvents(List<Map<String, dynamic>> rows) => _db.from('events').insert(rows);
+
+  @override
+  Future<void> sendError(Map<String, dynamic> row) => _db.from('errors').insert(row);
+
+  @override
+  Future<void> like(String id, bool on) => _run(() async {
+    if (on) {
+      await _db.from('level_likes').insert({'level_id': id});
+    } else {
+      await _db.from('level_likes').delete().eq('level_id', id).eq('user_id', _uid);
+    }
+  });
 }

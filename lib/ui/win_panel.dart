@@ -13,7 +13,10 @@ class WinPanel extends StatelessWidget {
   final GameController g;
   final Palette c;
   final VoidCallback onMenu;
-  const WinPanel({super.key, required this.g, required this.c, required this.onMenu});
+
+  /// Compartilha o replay desta vitória (nulo: sem o botão).
+  final VoidCallback? onShareReplay;
+  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay});
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +88,20 @@ class WinPanel extends StatelessWidget {
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (i.next != null && !i.replay) TB(c: c, primary: true, icon: Icons.arrow_forward, label: 'Próxima fase', onTap: g.goNext),
         TB(c: c, icon: Icons.replay, label: i.replay ? 'Ver de novo' : 'Tentar de novo', onTap: g.retry),
-        TB(c: c, icon: Icons.build_outlined, label: 'Melhorar', onTap: g.improve),
-        TB(c: c, icon: g.testing ? Icons.edit_outlined : Icons.grid_view, label: g.testing ? 'Voltar ao editor' : 'Menu', onTap: onMenu),
+        if (!g.watching) TB(c: c, icon: Icons.build_outlined, label: 'Melhorar', onTap: g.improve),
+        if (onShareReplay != null && !i.replay && !g.testing) TB(c: c, icon: Icons.movie_outlined, label: 'Compartilhar replay', onTap: onShareReplay),
+        // fase da comunidade: o joinha fica à mão logo depois de vencer
+        if (g.communityId != null && !i.replay)
+          TB(
+              c: c,
+              icon: g.account!.liked.contains(g.communityId) ? Icons.thumb_up : Icons.thumb_up_outlined,
+              label: g.account!.liked.contains(g.communityId) ? 'Joinha dado' : 'Dar joinha',
+              pressed: g.account!.liked.contains(g.communityId),
+              onTap: () => g.account!.like(g.communityId!, !g.account!.liked.contains(g.communityId))),
+        if (g.watching)
+          TB(c: c, icon: Icons.logout, label: 'Sair do replay', onTap: g.endWatch)
+        else
+          TB(c: c, icon: g.testing ? Icons.edit_outlined : Icons.grid_view, label: g.testing ? 'Voltar ao editor' : 'Menu', onTap: onMenu),
       ]),
     ]);
   }

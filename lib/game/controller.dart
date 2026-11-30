@@ -21,6 +21,8 @@ import '../core/levels.dart';
 import '../core/model.dart';
 import '../core/share.dart';
 import '../core/sim.dart';
+import '../net/backend.dart';
+import '../net/telemetry.dart';
 import 'account.dart';
 import 'fx.dart';
 import 'progress.dart';
@@ -37,6 +39,10 @@ enum Mode { build, run, edit }
 /// Onde ficam as peças e as ferramentas: automático (na lateral com a tela deitada),
 /// sempre na lateral ou sempre embaixo.
 enum PanelSide { auto, side, bottom }
+
+/// Onde a lupa aparece: num canto do alto, do lado oposto ao dedo (auto), sempre
+/// num canto, ou logo acima do dedo.
+enum LensPos { auto, left, right, finger }
 
 const kHints = {
   'rod': 'Arraste para criar uma barra. Solte perto de uma junta para conectar.',
@@ -133,6 +139,8 @@ abstract class GameState extends ChangeNotifier {
   // ---------- opções (ficam salvas no aparelho) ----------
   late PanelSide panelSide = PanelSide.values.firstWhere((v) => v.name == store.get<String>('ui-panel', 'auto'), orElse: () => PanelSide.auto);
   late bool soundOn = store.get<bool>('sound', true);
+  late bool lensOn = store.get<bool>('lens', true);
+  late LensPos lensPos = LensPos.values.firstWhere((v) => v.name == store.get<String>('lens-pos', 'auto'), orElse: () => LensPos.auto);
   late bool vibeOn = store.get<bool>('vibe', true);
 
   /// Idioma: 'auto' (o do aparelho), 'pt' ou 'en'.
@@ -161,6 +169,18 @@ abstract class GameState extends ChangeNotifier {
 
   String get etoolName;
 
+  void setLens(bool on) {
+    lensOn = on;
+    store.set('lens', on);
+    notifyListeners();
+  }
+
+  void setLensPos(LensPos v) {
+    lensPos = v;
+    store.set('lens-pos', v.name);
+    notifyListeners();
+  }
+
   void setPanelSide(PanelSide v) {
     panelSide = v;
     store.set('ui-panel', v.name);
@@ -183,6 +203,13 @@ abstract class GameState extends ChangeNotifier {
 
   /// Saída de sons e vibração; a interface liga (nos testes fica muda).
   void Function(Sfx s, {required bool sound, required bool vibe})? fxOut;
+
+  /// Métricas e erros (nulo nos testes e sem servidor); a opção fica nas Opções.
+  Telemetry? telemetry;
+
+  /// Métricas de uso (anônimas; veja net/telemetry.dart). Nulo: não anota nada.
+  void Function(String name, {String? level, Map<String, Object?> props})? trackOut;
+  void track(String name, {String? level, Map<String, Object?> props = const {}}) => trackOut?.call(name, level: level, props: props);
   void fx(Sfx s) {
     if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn);
   }
@@ -217,6 +244,7 @@ abstract class GameState extends ChangeNotifier {
   // implementados nas partes
   String get tool;
   void setTool(String t);
+  bool get watching;
   void selectLevel(String id);
   void stop({bool quiet = false});
   void _clearUndo();
@@ -246,6 +274,17 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
       mode == Mode.edit ? tr('editando fase') : tr('{n}/{max} peças · custo \${c}', {'n': parts.length, 'max': kLimit, 'c': costOf(parts)});
 
   Map<String, dynamic>? get best => progress.bestOf(level.id!);
+
+  /// Abre uma fase da comunidade para jogar (fica entre as visitadas, não nas próprias).
+  String playCommunity(CommunityLevel c) {
+    final lv = Level.fromJson(c.data)..name = c.name.isEmpty ? c.data['name']?.toString() ?? '' : c.name;
+    final id = progress.visitLevel(c.id, lv);
+    chooseLevel(id);
+    return id;
+  }
+
+  /// Id na nuvem da fase da comunidade aberta (nulo se não é da comunidade).
+  String? get communityId => progress.isCommunity(level.id) ? level.id!.substring(1) : null;
 
   /// Textos das medalhas da fase atual: (ganhou, rótulo, recorde).
   List<(bool, String, String)> get medalChips {
@@ -301,6 +340,7 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
     }
     if (mode == Mode.run) stop();
     selectLevel(id);
+    track('fase', level: id);
   }
 
   // ---------- compartilhar ----------
@@ -309,6 +349,10 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
   /// Link para esta fase e a engenhoca atual (o código vai depois do #, não sai do aparelho
   /// até alguém abrir o link).
   String linkFor(String pageUrl) => '$pageUrl#c=${linkCode(level, parts, ball0)}';
+
+  /// Link de replay: quem abre só assiste a esta engenhoca rodando, no jogo,
+  /// sem conta e sem precisar ter liberado a fase.
+  String replayLinkFor(String pageUrl, List<Part> ps, Pt ball) => '$pageUrl#c=${linkCode(level, ps, ball, replay: true)}';
 
   /// Abre um código ou link recebido. Verdadeiro quando a fase ficou aberta na bancada.
   bool importCode(String code) {
@@ -329,6 +373,17 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
       _deny(tr('Código inválido. Cole o link ou o código completo (começa por OG1:).'));
       notifyListeners();
       return false;
+    }
+    track('link', level: o['ref'] is String ? o['ref'] as String : null, props: {'replay': o['replay'] == true});
+    // replay: só assistir; não guarda a fase nem confere se ela está liberada
+    if (o['replay'] == true) {
+      final shown = lv ?? progress.find(o['ref'] as String)!;
+      if (lv != null) shown.id = 'replay';
+      final b = Pt.fromJson(o['ball']);
+      final ball = b == null ? shown.ball.copy() : Pt(rnd(b.x), rnd(b.y));
+      watchReplay(shown, normalizeParts(o['parts'], shown), ball);
+      notifyListeners();
+      return true;
     }
     if (mode == Mode.run) stop();
     final id = lv == null ? o['ref'] as String : progress.importLevel(lv);

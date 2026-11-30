@@ -12,6 +12,7 @@ import 'package:geringonca/game/progress_sync.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/net/backend.dart';
 import 'package:geringonca/ui/account_sheet.dart';
+import 'package:geringonca/ui/menu_page.dart';
 
 class FakeBackend implements Backend {
   final _ctl = StreamController<({AccountUser? user, bool recovery})>.broadcast();
@@ -105,6 +106,62 @@ class FakeBackend implements Backend {
   Future<void> deleteLevel(String id) async {
     _check();
     levelsOf[user!.id]?.remove(id);
+  }
+
+  final List<Map<String, dynamic>> events = [], errors = [];
+  @override
+  Future<void> sendEvents(List<Map<String, dynamic>> rows) async {
+    _check();
+    events.addAll(rows);
+  }
+
+  @override
+  Future<void> sendError(Map<String, dynamic> row) async {
+    _check();
+    errors.add(row);
+  }
+
+  // comunidade: fases públicas (id -> autor) e joinhas (id -> quem deu)
+  final Map<String, String> public = {};
+  final Map<String, Set<String>> likesOf = {};
+
+  RemoteLevel? _find(String id) {
+    for (final m in levelsOf.values) {
+      if (m.containsKey(id)) return m[id];
+    }
+    return null;
+  }
+
+  @override
+  Future<void> setPublic(String id, bool on, String author) async {
+    _check();
+    if (!(levelsOf[user!.id]?.containsKey(id) ?? false)) throw const BackendError('fase de outra pessoa');
+    on ? public[id] = author : public.remove(id);
+  }
+
+  @override
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) async {
+    _check();
+    final out = [
+      for (final MapEntry(key: id, value: author) in public.entries)
+        (id: id, name: (_find(id)!.data['name'] ?? '') as String, author: author, likes: likesOf[id]?.length ?? 0, data: _find(id)!.data),
+    ];
+    if (!recent) out.sort((a, b) => b.likes.compareTo(a.likes));
+    return out;
+  }
+
+  @override
+  Future<Set<String>> myLikes() async {
+    _check();
+    return {for (final e in likesOf.entries) if (e.value.contains(user!.id)) e.key};
+  }
+
+  @override
+  Future<void> like(String id, bool on) async {
+    _check();
+    if (!public.containsKey(id)) throw const BackendError('fase não publicada');
+    final s = likesOf.putIfAbsent(id, () => {});
+    on ? s.add(user!.id) : s.remove(user!.id);
   }
 }
 
@@ -293,5 +350,88 @@ void main() {
     expect(a.signedIn, isTrue);
     expect(find.text('CONTINUAR COM O GOOGLE'), findsNothing);
     expect(find.textContaining('Ana Souza'), findsWidgets);
+  });
+
+  group('comunidade', () {
+    test('publicar, outra pessoa jogar e dar joinha', () async {
+      final fb = FakeBackend()
+        ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+        ..accounts['bia@x.com'] = (password: 'segredo', name: 'Bia');
+      // Ana cria, vence e publica
+      final g1 = GameController(Store(null));
+      final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
+      await a1.signIn('ana@x.com', 'segredo');
+      await settle();
+      final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g1.progress.markVerified(id);
+      expect(await a1.publish(id, true), isNull);
+      expect(g1.progress.isPublished(id), isTrue);
+      // Bia, sem conta, não vê a comunidade
+      fb.user = null;
+      final g2 = GameController(Store(null));
+      final a2 = Account(fb, g2.progress, pushDelay: Duration.zero);
+      expect((await a2.community()).error, contains('Entre'));
+      // ao entrar, vê a fase da Ana, joga e dá joinha
+      await a2.signIn('bia@x.com', 'segredo');
+      await settle();
+      final list = (await a2.community()).levels;
+      expect(list.map((l) => (l.name, l.author)), [('Rampa da Ana', 'Ana')]);
+      final lid = g2.playCommunity(list.first);
+      expect(g2.level.id, lid);
+      expect(g2.progress.isCommunity(lid), isTrue);
+      expect(g2.progress.custom, isEmpty, reason: 'fase de outra pessoa não vira "Minhas fases"');
+      expect(await a2.like(list.first.id, true), isNull);
+      expect((await a2.community()).levels.first.likes, 1);
+      expect(a2.liked, contains(list.first.id));
+      // tirar o joinha
+      expect(await a2.like(list.first.id, false), isNull);
+      expect((await a2.community()).levels.first.likes, 0);
+      // Ana tira da comunidade
+      fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
+      expect(await a1.publish(id, false), isNull);
+      fb.user = AccountUser('u-bia@x.com', 'bia@x.com', 'Bia');
+      expect((await a2.community()).levels, isEmpty);
+    });
+  });
+
+  testWidgets('página da comunidade: lista, joinha e abrir a fase', (t) async {
+    final fb = FakeBackend()
+      ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+      ..accounts['bia@x.com'] = (password: 'segredo', name: 'Bia');
+    final g1 = GameController(Store(null));
+    final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
+    await t.runAsync(() async {
+      await a1.signIn('ana@x.com', 'segredo');
+      await settle();
+      final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g1.progress.markVerified(id);
+      await a1.publish(id, true);
+      fb.user = null;
+    });
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero)..addListener(g.refresh);
+    g.account = a;
+    await t.runAsync(() async {
+      await a.signIn('bia@x.com', 'segredo');
+      await settle();
+    });
+    await t.pumpWidget(MaterialApp(home: CommunityPage(g: g)));
+    await t.runAsync(() => settle());
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Rampa da Ana'), findsOneWidget);
+    expect(find.text('por Ana'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.thumb_up_outlined));
+    await t.runAsync(() => settle());
+    await t.pump();
+    expect(find.byIcon(Icons.thumb_up), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    await t.tap(find.text('Rampa da Ana'));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(g.progress.isCommunity(g.level.id), isTrue);
+    expect(g.level.name, 'Rampa da Ana');
   });
 }
