@@ -2,6 +2,22 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Assistindo a um replay. Para jogar, saia do replay.':
+      'Watching a replay. To play, leave the replay.',
+  'Replay recebido: só para assistir.':
+      'Replay received: just for watching.',
+  'Ver de novo':
+      'Watch again',
+  'Sair do replay':
+      'Leave replay',
+  'Compartilhar replay':
+      'Share replay',
+  'Geringonça: replay de {lv}':
+      'Geringonça: replay of {lv}',
+  'Link do replay copiado. Cole numa conversa para compartilhar.':
+      'Replay link copied. Paste it in a chat to share.',
+  'Replay: manda a sua melhor solução para alguém assistir rodando, sem precisar jogar.':
+      'Replay: send your best solution for someone to watch it run, without having to play.',
   '{d} de {n} concluídas':
       '{d} of {n} completed',
   'Monte a sua no editor':
@@ -926,8 +942,6 @@ const kEn = <String, String>{
       'Next level',
   'Tentar de novo':
       'Try again',
-  'Ver de novo':
-      'Watch again',
   'Melhorar':
       'Improve',
   'Desafios':

@@ -5,10 +5,12 @@ import 'levels.dart';
 import 'model.dart';
 
 /// [compact]: para links, as fases prontas vão só pela referência (o link fica curto).
-String encodeShare(Level level, List<Part> parts, Pt ball, {bool compact = false}) {
+/// [replay]: quem abre só assiste a engenhoca rodando (não monta nem joga).
+String encodeShare(Level level, List<Part> parts, Pt ball, {bool compact = false, bool replay = false}) {
   final builtin = isBuiltin(level.id);
   final json = jsonEncode({
     'v': 1,
+    if (replay) 'replay': true,
     'ref': builtin ? level.id : null,
     if (!(compact && builtin)) 'level': level.toJson(withId: false),
     'parts': parts.map((q) => q.toJson()).toList(),
@@ -18,8 +20,8 @@ String encodeShare(Level level, List<Part> parts, Pt ball, {bool compact = false
 }
 
 /// Código para link: o mesmo conteúdo em base64 próprio para endereços, sem "OG1:".
-String linkCode(Level level, List<Part> parts, Pt ball) =>
-    base64Url.encode(base64Decode(encodeShare(level, parts, ball, compact: true).substring(4))).replaceAll('=', '');
+String linkCode(Level level, List<Part> parts, Pt ball, {bool replay = false}) =>
+    base64Url.encode(base64Decode(encodeShare(level, parts, ball, compact: true, replay: replay).substring(4))).replaceAll('=', '');
 
 /// Lê um código "OG1:...", o código de um link (base64 de endereço) ou o JSON puro.
 Map<String, dynamic> decodeShare(String s) {

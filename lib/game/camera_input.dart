@@ -56,7 +56,8 @@ mixin _CameraInput on GameState {
       return notifyListeners();
     }
     if (_pointers.length > 2 || _pinchTail) return;
-    if (secondary || panMode || mode == Mode.run) {
+    // assistindo a um replay, a bancada só se move (nada se constrói)
+    if (secondary || panMode || mode == Mode.run || watching) {
       action = Act('pan')..last = sp;
       return;
     }

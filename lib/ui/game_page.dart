@@ -104,6 +104,7 @@ class _GamePageState extends State<GamePage> {
   /// Volta ao menu. Rodando, para a simulação; no editor, pede para salvar ou cancelar antes.
   void _backToMenu() {
     if (g.testing) return g.backToEditor(); // no teste, voltar leva ao editor
+    g.endWatch(); // assistindo a um replay: volta à fase em que estava
     if (g.mode == Mode.edit) return g.tell(tr('Salve ou cancele a fase antes de voltar ao menu.'));
     if (g.mode == Mode.run) g.stop();
     // pop direto (não maybePop): o maybePop passaria de novo pelo PopScope e,
@@ -126,6 +127,7 @@ class _GamePageState extends State<GamePage> {
         canPop: g.mode != Mode.edit && !g.testing,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) {
+            g.endWatch();
             if (g.mode == Mode.run) g.stop();
           } else if (g.testing) {
             g.backToEditor();

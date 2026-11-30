@@ -1,10 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forge2d/forge2d.dart';
+import 'package:geringonca/core/model.dart';
 import 'package:geringonca/core/levels.dart';
 import 'package:geringonca/core/share.dart';
 import 'package:geringonca/game/controller.dart';
 import 'package:geringonca/game/storage.dart';
+
+import 'levels_test.dart' as lt;
 
 void main() {
   test('código OG1 vai e volta', () {
@@ -73,5 +77,56 @@ void main() {
       expect(g.progress.custom, isEmpty, reason: c);
       expect(g.hint, contains('inválido'), reason: c);
     }
+  });
+
+  group('replay por link', () {
+    setUpAll(() async => initializeForge2D());
+
+    test('assistir a um replay de fase bloqueada não mexe no progresso nem na bancada', () {
+      // quem manda: venceu a fase 6 (bloqueada para quem recebe)
+      final lv = kBuiltin[5];
+      final (ps, b0) = lt.solutionsWithBall()[lv.id!]!;
+      final ball = b0 ?? lv.ball;
+      final link = 'https://x/#c=${linkCode(lv, ps, ball, replay: true)}';
+      // quem recebe: está na fase 1 com uma engenhoca montada
+      final g = GameController(Store(null));
+      final mine = g.parts.map((q) => q.toJson()).toList();
+      expect(g.progress.isUnlocked(lv.id!), isFalse);
+      expect(g.importCode(link), isTrue);
+      expect(g.watching, isTrue);
+      expect(g.mode, Mode.run);
+      expect(g.level.id, lv.id);
+      for (var i = 0; i < 15 * 60 && !g.won; i++) {
+        g.tick(1 / 60);
+      }
+      expect(g.won, isTrue, reason: 'a solução de referência vence no replay');
+      expect(g.progress.isDone(lv.id!), isFalse, reason: 'assistir não conclui a fase');
+      expect(g.progress.triesOf(lv.id!), 0);
+      expect(g.progress.custom, isEmpty);
+      // parado, a bancada não constrói nada
+      g.stop();
+      final n = g.parts.length;
+      g.pointerDown(1, Pt(500, 300));
+      g.pointerUp(1);
+      expect(g.parts.length, n);
+      g.endWatch();
+      expect(g.watching, isFalse);
+      expect(g.level.id, 'l1');
+      expect(g.parts.map((q) => q.toJson()).toList(), mine, reason: 'a engenhoca de quem recebeu continua lá');
+    });
+
+    test('replay de fase própria não vai para "Minhas fases"', () {
+      final from = GameController(Store(null));
+      final id = from.progress.saveLevel(blankLevel()..name = 'Minha');
+      from.chooseLevel(id);
+      final link = from.replayLinkFor('https://x/', [Part.wheel('cw', from.level.ball.copy(), 60)], from.level.ball);
+      final g = GameController(Store(null));
+      expect(g.importCode(link), isTrue);
+      expect(g.watching, isTrue);
+      expect(g.level.name, 'Minha');
+      expect(g.progress.custom, isEmpty);
+      g.endWatch();
+      expect(g.level.id, 'l1');
+    });
   });
 }

@@ -19,7 +19,38 @@ mixin _RunControl on GameState {
   static const _trailMax = 3600; // dois minutos de simulação
   int _stepCount = 0;
 
-  void togglePlay() => mode == Mode.run ? stop() : start(parts, ball0, false);
+  /// Replay recebido por link: só assistir. A fase e a engenhoca não vão para o
+  /// progresso nem para a bancada salva; nada se constrói até sair ([endWatch]).
+  ({Level level, List<Part> parts, Pt ball, String backTo})? watch;
+  @override
+  bool get watching => watch != null;
+
+  /// Assiste a uma engenhoca de outra pessoa (fase pronta ou não; não precisa de conta).
+  void watchReplay(Level lv, List<Part> ps, Pt b) {
+    if (mode == Mode.run) stop(quiet: true);
+    final back = watch?.backTo ?? level.id ?? 'l1';
+    watch = (level: lv, parts: ps.map((q) => q.copy()).toList(), ball: b.copy(), backTo: back);
+    level = lv;
+    parts = ps.map((q) => q.copy()).toList();
+    ball0 = b.copy();
+    _clearSel();
+    start(parts, ball0, true);
+  }
+
+  /// Sai do replay e volta à fase em que estava, com a engenhoca dela.
+  void endWatch() {
+    final w = watch;
+    if (w == null) return;
+    watch = null;
+    if (mode == Mode.run) stop(quiet: true);
+    selectLevel(w.backTo);
+  }
+
+  void togglePlay() => watching
+      ? (mode == Mode.run ? stop() : start(watch!.parts, watch!.ball, true))
+      : mode == Mode.run
+          ? stop()
+          : start(parts, ball0, false);
 
   void replay() {
     final b = progress.bestOf(level.id!);
@@ -69,9 +100,11 @@ mixin _RunControl on GameState {
       ..add(b.copy());
     _clearSel();
     fx(Sfx.start);
-    final time = isReplay ? (progress.bestOf(level.id!)!['time'] as num).toDouble() : 0.0;
+    final time = isReplay && !watching ? (progress.bestOf(level.id!)!['time'] as num).toDouble() : 0.0;
     final idle = ps.where((q) => q.isWheel && q.k != 'free' && !motorOn(q, ps, level.looseBall ? null : b)).length;
-    say(isReplay
+    say(watching
+        ? tr('Assistindo a um replay. Para jogar, saia do replay.')
+        : isReplay
         ? tr('Replay da melhor solução ({t} s).', {'t': fmt(time)})
         : idle > 0
             ? trN(idle, 'Rodando. Uma roda com motor está com o centro solto e não vai girar (seta apagada).',
@@ -170,7 +203,7 @@ mixin _RunControl on GameState {
 
   // ---------- ações da tela de vitória ----------
   /// Roda de novo, do começo: a mesma engenhoca, ou o mesmo replay.
-  void retry() => replaying ? replay() : start(parts, ball0, false);
+  void retry() => watching ? start(watch!.parts, watch!.ball, true) : replaying ? replay() : start(parts, ball0, false);
 
   /// Volta à construção para melhorar a engenhoca.
   void improve() => stop();

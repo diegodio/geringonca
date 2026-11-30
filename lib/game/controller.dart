@@ -235,6 +235,7 @@ abstract class GameState extends ChangeNotifier {
   // implementados nas partes
   String get tool;
   void setTool(String t);
+  bool get watching;
   void selectLevel(String id);
   void stop({bool quiet = false});
   void _clearUndo();
@@ -328,6 +329,10 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
   /// até alguém abrir o link).
   String linkFor(String pageUrl) => '$pageUrl#c=${linkCode(level, parts, ball0)}';
 
+  /// Link de replay: quem abre só assiste a esta engenhoca rodando, no jogo,
+  /// sem conta e sem precisar ter liberado a fase.
+  String replayLinkFor(String pageUrl, List<Part> ps, Pt ball) => '$pageUrl#c=${linkCode(level, ps, ball, replay: true)}';
+
   /// Abre um código ou link recebido. Verdadeiro quando a fase ficou aberta na bancada.
   bool importCode(String code) {
     final i = code.indexOf('#c=');
@@ -347,6 +352,16 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
       _deny(tr('Código inválido. Cole o link ou o código completo (começa por OG1:).'));
       notifyListeners();
       return false;
+    }
+    // replay: só assistir; não guarda a fase nem confere se ela está liberada
+    if (o['replay'] == true) {
+      final shown = lv ?? progress.find(o['ref'] as String)!;
+      if (lv != null) shown.id = 'replay';
+      final b = Pt.fromJson(o['ball']);
+      final ball = b == null ? shown.ball.copy() : Pt(rnd(b.x), rnd(b.y));
+      watchReplay(shown, normalizeParts(o['parts'], shown), ball);
+      notifyListeners();
+      return true;
     }
     if (mode == Mode.run) stop();
     final id = lv == null ? o['ref'] as String : progress.importLevel(lv);
