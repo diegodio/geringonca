@@ -2,6 +2,18 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  '{d} de {n} concluídas':
+      '{d} of {n} completed',
+  'Monte a sua no editor':
+      'Build your own in the editor',
+  'O básico, passo a passo':
+      'The basics, step by step',
+  'Peças, regras e medalhas':
+      'Pieces, rules and medals',
+  'Voltar':
+      'Back',
+  'Fases':
+      'Levels',
   'Lupa':
       'Magnifier',
   'Ampliação ao arrastar a ponta de uma barra ou uma junta':
@@ -826,8 +838,6 @@ const kEn = <String, String>{
       'Fixed magnet N',
   'Ímã fixo S':
       'Fixed magnet S',
-  'Fases':
-      'Levels',
   'Compartilhar':
       'Share',
   'O objetivo':

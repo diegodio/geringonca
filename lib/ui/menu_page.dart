@@ -20,38 +20,40 @@ import 'logo.dart';
 import 'options.dart';
 import 'widgets.dart';
 
-/// Menu inicial: continuar, escolher fase, criar fase e como jogar.
-class MenuPage extends StatelessWidget {
-  final GameController g;
-  const MenuPage({super.key, required this.g});
+/// Abre a bancada; [prepare] escolhe a fase ou abre o editor antes.
+Future<void> _play(BuildContext context, GameController g, [VoidCallback? prepare]) async {
+  prepare?.call();
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamePage(g: g)));
+}
 
-  /// Abre a bancada; [prepare] escolhe a fase ou abre o editor antes.
-  Future<void> _play(BuildContext context, [VoidCallback? prepare]) async {
-    prepare?.call();
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamePage(g: g)));
+void _openLevel(BuildContext context, GameController g, Level lv) {
+  // sem conta, só as primeiras fases: abre a conta para entrar
+  if (g.progress.needsAccount(lv.id!)) {
+    showAccountSheet(context, g);
+    return;
   }
-
-  void _openLevel(BuildContext context, Level lv) {
-    // sem conta, só as primeiras fases: abre a conta para entrar
-    if (g.progress.needsAccount(lv.id!)) {
-      showAccountSheet(context, g);
-      return;
-    }
-    final blocker = g.progress.blocker(lv.id!);
-    if (blocker != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(tr('Conclua "{b}" para liberar "{lv}".', {'b': tr(blocker.name), 'lv': tr(lv.name)}))));
-      return;
-    }
-    _play(context, () => g.chooseLevel(lv.id!));
+  final blocker = g.progress.blocker(lv.id!);
+  if (blocker != null) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(tr('Conclua "{b}" para liberar "{lv}".', {'b': tr(blocker.name), 'lv': tr(lv.name)}))));
+    return;
   }
+  _play(context, g, () => g.chooseLevel(lv.id!));
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final c = Palette.of(context);
-    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
-    return Scaffold(
+/// Grade que divide a largura em colunas iguais: 2 no celular, até 5 no computador.
+Widget _grid(List<Widget Function(double)> cards, {double minW = 190, int maxCols = 5}) => LayoutBuilder(builder: (context, box) {
+      const gap = 10.0;
+      final cols = ((box.maxWidth + gap) / (minW + gap)).floor().clamp(2, maxCols);
+      final w = (box.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(spacing: gap, runSpacing: gap, children: [for (final card in cards) card(w)]);
+    });
+
+int _targetCount(Level l) => [l.targets.t, l.targets.n, l.targets.c].where((v) => v != null).length;
+
+/// Fundo comum das telas do menu: papel milimetrado, rolagem e largura máxima.
+Widget _menuScaffold(Palette c, GameController g, Widget Function(BuildContext context) body) => Scaffold(
       backgroundColor: c.bg,
       body: Stack(children: [
         // o menu inteiro é uma folha do caderno de laboratório, em papel milimetrado
@@ -59,19 +61,35 @@ class MenuPage extends StatelessWidget {
         SafeArea(
           child: ListenableBuilder(
             listenable: g,
-            builder: (context, _) {
-              final pr = g.progress;
-              final done = kBuiltin.where((l) => pr.isDone(l.id!)).length;
-              final stars = kBuiltin.fold(0, (s, l) => s + pr.starsOf(l.id!));
-              final maxStars = kBuiltin.fold(0, (s, l) => s + _targetCount(l));
-              final started = done > 0 || pr.savedParts(g.level.id!) != null;
-              final low = MediaQuery.of(context).size.height < 500; // celular deitado
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16, low ? 12 : 24, 16, 40),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1040),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            builder: (context, _) => SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: body(context)),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+
+/// Tela inicial: continuar, as fases, a comunidade, criar fase, tutorial e como jogar.
+/// As fases ficam numa tela própria ([LevelsPage]), para a primeira tela não ser
+/// uma parede de cadeados.
+class MenuPage extends StatelessWidget {
+  final GameController g;
+  const MenuPage({super.key, required this.g});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    return _menuScaffold(c, g, (context) {
+      final pr = g.progress;
+      final done = kBuiltin.where((l) => pr.isDone(l.id!)).length;
+      final stars = kBuiltin.fold(0, (s, l) => s + pr.starsOf(l.id!));
+      final maxStars = kBuiltin.fold(0, (s, l) => s + _targetCount(l));
+      final started = done > 0 || pr.savedParts(g.level.id!) != null;
+      final low = MediaQuery.of(context).size.height < 500; // celular deitado
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       // o nome montado com as peças; encolhe se a tela for estreita
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(
@@ -101,21 +119,21 @@ class MenuPage extends StatelessWidget {
                       Text(tr('Monte engenhocas com barras, rodas e ímãs e leve a bola até a meta.'),
                           style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 16, color: c.ink.withValues(alpha: .75)))),
                       SizedBox(height: low ? 10 : 18),
-                      Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        TB(
-                          c: c,
-                          primary: true,
-                          label: started ? tr('▶ Continuar: {n}', {'n': tr(g.level.name)}) : tr('▶ Começar'),
-                          // na primeira visita, Começar abre o tutorial guiado
-                          onTap: () => _play(context, () => !started && !g.tutSeen ? g.startTutorial() : g.chooseLevel(g.level.id!)),
-                        ),
-                        TB(c: c, icon: Icons.school_outlined, label: 'Tutorial', onTap: () => _play(context, g.startTutorial)),
-                        TB(
-                            c: c,
-                            icon: Icons.architecture,
-                            label: 'Criar fase',
-                            onTap: () => _play(context, g.newLevel)),
-                        TB(c: c, icon: Icons.menu_book_outlined, label: 'Como jogar', onTap: () => _howTo(context, c)),
+                      // o principal, grande: continuar de onde parou (ou começar, com o tutorial)
+                      TB(
+                        c: c,
+                        primary: true,
+                        label: started ? tr('▶ Continuar: {n}', {'n': tr(g.level.name)}) : tr('▶ Começar'),
+                        // na primeira visita, Começar abre o tutorial guiado
+                        onTap: () => _play(context, g, () => !started && !g.tutSeen ? g.startTutorial() : g.chooseLevel(g.level.id!)),
+                      ),
+                      const SizedBox(height: 12),
+                      _grid(minW: 150, maxCols: 4, [
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.grid_view_rounded, title: tr('Fases'), sub: tr('{d} de {n} concluídas', {'d': done, 'n': kBuiltin.length}),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LevelsPage(g: g)))),
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.architecture, title: tr('Criar fase'), sub: tr('Monte a sua no editor'), onTap: () => _play(context, g, g.newLevel)),
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.school_outlined, title: tr('Tutorial'), sub: tr('O básico, passo a passo'), onTap: () => _play(context, g, g.startTutorial)),
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.menu_book_outlined, title: tr('Como jogar'), sub: tr('Peças, regras e medalhas'), onTap: () => _howTo(context, c)),
                       ]),
                       const SizedBox(height: 18),
                       _ProgressCard(c: c, g: g, done: done, stars: stars, maxStars: maxStars),
@@ -138,39 +156,6 @@ class MenuPage extends StatelessWidget {
                           ]),
                         ),
                       ],
-                      const SizedBox(height: 26),
-                      // uma prancha por capítulo, em ordem de dificuldade
-                      for (final (ci, (title, sub, count)) in kChapters.indexed) ...[
-                        if (ci > 0) const SizedBox(height: 22),
-                        Builder(builder: (context) {
-                          final first = kChapters.take(ci).fold(0, (a, ch) => a + ch.$3);
-                          final levels = kBuiltin.skip(first).take(count).toList();
-                          final doneHere = levels.where((l) => pr.isDone(l.id!)).length;
-                          return _Sheet(
-                            c: c,
-                            number: ci + 1,
-                            title: tr(title),
-                            sub: tr(sub),
-                            done: doneHere,
-                            count: count,
-                            child: _grid([
-                              for (final (i, lv) in levels.indexed)
-                                (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, number: first + i + 1, width: w, onTap: () => _openLevel(context, lv)),
-                            ]),
-                          );
-                        }),
-                      ],
-                      if (pr.custom.isNotEmpty) ...[
-                        const SizedBox(height: 22),
-                        _Sheet(
-                          c: c,
-                          title: tr('Minhas fases'),
-                          sub: tr('Criadas no editor ou recebidas por código. Estão sempre liberadas.'),
-                          child: _grid([
-                            for (final lv in pr.custom) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, width: w, onTap: () => _openLevel(context, lv)),
-                          ]),
-                        ),
-                      ],
                       // pé da página: versão (abre o histórico de versões) e créditos do estúdio
                       const SizedBox(height: 28),
                       // só o número da versão é link; a fase e a data ficam em texto comum
@@ -188,26 +173,9 @@ class MenuPage extends StatelessWidget {
                         Text(versionLabel.substring('v$kAppVersion'.length), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
                       ]),
                       Text('© 2026 Aftershock Studios', textAlign: TextAlign.center, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
-                    ]),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ]),
-    );
+      ]);
+    });
   }
-
-  /// Grade que divide a largura em colunas iguais: 2 no celular, até 5 no computador.
-  Widget _grid(List<Widget Function(double)> cards) => LayoutBuilder(builder: (context, box) {
-        const gap = 10.0;
-        final cols = ((box.maxWidth + gap) / (190 + gap)).floor().clamp(2, 5);
-        final w = (box.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(spacing: gap, runSpacing: gap, children: [for (final card in cards) card(w)]);
-      });
-
-  static int _targetCount(Level l) => [l.targets.t, l.targets.n, l.targets.c].where((v) => v != null).length;
 
   void _howTo(BuildContext context, Palette c) => showDialog<void>(
         context: context,
@@ -216,6 +184,94 @@ class MenuPage extends StatelessWidget {
           title: Text(tr('Como jogar'), style: withSymbols(GoogleFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink))),
           content: SingleChildScrollView(child: HowToPlay(c: c)),
           actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(tr('Fechar')))],
+        ),
+      );
+}
+
+/// As fases: uma prancha por capítulo, em ordem de dificuldade, e as fases próprias.
+class LevelsPage extends StatelessWidget {
+  final GameController g;
+  const LevelsPage({super.key, required this.g});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+    return _menuScaffold(c, g, (context) {
+      final pr = g.progress;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
+          const SizedBox(width: 4),
+          Text(tr('Fases'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink))),
+        ]),
+                      const SizedBox(height: 26),
+                      // uma prancha por capítulo, em ordem de dificuldade
+                      for (final (ci, (title, sub, count)) in kChapters.indexed) ...[
+                        if (ci > 0) const SizedBox(height: 22),
+                        Builder(builder: (context) {
+                          final first = kChapters.take(ci).fold(0, (a, ch) => a + ch.$3);
+                          final levels = kBuiltin.skip(first).take(count).toList();
+                          final doneHere = levels.where((l) => pr.isDone(l.id!)).length;
+                          return _Sheet(
+                            c: c,
+                            number: ci + 1,
+                            title: tr(title),
+                            sub: tr(sub),
+                            done: doneHere,
+                            count: count,
+                            child: _grid([
+                              for (final (i, lv) in levels.indexed)
+                                (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, number: first + i + 1, width: w, onTap: () => _openLevel(context, g, lv)),
+                            ]),
+                          );
+                        }),
+                      ],
+                      if (pr.custom.isNotEmpty) ...[
+                        const SizedBox(height: 22),
+                        _Sheet(
+                          c: c,
+                          title: tr('Minhas fases'),
+                          sub: tr('Criadas no editor ou recebidas por código. Estão sempre liberadas.'),
+                          child: _grid([
+                            for (final lv in pr.custom) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, width: w, onTap: () => _openLevel(context, g, lv)),
+                          ]),
+                        ),
+                      ],
+      ]);
+    });
+  }
+}
+
+/// Cartão de uma ação da tela inicial: ícone, título e uma linha de explicação.
+class _HomeCard extends StatelessWidget {
+  final Palette c;
+  final double width;
+  final IconData icon;
+  final String title, sub;
+  final VoidCallback onTap;
+  const _HomeCard({required this.c, required this.width, required this.icon, required this.title, required this.sub, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        child: Material(
+          color: c.paper,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: c.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(icon, color: c.accent, size: 26),
+                const SizedBox(height: 8),
+                Text(title, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+                const SizedBox(height: 2),
+                Text(sub, maxLines: 2, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.muted))),
+              ]),
+            ),
+          ),
         ),
       );
 }
