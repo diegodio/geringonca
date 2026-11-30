@@ -2,6 +2,12 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Meta nas alturas':
+      'Goal up high',
+  'A meta flutua lá no alto, longe da área verde. Basta a bola caber inteira nela por um instante.':
+      'The goal floats way up high, far from the green area. The ball only has to fit fully inside it for an instant.',
+  'Fase nova no capítulo Truques: Meta nas alturas, com a meta flutuando lá no alto. O jogo agora tem 102 fases.':
+      'New level in the Tricks chapter: Goal up high, with the goal floating way up high. The game now has 102 levels.',
   'Ajustes internos.':
       'Internal adjustments.',
   'Jogadores':
