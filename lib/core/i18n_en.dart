@@ -2,6 +2,8 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Ajustes internos.':
+      'Internal adjustments.',
   'Jogadores':
       'Players',
   'Aberturas':

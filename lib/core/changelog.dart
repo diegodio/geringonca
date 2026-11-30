@@ -16,7 +16,7 @@ const List<ChangelogEntry> kChangelog = [
   (
     version: '0.31.01',
     date: '2026-11-29',
-    items: ['Painel de métricas para quem administra o jogo.'],
+    items: ['Ajustes internos.'],
   ),
   (
     version: '0.31.00',

@@ -520,4 +520,30 @@ void main() {
     expect(find.textContaining('Null check'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('o ícone das métricas só aparece para a conta admin', (t) async {
+    final fb = FakeBackend()
+      ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+      ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+      ..admins.add('u-dono@x.com');
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero)..addListener(g.refresh);
+    g.account = a;
+    await t.pumpWidget(MaterialApp(home: MenuPage(g: g)));
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsNothing, reason: 'sem conta');
+    await t.runAsync(() async {
+      await a.signIn('ana@x.com', 'segredo');
+      await settle();
+    });
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsNothing, reason: 'outra conta');
+    await t.runAsync(() async {
+      await a.signOut();
+      await a.signIn('dono@x.com', 'segredo');
+      await settle();
+    });
+    await t.pump();
+    expect(find.byTooltip('Métricas'), findsOneWidget, reason: 'a conta admin');
+  });
 }
