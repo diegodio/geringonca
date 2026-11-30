@@ -50,6 +50,17 @@ mixin _LevelEditor on GameState {
     _enterEdit(level.copy());
   }
 
+  /// Fase pronta: abre uma cópia no editor ("Cópia de …"), que vira uma fase
+  /// própria ao salvar. A original continua igual.
+  void copyCurrent() {
+    if (!isBuiltin(level.id)) return;
+    final lv = level.copy()
+      ..id = null
+      ..name = tr('Cópia de {n}', {'n': tr(level.name)})
+      ..verified = false;
+    _enterEdit(lv);
+  }
+
   /// Fase nova: sempre em branco, com chão, área de construção, meta e bola.
   void newLevel() => _enterEdit(blankLevel()..name = tr('Fase nova'));
 

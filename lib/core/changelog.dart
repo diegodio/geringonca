@@ -22,7 +22,7 @@ const List<ChangelogEntry> kChangelog = [
       'Comunidade: publique as suas fases e jogue e dê joinha nas dos outros (com conta).',
       'As argolas da borracha batem só no cenário e atravessam as outras peças e a bola.',
       'A lupa fica num canto, longe do dedo; nas Opções dá para desligar ou escolher a posição.',
-      'As fases prontas não mostram mais a opção de editar.',
+      'Nas fases prontas, "Editar esta fase" virou "Copiar para Minhas fases": a cópia abre no editor e a original não muda.',
       'Estatísticas anônimas e registro de erros, para melhorar o jogo (dá para desligar nas Opções).',
     ],
   ),

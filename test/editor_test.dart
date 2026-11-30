@@ -266,6 +266,14 @@ void main() {
     g.chooseLevel(kBuiltin.first.id!);
     g.editCurrent();
     expect(g.mode, isNot(Mode.edit), reason: 'editar a fase pronta daria a impressão de mudá-la para passar');
+    // em vez de editar, copia: abre uma cópia no editor, e a original continua igual
+    final before = jsonEncode(kBuiltin.first.toJson());
+    g.copyCurrent();
+    expect(g.mode, Mode.edit);
+    expect(g.editLevel!.id, isNull);
+    expect(g.editLevel!.name, 'Cópia de ${kBuiltin.first.name}');
+    expect(jsonEncode(kBuiltin.first.toJson()), before);
+    g.cancelEdit();
     final id = g.progress.saveLevel(blankLevel()..name = 'Minha');
     g.chooseLevel(id);
     g.editCurrent();

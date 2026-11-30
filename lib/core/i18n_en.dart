@@ -2,6 +2,10 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Copiar para Minhas fases':
+      'Copy to My levels',
+  'Nas fases prontas, "Editar esta fase" virou "Copiar para Minhas fases": a cópia abre no editor e a original não muda.':
+      'In built-in levels, "Edit this level" became "Copy to My levels": the copy opens in the editor and the original stays the same.',
   'Tela inicial nova, com as opções do jogo; as fases ficam numa tela própria.':
       'New home screen with the game options; the levels have their own screen.',
   'Replay por link: mande a sua engenhoca para alguém assistir no jogo, sem precisar de conta.':

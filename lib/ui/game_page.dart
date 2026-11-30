@@ -276,6 +276,7 @@ class _GamePageState extends State<GamePage> {
         'fit' => g.zoomFit(),
         'share' => _shareSheet(c),
         'edit' => g.editCurrent(),
+        'copy' => g.copyCurrent(),
         'publish' => _publish(),
         'like' => _like(),
         'new' => _newLevel(c),
@@ -303,6 +304,8 @@ class _GamePageState extends State<GamePage> {
         item('share', Icons.ios_share, 'Compartilhar ou abrir link', enabled: build),
         // só as fases próprias (criadas ou importadas) se editam; as prontas, não
         if (g.progress.isCustom(g.level.id)) item('edit', Icons.edit_outlined, 'Editar esta fase', enabled: build),
+        // fase pronta: uma cópia para mexer à vontade (a original não muda)
+        if (isBuiltin(g.level.id)) item('copy', Icons.copy_all_outlined, 'Copiar para Minhas fases', enabled: build),
         // comunidade: publicar as próprias; dar joinha nas dos outros
         if ((g.account?.enabled ?? false) && g.progress.isCustom(g.level.id))
           item('publish', Icons.public, g.progress.isPublished(g.level.id!) ? 'Tirar da comunidade' : 'Publicar na comunidade', enabled: build),
