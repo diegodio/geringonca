@@ -21,6 +21,7 @@ import '../core/levels.dart';
 import '../core/model.dart';
 import '../core/share.dart';
 import '../core/sim.dart';
+import '../net/backend.dart';
 import 'account.dart';
 import 'fx.dart';
 import 'progress.dart';
@@ -265,6 +266,17 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
       mode == Mode.edit ? tr('editando fase') : tr('{n}/{max} peças · custo \${c}', {'n': parts.length, 'max': kLimit, 'c': costOf(parts)});
 
   Map<String, dynamic>? get best => progress.bestOf(level.id!);
+
+  /// Abre uma fase da comunidade para jogar (fica entre as visitadas, não nas próprias).
+  String playCommunity(CommunityLevel c) {
+    final lv = Level.fromJson(c.data)..name = c.name.isEmpty ? c.data['name']?.toString() ?? '' : c.name;
+    final id = progress.visitLevel(c.id, lv);
+    chooseLevel(id);
+    return id;
+  }
+
+  /// Id na nuvem da fase da comunidade aberta (nulo se não é da comunidade).
+  String? get communityId => progress.isCommunity(level.id) ? level.id!.substring(1) : null;
 
   /// Textos das medalhas da fase atual: (ganhou, rótulo, recorde).
   List<(bool, String, String)> get medalChips {

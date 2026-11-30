@@ -23,6 +23,7 @@ import '../game/controller.dart';
 import '../game/oficina_game.dart';
 import '../game/palette.dart';
 import '../game/progress.dart';
+import 'account_sheet.dart';
 import 'how_to_play.dart';
 import 'options.dart';
 import 'platform/link.dart';
@@ -99,6 +100,34 @@ class _GamePageState extends State<GamePage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Publica (ou tira) a fase própria aberta na comunidade. Precisa de conta e de
+  /// a fase ter sido vencida do jeito que está (verificada).
+  Future<void> _publish() async {
+    final a = g.account;
+    if (a == null) return;
+    if (!a.signedIn) {
+      g.tell(tr('Entre na sua conta para publicar.'));
+      return showAccountSheet(context, g);
+    }
+    final on = !g.progress.isPublished(g.level.id!);
+    if (on && !g.level.verified) return g.tell(tr('Vença a sua fase uma vez, do jeito que ela está, antes de publicar.'));
+    final err = await a.publish(g.level.id!, on);
+    g.tell(err != null
+        ? tr(err)
+        : on
+            ? tr('Fase publicada! Quem entrar na conta pode jogar e dar joinha.')
+            : tr('A fase saiu da comunidade.'));
+  }
+
+  /// Dá (ou tira) o joinha na fase da comunidade aberta.
+  Future<void> _like() async {
+    final a = g.account, id = g.communityId;
+    if (a == null || id == null) return;
+    final on = !a.liked.contains(id);
+    final err = await a.like(id, on);
+    g.tell(err != null ? tr(err) : tr(on ? 'Joinha dado!' : 'Joinha tirado.'));
   }
 
   /// Volta ao menu. Rodando, para a simulação; no editor, pede para salvar ou cancelar antes.
@@ -245,6 +274,8 @@ class _GamePageState extends State<GamePage> {
         'fit' => g.zoomFit(),
         'share' => _shareSheet(c),
         'edit' => g.editCurrent(),
+        'publish' => _publish(),
+        'like' => _like(),
         'new' => _newLevel(c),
         'help' => _howTo(c),
         'tutorial' => g.startTutorial(),
@@ -270,6 +301,12 @@ class _GamePageState extends State<GamePage> {
         item('share', Icons.ios_share, 'Compartilhar ou abrir link', enabled: build),
         // só as fases próprias (criadas ou importadas) se editam; as prontas, não
         if (g.progress.isCustom(g.level.id)) item('edit', Icons.edit_outlined, 'Editar esta fase', enabled: build),
+        // comunidade: publicar as próprias; dar joinha nas dos outros
+        if ((g.account?.enabled ?? false) && g.progress.isCustom(g.level.id))
+          item('publish', Icons.public, g.progress.isPublished(g.level.id!) ? 'Tirar da comunidade' : 'Publicar na comunidade', enabled: build),
+        if (g.communityId != null)
+          item('like', g.account!.liked.contains(g.communityId) ? Icons.thumb_up : Icons.thumb_up_outlined,
+              g.account!.liked.contains(g.communityId) ? 'Tirar o joinha' : 'Dar joinha'),
         item('new', Icons.add_box_outlined, 'Criar fase nova', enabled: build),
         if (edit) item('ground', Icons.horizontal_rule, 'Chão', check: g.editLevel!.ground),
         item('help', Icons.help_outline, 'Como jogar'),

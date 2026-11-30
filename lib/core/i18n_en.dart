@@ -2,6 +2,56 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Comunidade':
+      'Community',
+  'Fases criadas pelos jogadores':
+      'Levels made by players',
+  'Atualizar':
+      'Refresh',
+  'Fases criadas pelos jogadores. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".':
+      'Levels made by players. To publish yours, beat it once and use its ⋮ menu: "Publish to the community".',
+  'Entre na sua conta para jogar as fases da comunidade e dar joinha.':
+      'Sign in to play community levels and give thumbs up.',
+  'Mais joinhas':
+      'Most liked',
+  'Recentes':
+      'Recent',
+  'Ainda não há fases publicadas. Seja a primeira pessoa a publicar!':
+      'No levels published yet. Be the first to publish!',
+  'Sem nome':
+      'Untitled',
+  'por {a}':
+      'by {a}',
+  'Anônimo':
+      'Anonymous',
+  'Entre na sua conta para publicar.':
+      'Sign in to publish.',
+  'Vença a sua fase uma vez, do jeito que ela está, antes de publicar.':
+      'Beat your level once, just as it is, before publishing.',
+  'Fase publicada! Quem entrar na conta pode jogar e dar joinha.':
+      'Level published! Anyone signed in can play it and give it a thumbs up.',
+  'A fase saiu da comunidade.':
+      'The level was removed from the community.',
+  'Joinha dado!':
+      'Thumbs up given!',
+  'Joinha tirado.':
+      'Thumbs up removed.',
+  'Publicar na comunidade':
+      'Publish to the community',
+  'Tirar da comunidade':
+      'Remove from the community',
+  'Dar joinha':
+      'Give thumbs up',
+  'Tirar o joinha':
+      'Remove thumbs up',
+  'Joinha dado':
+      'Thumbs up given',
+  'Entre na sua conta para ver as fases da comunidade.':
+      'Sign in to see the community levels.',
+  'Entre na sua conta para dar joinha.':
+      'Sign in to give thumbs up.',
+  'Não deu para enviar a fase. Tente de novo.':
+      'Could not upload the level. Please try again.',
   'Assistindo a um replay. Para jogar, saia do replay.':
       'Watching a replay. To play, leave the replay.',
   'Replay recebido: só para assistir.':

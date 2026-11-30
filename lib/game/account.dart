@@ -209,6 +209,52 @@ class Account extends ChangeNotifier {
     }
   }
 
+  // ---------- comunidade ----------
+  /// Fases em que a pessoa deu joinha (carregado com a lista da comunidade).
+  final Set<String> liked = {};
+
+  /// Publica (ou tira) uma fase própria na comunidade. Nulo se deu certo, ou o erro.
+  Future<String?> publish(String localId, bool on) async {
+    final b = backend;
+    if (b == null || !signedIn) return 'Entre na sua conta para publicar.';
+    final err = await _do(() async {
+      await _pushLevels(); // a fase precisa estar na nuvem antes
+      final rid = progress.remoteIdOf(localId);
+      if (rid == null) throw const BackendError('Não deu para enviar a fase. Tente de novo.');
+      await b.setPublic(rid, on, user!.name.isEmpty ? 'Anônimo' : user!.name);
+    });
+    if (err == null) progress.setPublished(localId, on);
+    notifyListeners();
+    return err;
+  }
+
+  /// Fases da comunidade (e quais já ganharam o joinha da pessoa).
+  Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false}) async {
+    final b = backend;
+    if (b == null || !signedIn) return (levels: <CommunityLevel>[], error: 'Entre na sua conta para ver as fases da comunidade.');
+    try {
+      final list = await b.loadCommunity(recent: recent);
+      liked
+        ..clear()
+        ..addAll(await b.myLikes());
+      return (levels: list, error: null);
+    } on BackendError catch (e) {
+      return (levels: <CommunityLevel>[], error: e.message);
+    } catch (_) {
+      return (levels: <CommunityLevel>[], error: 'Não deu certo. Tente de novo.');
+    }
+  }
+
+  /// Dá (ou tira) o joinha numa fase da comunidade (id na nuvem).
+  Future<String?> like(String remoteId, bool on) async {
+    final b = backend;
+    if (b == null || !signedIn) return 'Entre na sua conta para dar joinha.';
+    final err = await _do(() => b.like(remoteId, on));
+    if (err == null) on ? liked.add(remoteId) : liked.remove(remoteId);
+    notifyListeners();
+    return err;
+  }
+
   @override
   void dispose() {
     _sub?.cancel();

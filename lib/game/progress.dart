@@ -55,11 +55,34 @@ class Progress {
   // ---------- fases ----------
   List<Level> get allLevels => [...kBuiltin, ...custom];
 
+  /// Fases da comunidade abertas nesta sessão (id "p" + id na nuvem). Não vão para
+  /// "Minhas fases" nem para a nuvem como da pessoa; as vitórias contam normalmente.
+  final List<Level> visiting = [];
+
   Level? find(String id) {
-    for (final l in allLevels) {
+    for (final l in [...allLevels, ...visiting]) {
       if (l.id == id) return l;
     }
     return null;
+  }
+
+  bool isCommunity(String? id) => id != null && id.startsWith('p') && visiting.any((l) => l.id == id);
+
+  /// Abre uma fase da comunidade para jogar; devolve o id local dela.
+  String visitLevel(String remoteId, Level lv) {
+    final id = 'p$remoteId';
+    lv.id = id;
+    visiting.removeWhere((l) => l.id == id);
+    visiting.add(lv);
+    return id;
+  }
+
+  /// Fases próprias publicadas na comunidade (ids locais).
+  late final Set<String> _published = store.get<List>('published', []).whereType<String>().toSet();
+  bool isPublished(String id) => _published.contains(id);
+  void setPublished(String id, bool on) {
+    on ? _published.add(id) : _published.remove(id);
+    store.set('published', _published.toList());
   }
 
   bool isCustom(String? id) => custom.any((c) => c.id == id);
