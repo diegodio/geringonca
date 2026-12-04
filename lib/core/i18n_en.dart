@@ -2,6 +2,12 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Basquete':
+      'Basketball',
+  'Arremesse a bola na cesta pelo funil. A tampa lá em cima sobe e desce.':
+      'Throw the ball into the basket through the funnel. The lid up top goes up and down.',
+  'Fase nova no capítulo Truques: Basquete, arremessar a bola numa cesta com tampa. O jogo agora tem 103 fases.':
+      'New level in the Tricks chapter: Basketball, throw the ball into a basket with a lid. The game now has 103 levels.',
   'Meta nas alturas':
       'Goal up high',
   'A meta flutua lá no alto, longe da área verde. Basta a bola caber inteira nela por um instante.':

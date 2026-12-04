@@ -15,11 +15,11 @@ const kChapters = [
   ('Ímãs e braços', 'Atração, repulsão e guindastes', 9),
   ('Mestre de obras', 'Tudo junto, do jeito difícil', 9),
   ('Engrenagens', 'Tetos baixos, balsas e gangorras', 10),
-  ('Truques', 'Ímãs, guindastes, portas e relógios', 13),
+  ('Truques', 'Ímãs, guindastes, portas e relógios', 14),
   ('Grandes obras', 'Tudo junto, até a última fase', 11),
 ];
 
-/// As 102 fases prontas, em ordem crescente de dificuldade, divididas em 10
+/// As 103 fases prontas, em ordem crescente de dificuldade, divididas em 10
 /// capítulos por tema. Cada fase pede uma ideia própria. As ids não seguem a
 /// ordem porque as fases mantêm a id original (o progresso salvo usa a id). Cada fase tem uma
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
@@ -1093,13 +1093,26 @@ List<Level> buildBuiltinLevels() => [
       ),
       // 92
       Level(
+        id: 'l103',
+        name: 'Basquete',
+        tip: 'Arremesse a bola na cesta pelo funil. A tampa lá em cima sobe e desce.',
+        zone: zone0(),
+        goal: R(800, 200, 80, 300),
+        ball: Pt(170, 440),
+        blocks: [R(700, 200, 100, 300), R(880, 200, 100, 300)],
+        plats: [_s(740, 100, 800, 200), _s(940, 100, 880, 200)],
+        lifts: [Lift(Pt(840, 100), Pt(840, 0), 160)],
+        targets: Targets(t: 1.9, n: 8, c: 75),
+      ),
+      // 93
+      Level(
         id: 'l90',
         name: 'Ilhas e elevador',
         tip: 'Uma ilha no meio do vazio e o elevador até o alto, com a bola solta.',
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(370, 508, 520, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 2)],
         targets: Targets(t: 4.6, n: 6, c: 90),
       ),
-      // 93
+      // 94
       Level(
         id: 'l91',
         name: 'Escadaria e porta',
@@ -1107,7 +1120,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(70, 330, 240, 170), goal: R(870, 60, 120, 140), ball: Pt(200, 440), blocks: [R(560, 340, 180, 160), R(780, 200, 220, 300)], lifts: [Lift(Pt(440, 508), Pt(440, 348), 200, 0), Lift(Pt(670, 340), Pt(670, 208), 200, 1)], doors: [R(840, 40, 25, 160)], buttons: [Pt(25, 500)],
         targets: Targets(t: 4.1, n: 8, c: 120),
       ),
-      // 94
+      // 95
       Level(
         id: 'l92',
         name: 'Gangorra e elevador',
@@ -1115,7 +1128,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, ground: false, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508)], seesaws: [_s(310, 500, 530, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 1)],
         targets: Targets(t: 6.4, n: 6, c: 90),
       ),
-      // 95
+      // 96
       Level(
         id: 'l93',
         name: 'Balsa e elevador',
@@ -1123,7 +1136,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(870, 160, 120, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 120, 0.5), Lift(Pt(660, 508), Pt(660, 308), 180, 1)],
         targets: Targets(t: 6.3, n: 6, c: 90),
       ),
-      // 96
+      // 97
       Level(
         id: 'l94',
         name: 'Duas balsas e porta',
@@ -1131,7 +1144,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 360, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(620, 508, 660, 508), _s(920, 508, 1000, 508)], lifts: [Lift(Pt(410, 508), Pt(550, 508), 120, 0.5), Lift(Pt(720, 508), Pt(860, 508), 120, 0.5)], doors: [R(870, 340, 20, 160)], buttons: [Pt(-10, 500)],
         targets: Targets(t: 4.3, n: 8, c: 120),
       ),
-      // 97
+      // 98
       Level(
         id: 'l95',
         name: 'Ilhas e balsa',
@@ -1139,7 +1152,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508), _s(380, 508, 480, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(560, 508), Pt(780, 508), 140, 1)],
         targets: Targets(t: 3.4, n: 6, c: 90),
       ),
-      // 98
+      // 99
       Level(
         id: 'l96',
         name: 'Escadaria tripla',
@@ -1147,7 +1160,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 220, 170), goal: R(880, 40, 110, 120), ball: Pt(150, 440), blocks: [R(450, 380, 140, 120), R(680, 260, 140, 240), R(880, 160, 120, 340)], lifts: [Lift(Pt(360, 508), Pt(360, 388), 160, 0), Lift(Pt(635, 380), Pt(635, 268), 80, 1), Lift(Pt(850, 260), Pt(850, 168), 60, 1.5)],
         targets: Targets(t: 5.0, n: 6, c: 90),
       ),
-      // 99
+      // 100
       Level(
         id: 'l97',
         name: 'Morro e balsa',
@@ -1155,7 +1168,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 220, 170), goal: R(840, 360, 150, 140), ball: Pt(150, 440), plats: [_s(0, 508, 420, 508), _s(760, 508, 1000, 508)], hills: [R(270, 460, 140, 48)], lifts: [Lift(Pt(500, 508), Pt(680, 508), 140, 1)],
         targets: Targets(t: 4.4, n: 6, c: 90),
       ),
-      // 100
+      // 101
       Level(
         id: 'l98',
         name: 'Balsa e gangorra',
@@ -1163,7 +1176,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 280, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 140, 1)], seesaws: [_s(610, 500, 850, 500)],
         targets: Targets(t: 5.7, n: 6, c: 90),
       ),
-      // 101
+      // 102
       Level(
         id: 'l99',
         name: 'Gangorra com teto',
@@ -1171,7 +1184,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(780, 508, 1000, 508)], seesaws: [_s(310, 500, 530, 500), _s(550, 500, 770, 500)], blocks: [R(320, 0, 440, 380)],
         targets: Targets(t: 4.7, n: 5, c: 80),
       ),
-      // 102
+      // 103
       Level(
         id: 'l100',
         name: 'Centenário',

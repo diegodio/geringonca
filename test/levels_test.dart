@@ -255,6 +255,14 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
       wh('cw', 101, 440, 60), wh('cw', 209, 440, 60), rod(101, 440, 209, 440), rod(101, 440, 155, 328), rod(209, 440, 155, 328), //
       wh('ccw', 155, 328, 28), rod(155, 300, 289, 357),
     ], Pt(289, 357)),
+    // arremesso pelo funil da cesta (a montagem do replay enviado; ela não entra no jogo,
+    // só prova aqui que as metas da fase, 1,9 s, 8 peças e \$75, são alcançáveis)
+    'l103': ([
+      Part.wheel('cw', Pt(193.6, 349), 60), Part.rod('water', Pt(193.6, 349), Pt(334.9, 492.6)), //
+      Part.rod('water', Pt(334.9, 492.6), Pt(57.9, 491.4)), Part.rod('water', Pt(57.9, 491.4), Pt(193.6, 349)),
+      Part.rod('solid', Pt(193.6, 349), Pt(54.5, 349)), Part.rod('water', Pt(54.5, 349), Pt(193.6, 289)),
+      Part.rod('solid', Pt(54.5, 349), Pt(193.6, 409)), Part.rod('solid', Pt(54.5, 349), Pt(253.6, 349)),
+    ], Pt(113.3, 319.6)),
     // ---------- capítulo 10: Grandes obras ----------
     'l90': cageB(180, 50, w: 50, half: 20),
     'l91': ([...cageB(190, 40, w: 50, half: 20).$1, wh('ccw', 96, 476, 24), rod(96, 476, 101, 434, 'water')], cageB(190, 40, w: 50, half: 20).$2),
@@ -383,6 +391,11 @@ Map<String, Map<String, List<Part>>> tooSimple() {
       'carro rígido': rigid(l['l102']!, 60, 100),
       'carrinho de exemplo': sampleFor(l['l102']!, l['l102']!.ball) ?? [],
     },
+    'l103': {
+      'roda grande na bola': axle(l['l103']!, 60),
+      'carro rígido': rigid(l['l103']!, 60, 100),
+      'carrinho de exemplo': sampleFor(l['l103']!, l['l103']!.ball) ?? [],
+    },
     'l90': {'carrinho de exemplo': sampleFor(l['l90']!, l['l90']!.ball) ?? []},
     'l91': {'carrinho de exemplo': sampleFor(l['l91']!, l['l91']!.ball) ?? []},
     'l92': {'carrinho de exemplo': sampleFor(l['l92']!, l['l92']!.ball) ?? []},
@@ -400,10 +413,10 @@ Map<String, Map<String, List<Part>>> tooSimple() {
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 102 fases em 10 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(102));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 102);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(102));
+  test('são 103 fases em 10 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(103));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 103);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(103));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 
@@ -432,4 +445,16 @@ void main() {
       }
     });
   }
+
+  test('l103 Basquete: uma solução independente da do replay também vence', () {
+    // pá triangulada numa roda com motor, sobre um tripé de borracha; a bola solta em cima
+    final parts = [
+      wh('cw', 249, 399, 60), rod(249, 399, 153, 490, 'water'), rod(249, 399, 345, 490, 'water'), rod(153, 490, 345, 490, 'water'), //
+      rod(309, 399, 99, 460), rod(189, 399, 99, 460),
+    ];
+    final lv = _lv('l103'), ball = Pt(114, 307);
+    expect(parts.every((q) => partInZone(q, lv.zone)), isTrue);
+    expect(clashes(parts, lv, ball), isEmpty);
+    expect(winTime(lv, parts, ball: ball), isNotNull);
+  });
 }
