@@ -14,6 +14,11 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.33.00',
+    date: '2026-12-04',
+    items: ['Fase nova no capítulo Truques: Basquete, arremessar a bola numa cesta com tampa. O jogo agora tem 103 fases.'],
+  ),
+  (
     version: '0.32.00',
     date: '2026-11-30',
     items: ['Fase nova no capítulo Truques: Meta nas alturas, com a meta flutuando lá no alto. O jogo agora tem 102 fases.'],
