@@ -56,6 +56,30 @@ Widget _grid(List<Widget Function(double)> cards, {double minW = 190, int maxCol
       return Wrap(spacing: gap, runSpacing: gap, children: [for (final card in cards) card(w)]);
     });
 
+/// Como [_menuScaffold], mas em lista preguiçosa: só os blocos perto da tela
+/// são montados e desenhados (a tela de fases tem mais de 100 cartões).
+Widget _menuList(Palette c, GameController g, List<Widget> Function(BuildContext context) items) => Scaffold(
+      backgroundColor: c.bg,
+      body: Stack(children: [
+        Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GraphPaper(c)))),
+        SafeArea(
+          child: ListenableBuilder(listenable: g, builder: (context, _) {
+            final list = items(context);
+            return ListView.builder(
+              padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
+              itemCount: list.length,
+              itemBuilder: (context, i) => Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1040),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [list[i]]),
+                ),
+              ),
+            );
+          }),
+        ),
+      ]),
+    );
+
 int _targetCount(Level l) => [l.targets.t, l.targets.n, l.targets.c].where((v) => v != null).length;
 
 /// Fundo comum das telas do menu: papel milimetrado, rolagem e largura máxima.
@@ -213,9 +237,9 @@ class LevelsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Palette.of(context);
     final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
-    return _menuScaffold(c, g, (context) {
+    return _menuList(c, g, (context) {
       final pr = g.progress;
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      return [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 4),
@@ -254,7 +278,7 @@ class LevelsPage extends StatelessWidget {
                           ]),
                         ),
                       ],
-      ]);
+      ];
     });
   }
 }
