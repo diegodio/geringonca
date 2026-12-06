@@ -210,6 +210,9 @@ abstract class GameState extends ChangeNotifier {
 
   /// Métricas de uso (anônimas; veja net/telemetry.dart). Nulo: não anota nada.
   void Function(String name, {String? level, Map<String, Object?> props})? trackOut;
+
+  /// Pede um quadro novo da bancada sem avisar a tela inteira (a câmera mudou).
+  VoidCallback? redrawOut;
   void track(String name, {String? level, Map<String, Object?> props = const {}}) => trackOut?.call(name, level: level, props: props);
   void fx(Sfx s) {
     if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn);

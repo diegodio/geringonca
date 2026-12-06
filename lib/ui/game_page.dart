@@ -73,6 +73,7 @@ class _GamePageState extends State<GamePage> {
     // qualquer mudança no jogo acorda a bancada (ela para de desenhar quando nada muda);
     // a escuta fica aqui porque a bancada pode ser recriada e perder a dela
     g.addListener(_game.wake);
+    g.redrawOut = _game.wake;
     _sync();
   }
 
@@ -94,6 +95,7 @@ class _GamePageState extends State<GamePage> {
   void dispose() {
     g.removeListener(_sync);
     g.removeListener(_game.wake);
+    if (g.redrawOut == _game.wake) g.redrawOut = null;
     _name.dispose();
     _tip.dispose();
     _budget.dispose();

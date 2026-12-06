@@ -16,6 +16,7 @@ import 'package:geringonca/game/controller.dart';
 import 'package:geringonca/game/ink.dart';
 import 'package:geringonca/game/palette.dart';
 import 'package:geringonca/game/storage.dart';
+import 'package:geringonca/ui/game_page.dart';
 import 'package:geringonca/ui/menu_page.dart';
 
 import '../../test/levels_test.dart' show solutionsWithBall;
@@ -149,6 +150,35 @@ void main() {
       g.tick(1 / 60);
     }
     _report('tick_controlador (7200 passos)', sw.elapsedMicroseconds / 7200, 'µs');
+  });
+
+  testWidgets('tela de jogo: reconstruir depois de um aviso do controlador', (t) async {
+    t.view
+      ..physicalSize = const Size(412, 915)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final g = GameController(Store(null));
+    await t.pumpWidget(MaterialApp(home: GamePage(g: g)));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    // pinça-zoom: dois dedos se afastando, um movimento por quadro
+    g.pointerDown(1, Pt(100, 300));
+    g.pointerDown(2, Pt(200, 300));
+    await t.pump(const Duration(milliseconds: 16));
+    final sw = Stopwatch()..start();
+    for (var i = 0; i < 60; i++) {
+      g.pointerMove(2, Pt(210.0 + i * 2, 300));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    _report('game_page_quadro_pinca_zoom', sw.elapsedMicroseconds / 60 / 1000, 'ms');
+    g.pointerUp(2);
+    g.pointerUp(1);
+    final sw2 = Stopwatch()..start();
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    _report('game_page_quadro_sem_aviso', sw2.elapsedMicroseconds / 60 / 1000, 'ms');
   });
 
   testWidgets('telas do menu: primeiro quadro', (t) async {
