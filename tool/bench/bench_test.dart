@@ -97,6 +97,28 @@ void main() {
     _report('quadro_construcao', total / big.length, 'µs');
   });
 
+  test('quadro da construção com 150 peças: parado e arrastando uma peça', () {
+    final g = GameController(Store(null));
+    final ink = Ink(g, Palette.light, mono: 'IBMPlexMono', display: 'ChakraPetch');
+    g.parts = lattice(150);
+    void frame() {
+      final rec = PictureRecorder();
+      ink.on(Canvas(rec)).parts(g.parts);
+      for (final _ in g.clashMap.keys) {}
+      for (final _ in g.outOfZone) {}
+      rec.endRecording().dispose();
+    }
+
+    _report('quadro_150_parado', _us(frame, warm: 3, runs: 30) / 1000, 'ms');
+    final moving = g.parts.first.b!;
+    var k = 0;
+    _report('quadro_150_arrastando', _us(() {
+          moving.x += (k++).isEven ? 1 : -1;
+          frame();
+        }, warm: 3, runs: 30) /
+        1000, 'ms');
+  });
+
   test('física: um passo de 1/60 s', () {
     var steps = 0;
     final sw = Stopwatch();
