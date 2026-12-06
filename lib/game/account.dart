@@ -48,6 +48,15 @@ class Account extends ChangeNotifier {
   /// A pessoa administra o jogo (vê o painel de métricas)? Conferido no servidor ao entrar.
   bool admin = false;
 
+  /// Apelido e código de quem entrou (carregado ao sincronizar).
+  PublicProfile? me;
+
+  /// Entrou e ainda não escolheu o apelido: o jogo pede antes de seguir.
+  bool get needsNickname => signedIn && me != null && me!.nickname.isEmpty;
+
+  /// Tamanho máximo do apelido (letras, contando acentos e emojis como uma).
+  static const nicknameMax = 15;
+
   bool get enabled => backend != null;
   bool get signedIn => user != null;
 
@@ -104,6 +113,7 @@ class Account extends ChangeNotifier {
     if (err == null) {
       user = null;
       admin = false;
+      me = null;
       _applyLimit();
       notifyListeners();
     }
@@ -116,6 +126,21 @@ class Account extends ChangeNotifier {
     final err = await _do(() => backend!.setNewPassword(password));
     if (err == null) {
       recovering = false;
+      notifyListeners();
+    }
+    return err;
+  }
+
+  /// Escolhe (ou troca) o apelido. Nulo se deu certo, ou o erro.
+  Future<String?> setNickname(String nickname) async {
+    final b = backend, nick = nickname.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (b == null || !signedIn) return 'Entre na sua conta primeiro.';
+    if (nick.isEmpty) return 'Escolha um apelido.';
+    if (nick.runes.length > nicknameMax) return 'O apelido pode ter até 15 letras.';
+    final err = await _do(() => b.setNickname(nick));
+    if (err == null) {
+      final m = me;
+      me = (id: m?.id ?? user!.id, nickname: nick, tag: m?.tag ?? '');
       notifyListeners();
     }
     return err;
@@ -150,6 +175,8 @@ class Account extends ChangeNotifier {
     notifyListeners();
     try {
       admin = await b.isAdmin();
+      me = await b.myProfile();
+      notifyListeners(); // sem apelido: o pedido aparece já, sem esperar o resto
       final remote = await b.loadProgress();
       final merged = progress.mergeFrom(remote ?? {});
       // fases da nuvem que este aparelho ainda não tem (ou que mudaram em outro)
@@ -226,28 +253,70 @@ class Account extends ChangeNotifier {
       await _pushLevels(); // a fase precisa estar na nuvem antes
       final rid = progress.remoteIdOf(localId);
       if (rid == null) throw const BackendError('Não deu para enviar a fase. Tente de novo.');
-      await b.setPublic(rid, on, user!.name.isEmpty ? 'Anônimo' : user!.name);
+      await b.setPublic(rid, on);
+      // a solução de quem criou (a do teste ou a melhor depois) já entra na lista
+      final best = progress.bestOf(localId);
+      if (on && best != null) await _sendBest(rid, best);
     });
     if (err == null) progress.setPublished(localId, on);
     notifyListeners();
     return err;
   }
 
-  /// Fases da comunidade (e quais já ganharam o joinha da pessoa).
-  Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false}) async {
+  /// Roda uma leitura e devolve o resultado ou a mensagem do erro.
+  Future<({T? data, String? error})> _get<T>(Future<T> Function(Backend b) f) async {
     final b = backend;
-    if (b == null || !signedIn) return (levels: <CommunityLevel>[], error: 'Entre na sua conta para ver as fases da comunidade.');
+    if (b == null) return (data: null, error: 'O jogo está sem servidor agora.');
     try {
-      final list = await b.loadCommunity(recent: recent);
-      liked
-        ..clear()
-        ..addAll(await b.myLikes());
-      return (levels: list, error: null);
+      return (data: await f(b), error: null);
     } on BackendError catch (e) {
-      return (levels: <CommunityLevel>[], error: e.message);
+      return (data: null, error: e.message);
     } catch (_) {
-      return (levels: <CommunityLevel>[], error: 'Não deu certo. Tente de novo.');
+      return (data: null, error: 'Não deu certo. Tente de novo.');
     }
+  }
+
+  /// Fases da comunidade (e quais já ganharam o joinha da pessoa). Aberto a todos.
+  Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false}) async {
+    final r = await _get((b) async {
+      final list = await b.loadCommunity(recent: recent);
+      if (signedIn) {
+        liked
+          ..clear()
+          ..addAll(await b.myLikes());
+      }
+      return list;
+    });
+    return (levels: r.data ?? <CommunityLevel>[], error: r.error);
+  }
+
+  /// Perfil público pelo código (#bs76bd), com as fases publicadas.
+  Future<({({PublicProfile profile, List<CommunityLevel> levels})? data, String? error})> profile(String tag) async {
+    final r = await _get((b) => b.loadProfile(tag.replaceAll('#', '').trim().toLowerCase()));
+    if (r.error == null && r.data == null) return (data: null, error: 'Perfil não encontrado.');
+    return (data: r.data, error: r.error);
+  }
+
+  /// Soluções de uma fase da comunidade, as melhores primeiro.
+  Future<({List<Solution> list, String? error})> solutions(String remoteId) async {
+    final r = await _get((b) => b.loadSolutions(remoteId));
+    return (list: r.data ?? <Solution>[], error: r.error);
+  }
+
+  /// Venceu uma fase da comunidade: manda a engenhoca (fica a melhor da pessoa).
+  /// Sem conta ou sem internet, não manda e não atrapalha o jogo.
+  Future<void> sendSolution(String remoteId, double t, List<Part> parts, Pt ball) async {
+    final b = backend;
+    if (b == null || !signedIn || parts.isEmpty) return;
+    try {
+      await b.sendSolution(remoteId, t, parts.length, costOf(parts), {'parts': parts.map((q) => q.toJson()).toList(), 'ball': ball.toJson()});
+    } catch (_) {}
+  }
+
+  Future<void> _sendBest(String remoteId, Map<String, dynamic> best) async {
+    final parts = (best['parts'] as List? ?? const []).map((q) => Part.fromJson(q)).whereType<Part>().toList();
+    final ball = Pt.fromJson(best['ball']);
+    if (ball != null) await sendSolution(remoteId, (best['time'] as num).toDouble(), parts, ball);
   }
 
   /// Dá (ou tira) o joinha numa fase da comunidade (id na nuvem).

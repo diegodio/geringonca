@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geringonca/core/levels.dart';
+import 'package:geringonca/core/model.dart';
 import 'package:geringonca/game/account.dart';
 import 'package:geringonca/game/controller.dart';
 import 'package:geringonca/game/palette.dart';
@@ -158,9 +159,17 @@ class FakeBackend implements Backend {
     errors.add(row);
   }
 
-  // comunidade: fases públicas (id -> autor) e joinhas (id -> quem deu)
-  final Map<String, String> public = {};
+  // comunidade: fases públicas, joinhas (id -> quem deu) e soluções (id -> quem -> solução)
+  final Set<String> public = {};
   final Map<String, Set<String>> likesOf = {};
+  final Map<String, Map<String, Solution>> solutionsOf = {};
+
+  // perfis: apelido e código de cada conta (o código nasce com o perfil)
+  final Map<String, ({String nickname, String tag})> profiles = {};
+  PublicProfile _profileOf(String uid) {
+    final p = profiles.putIfAbsent(uid, () => (nickname: '', tag: 'k${profiles.length}'.padRight(6, 'x')));
+    return (id: uid, nickname: p.nickname, tag: p.tag);
+  }
 
   RemoteLevel? _find(String id) {
     for (final m in levelsOf.values) {
@@ -169,22 +178,70 @@ class FakeBackend implements Backend {
     return null;
   }
 
+  String _ownerOf(String id) => levelsOf.entries.firstWhere((e) => e.value.containsKey(id)).key;
+
+  CommunityLevel _community(String id) => (
+        id: id,
+        name: (_find(id)!.data['name'] ?? '') as String,
+        author: _profileOf(_ownerOf(id)),
+        likes: likesOf[id]?.length ?? 0,
+        solutions: solutionsOf[id]?.length ?? 0,
+        data: _find(id)!.data,
+      );
+
   @override
-  Future<void> setPublic(String id, bool on, String author) async {
+  Future<PublicProfile?> myProfile() async {
+    _check();
+    return _profileOf(user!.id);
+  }
+
+  @override
+  Future<void> setNickname(String nickname) async {
+    _check();
+    if (nickname.isEmpty || nickname.runes.length > 15) throw const BackendError('apelido inválido');
+    profiles[user!.id] = (nickname: nickname, tag: _profileOf(user!.id).tag);
+  }
+
+  @override
+  Future<({PublicProfile profile, List<CommunityLevel> levels})?> loadProfile(String tag) async {
+    _check();
+    final uid = profiles.entries.where((e) => e.value.tag == tag).firstOrNull?.key;
+    if (uid == null) return null;
+    return (profile: _profileOf(uid), levels: [for (final id in public) if (_ownerOf(id) == uid) _community(id)]);
+  }
+
+  @override
+  Future<void> setPublic(String id, bool on) async {
     _check();
     if (!(levelsOf[user!.id]?.containsKey(id) ?? false)) throw const BackendError('fase de outra pessoa');
-    on ? public[id] = author : public.remove(id);
+    on ? public.add(id) : public.remove(id);
   }
 
   @override
   Future<List<CommunityLevel>> loadCommunity({bool recent = false}) async {
     _check();
-    final out = [
-      for (final MapEntry(key: id, value: author) in public.entries)
-        (id: id, name: (_find(id)!.data['name'] ?? '') as String, author: author, likes: likesOf[id]?.length ?? 0, data: _find(id)!.data),
-    ];
+    final out = [for (final id in public) _community(id)];
     if (!recent) out.sort((a, b) => b.likes.compareTo(a.likes));
     return out;
+  }
+
+  @override
+  Future<List<Solution>> loadSolutions(String levelId) async {
+    _check();
+    final out = [...?solutionsOf[levelId]?.values];
+    int cmp(Solution a, Solution b) => a.t != b.t ? a.t.compareTo(b.t) : a.c != b.c ? a.c.compareTo(b.c) : a.n.compareTo(b.n);
+    return out..sort(cmp);
+  }
+
+  @override
+  Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) async {
+    _check();
+    if (user == null || !public.contains(levelId)) throw const BackendError('fase não publicada');
+    final m = solutionsOf.putIfAbsent(levelId, () => {});
+    final old = m[user!.id];
+    final better = old == null || t < old.t || (t == old.t && (c < old.c || (c == old.c && n < old.n)));
+    if (better) m[user!.id] = (author: _profileOf(user!.id), t: t, n: n, c: c, data: data);
+    return better;
   }
 
   @override
@@ -196,7 +253,7 @@ class FakeBackend implements Backend {
   @override
   Future<void> like(String id, bool on) async {
     _check();
-    if (!public.containsKey(id)) throw const BackendError('fase não publicada');
+    if (!public.contains(id)) throw const BackendError('fase não publicada');
     final s = likesOf.putIfAbsent(id, () => {});
     on ? s.add(user!.id) : s.remove(user!.id);
   }
@@ -379,7 +436,7 @@ void main() {
     final g = GameController(Store(null));
     final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
     final a = Account(fb, g.progress, pushDelay: Duration.zero);
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: AccountPanel(account: a, c: Palette.light)))));
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: AccountPanel(account: a, c: Palette.light, g: GameController(Store(null)))))));
     expect(find.text('Esqueci minha senha'), findsNothing, reason: 'por enquanto, só o Google');
     await t.tap(find.text('CONTINUAR COM O GOOGLE'));
     await t.pump();
@@ -399,20 +456,24 @@ void main() {
       final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
       await a1.signIn('ana@x.com', 'segredo');
       await settle();
+      expect(await a1.setNickname('Ana'), isNull);
       final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
       g1.progress.markVerified(id);
       expect(await a1.publish(id, true), isNull);
       expect(g1.progress.isPublished(id), isTrue);
-      // Bia, sem conta, não vê a comunidade
+      // Bia, sem conta, já vê a comunidade, com o autor pelo apelido#código (nunca o nome da conta)
       fb.user = null;
       final g2 = GameController(Store(null));
       final a2 = Account(fb, g2.progress, pushDelay: Duration.zero);
-      expect((await a2.community()).error, contains('Entre'));
-      // ao entrar, vê a fase da Ana, joga e dá joinha
+      final open = await a2.community();
+      expect(open.error, isNull);
+      expect(open.levels.map((l) => (l.name, handleOf(l.author))), [('Rampa da Ana', 'Ana#k0xxxx')]);
+      // sem conta, o joinha pede para entrar
+      expect(await a2.like(open.levels.first.id, true), contains('Entre'));
+      // ao entrar, joga e dá joinha
       await a2.signIn('bia@x.com', 'segredo');
       await settle();
       final list = (await a2.community()).levels;
-      expect(list.map((l) => (l.name, l.author)), [('Rampa da Ana', 'Ana')]);
       final lid = g2.playCommunity(list.first);
       expect(g2.level.id, lid);
       expect(g2.progress.isCommunity(lid), isTrue);
@@ -440,9 +501,14 @@ void main() {
     await t.runAsync(() async {
       await a1.signIn('ana@x.com', 'segredo');
       await settle();
+      await a1.setNickname('Ana');
       final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
       g1.progress.markVerified(id);
       await a1.publish(id, true);
+      final rid = g1.progress.remoteIdOf(id)!;
+      fb.solutionsOf[rid] = {
+        'u-x': (author: (id: 'u-x', nickname: 'Rápido', tag: 'zz11zz'), t: 2.5, n: 3, c: 60, data: {'parts': <Object>[], 'ball': {'x': 100, 'y': 300}}),
+      };
       fb.user = null;
     });
     final g = GameController(Store(null));
@@ -458,18 +524,149 @@ void main() {
       await t.pump(const Duration(milliseconds: 16));
     }
     expect(find.text('Rampa da Ana'), findsOneWidget);
-    expect(find.text('por Ana'), findsOneWidget);
+    expect(find.text('por Ana#k0xxxx'), findsOneWidget);
+    expect(find.text('1 solução'), findsOneWidget);
     await t.tap(find.byIcon(Icons.thumb_up_outlined));
     await t.runAsync(() => settle());
     await t.pump();
     expect(find.byIcon(Icons.thumb_up), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
-    await t.tap(find.text('Rampa da Ana'));
-    for (var i = 0; i < 20; i++) {
-      await t.pump(const Duration(milliseconds: 16));
+    // a folha da fase: autor, soluções (as melhores primeiro) e jogar
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
     }
+
+    await t.tap(find.text('Rampa da Ana'));
+    await frames();
+    expect(find.text('Rápido#zz11zz'), findsOneWidget);
+    expect(find.text('Assistir'), findsOneWidget);
+    await t.tap(find.text('JOGAR'));
+    await frames();
     expect(g.progress.isCommunity(g.level.id), isTrue);
     expect(g.level.name, 'Rampa da Ana');
+  });
+
+  testWidgets('assistir uma solução e ver o perfil de quem criou, sem conta', (t) async {
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    final g1 = GameController(Store(null));
+    final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
+    await t.runAsync(() async {
+      await a1.signIn('ana@x.com', 'segredo');
+      await settle();
+      await a1.setNickname('Ana');
+      final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g1.progress.markVerified(id);
+      await a1.publish(id, true);
+      final rid = g1.progress.remoteIdOf(id)!;
+      fb.solutionsOf[rid] = {
+        'u-x': (author: (id: 'u-x', nickname: 'Rápido', tag: 'zz11zz'), t: 2.5, n: 1, c: 60, data: {
+          'parts': [Part.wheel('cw', Pt(120, 300), 40).toJson()],
+          'ball': {'x': 120, 'y': 300},
+        }),
+      };
+      fb.user = null;
+    });
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    t.view
+      ..physicalSize = const Size(900, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await t.pumpWidget(MaterialApp(home: CommunityPage(g: g)));
+    await frames();
+    // o perfil público de quem criou: só apelido e código, nada do nome da conta
+    await t.tap(find.text('por Ana#k0xxxx'));
+    await frames();
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.text('1 fase publicada'), findsOneWidget);
+    expect(find.textContaining('Souza'), findsNothing);
+    // pela folha da fase (aberta do perfil), assiste à solução de outra pessoa
+    await t.tap(find.text('Rampa da Ana').last);
+    await frames();
+    await t.tap(find.text('Assistir'));
+    await t.pump();
+    expect(g.watching, isTrue);
+    expect(g.parts, hasLength(1));
+    g.endWatch();
+  });
+
+  group('apelido e soluções', () {
+    test('primeira vez com o Google: pede o apelido (até 15 letras); o código é do perfil', () async {
+      final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
+      final g = GameController(Store(null));
+      final a = Account(fb, g.progress, pushDelay: Duration.zero);
+      expect(a.needsNickname, isFalse);
+      await a.signInWithGoogle();
+      await settle();
+      expect(a.needsNickname, isTrue);
+      expect(a.me!.tag, hasLength(6));
+      expect(await a.setNickname('   '), isNotNull);
+      expect(await a.setNickname('um apelido grande demais'), contains('15'));
+      expect(await a.setNickname('  Ana   Bê  '), isNull);
+      expect(a.me!.nickname, 'Ana Bê');
+      expect(a.needsNickname, isFalse);
+      // apelidos podem se repetir: o código é que identifica
+      expect(await a.setNickname('Engenheira ⚙️'), isNull);
+      await a.signOut();
+      expect(a.needsNickname, isFalse);
+    });
+
+    test('vencer uma fase da comunidade manda a solução; fica a melhor de cada pessoa', () async {
+      final fb = FakeBackend()
+        ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+        ..accounts['bia@x.com'] = (password: 'segredo', name: 'Bia');
+      final g1 = GameController(Store(null));
+      final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
+      await a1.signIn('ana@x.com', 'segredo');
+      await settle();
+      // a cópia da primeira fase, publicada pela Ana
+      final id = g1.progress.saveLevel(Level.fromJson(kBuiltin.first.toJson(withId: false))..name = 'Cópia');
+      g1.progress.markVerified(id);
+      expect(await a1.publish(id, true), isNull);
+      final rid = g1.progress.remoteIdOf(id)!;
+      // Bia joga e vence de verdade: a solução vai sozinha
+      fb.user = null;
+      final g2 = GameController(Store(null));
+      final a2 = Account(fb, g2.progress, pushDelay: Duration.zero);
+      g2.account = a2;
+      await a2.signIn('bia@x.com', 'segredo');
+      await settle();
+      g2.playCommunity((await a2.community()).levels.single);
+      g2.parts = sampleFor(kBuiltin.first, kBuiltin.first.ball)!;
+      g2.togglePlay();
+      for (var i = 0; i < 900 && !g2.won; i++) {
+        g2.tick(1 / 60);
+      }
+      expect(g2.won, isTrue);
+      await settle();
+      final first = (await a2.solutions(rid)).list;
+      expect(first.map((s) => s.author.id), ['u-bia@x.com']);
+      // uma pior não substitui; uma melhor, sim
+      final t0 = first.single.t;
+      await a2.sendSolution(rid, t0 + 1, g2.parts, g2.ball0);
+      expect((await a2.solutions(rid)).list.single.t, t0);
+      await a2.sendSolution(rid, t0 - .5, g2.parts, g2.ball0);
+      expect((await a2.solutions(rid)).list.single.t, t0 - .5);
+      // outra pessoa mais rápida fica na frente
+      fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
+      await a1.sendSolution(rid, .5, g2.parts, g2.ball0);
+      expect((await a2.solutions(rid)).list.map((s) => s.author.id), ['u-ana@x.com', 'u-bia@x.com']);
+      // sem conta, nada sai (e nada quebra)
+      fb.user = null;
+      await a2.signOut();
+      await a2.sendSolution(rid, .1, g2.parts, g2.ball0);
+      expect(fb.solutionsOf[rid], hasLength(2));
+    });
   });
 
   group('métricas para quem administra', () {

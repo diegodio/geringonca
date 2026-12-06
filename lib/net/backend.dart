@@ -22,8 +22,22 @@ class AccountUser {
 /// Uma fase guardada na nuvem.
 typedef RemoteLevel = ({String id, Map<String, dynamic> data, bool verified});
 
-/// Uma fase publicada na comunidade.
-typedef CommunityLevel = ({String id, String name, String author, int likes, Map<String, dynamic> data});
+/// Uma pessoa como as outras a veem: apelido e código (o código é único; o
+/// apelido pode se repetir). O nome da conta Google nunca aparece para os outros.
+typedef PublicProfile = ({String id, String nickname, String tag});
+
+/// "apelido#código", como aparece para os outros.
+String handleOf(PublicProfile p) => '${p.nickname.isEmpty ? '?' : p.nickname}#${p.tag}';
+
+/// Uma fase publicada na comunidade, com quem criou e quantas soluções tem.
+typedef CommunityLevel = ({String id, String name, PublicProfile author, int likes, int solutions, Map<String, dynamic> data});
+
+/// A melhor solução de uma pessoa para uma fase da comunidade.
+typedef Solution = ({PublicProfile author, double t, int n, int c, Map<String, dynamic> data});
+
+/// Cópia com outra contagem de joinhas.
+CommunityLevel withLikes(CommunityLevel l, int likes) =>
+    (id: l.id, name: l.name, author: l.author, likes: likes, solutions: l.solutions, data: l.data);
 
 /// Erro com uma mensagem já pronta para mostrar (em português; a tela traduz).
 class BackendError implements Exception {
@@ -59,12 +73,26 @@ abstract class Backend {
   Future<String> saveLevel(String? id, String name, Map<String, dynamic> data, bool verified);
   Future<void> deleteLevel(String id);
 
-  // ---------- comunidade ----------
-  /// Publica (ou tira) uma fase da pessoa na comunidade, com o nome do autor.
-  Future<void> setPublic(String id, bool on, String author);
+  // ---------- perfil ----------
+  /// Apelido e código de quem está conectado (apelido vazio: ainda não escolheu).
+  Future<PublicProfile?> myProfile();
+  Future<void> setNickname(String nickname);
+
+  /// Perfil público pelo código, com as fases publicadas da pessoa (nulo: não existe).
+  Future<({PublicProfile profile, List<CommunityLevel> levels})?> loadProfile(String tag);
+
+  // ---------- comunidade (aberta a todos, mesmo sem conta) ----------
+  /// Publica (ou tira) uma fase da pessoa na comunidade.
+  Future<void> setPublic(String id, bool on);
 
   /// Fases publicadas: as com mais joinhas, ou as mais recentes.
   Future<List<CommunityLevel>> loadCommunity({bool recent = false});
+
+  /// Soluções de uma fase da comunidade, as melhores primeiro (tempo, custo, peças).
+  Future<List<Solution>> loadSolutions(String levelId);
+
+  /// Manda a solução de quem está conectado; fica só se for melhor que a anterior dela.
+  Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data);
 
   /// Fases em que a pessoa deu joinha.
   Future<Set<String>> myLikes();
@@ -199,33 +227,82 @@ class SupabaseBackend implements Backend {
   @override
   Future<void> deleteLevel(String id) => _run(() => _db.from('levels').delete().eq('id', id));
 
+  static PublicProfile? _profile(Object? r) => r is Map
+      ? (id: r['id'] as String? ?? '', nickname: (r['nickname'] as String?) ?? '', tag: (r['tag'] as String?) ?? '')
+      : null;
+
+  static const _noProfile = (id: '', nickname: '', tag: '');
+
+  /// Colunas de uma fase publicada: o autor vem do perfil e as soluções, só contadas.
+  static const _levelCols = 'id, name, likes, data, author:profiles!levels_owner_perfil(id, nickname, tag), solutions(count)';
+
+  static List<CommunityLevel> _levels(List<Map<String, dynamic>> rows) => [
+        for (final r in rows)
+          if (r['data'] is Map)
+            (
+              id: r['id'] as String,
+              name: (r['name'] as String?) ?? '',
+              author: _profile(r['author']) ?? _noProfile,
+              likes: (r['likes'] as num?)?.toInt() ?? 0,
+              solutions: switch (r['solutions']) { [Map m, ...] => (m['count'] as num?)?.toInt() ?? 0, _ => 0 },
+              data: Map<String, dynamic>.from(r['data'] as Map),
+            ),
+      ];
+
   @override
-  Future<void> setPublic(String id, bool on, String author) => _run(() => _db.from('levels').update({
+  Future<PublicProfile?> myProfile() => _run(() async => _profile(await _db.from('profiles').select('id, nickname, tag').eq('id', _uid).maybeSingle()));
+
+  @override
+  Future<void> setNickname(String nickname) => _run(() => _db.from('profiles').update({'nickname': nickname}).eq('id', _uid));
+
+  @override
+  Future<({PublicProfile profile, List<CommunityLevel> levels})?> loadProfile(String tag) => _run(() async {
+    final p = _profile(await _db.from('profiles').select('id, nickname, tag').eq('tag', tag).maybeSingle());
+    if (p == null) return null;
+    final rows = await _db.from('levels').select(_levelCols).eq('owner', p.id).eq('is_public', true).order('published_at', ascending: false).limit(100);
+    return (profile: p, levels: _levels(rows));
+  });
+
+  @override
+  Future<void> setPublic(String id, bool on) => _run(() => _db.from('levels').update({
         'is_public': on,
-        'author_name': author.length > 40 ? author.substring(0, 40) : author,
         'published_at': on ? DateTime.now().toUtc().toIso8601String() : null,
       }).eq('id', id));
 
   @override
-  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) => _run(() async {
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) => _run(() async => _levels(await _db
+      .from('levels')
+      .select(_levelCols)
+      .eq('is_public', true)
+      .order(recent ? 'published_at' : 'likes', ascending: false)
+      .limit(100)));
+
+  @override
+  Future<List<Solution>> loadSolutions(String levelId) => _run(() async {
     final rows = await _db
-        .from('levels')
-        .select('id, name, author_name, likes, data')
-        .eq('is_public', true)
-        .order(recent ? 'published_at' : 'likes', ascending: false)
-        .limit(100);
+        .from('solutions')
+        .select('t, n, c, data, author:profiles!solutions_user_id_fkey(id, nickname, tag)')
+        .eq('level_id', levelId)
+        .order('t')
+        .order('c')
+        .order('n')
+        .limit(50);
     return [
       for (final r in rows)
         if (r['data'] is Map)
           (
-            id: r['id'] as String,
-            name: (r['name'] as String?) ?? '',
-            author: (r['author_name'] as String?) ?? '',
-            likes: (r['likes'] as num?)?.toInt() ?? 0,
+            author: _profile(r['author']) ?? _noProfile,
+            t: (r['t'] as num).toDouble(),
+            n: (r['n'] as num).toInt(),
+            c: (r['c'] as num).toInt(),
             data: Map<String, dynamic>.from(r['data'] as Map),
           ),
     ];
   });
+
+  @override
+  Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) => _run(() async =>
+      await _db.rpc('enviar_solucao', params: {'fase': levelId, 'tempo': t, 'pecas': n, 'custo': c, 'dados': data}) == true);
 
   @override
   Future<Set<String>> myLikes() => _run(() async {

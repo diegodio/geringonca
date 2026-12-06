@@ -9,6 +9,7 @@
 // O progresso (medalhas, recordes, fases liberadas) fica em progress.dart.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -251,6 +252,7 @@ abstract class GameState extends ChangeNotifier {
   void _clearTrail();
   void _fitTool();
   void _testWon(double t, int n, int c);
+  void _solvedCommunity(double t, List<Part> parts, Pt ball);
   double snapRadius();
   void _clearSel();
   void _cancelBuildAction();
@@ -277,14 +279,35 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
 
   /// Abre uma fase da comunidade para jogar (fica entre as visitadas, não nas próprias).
   String playCommunity(CommunityLevel c) {
+    community = c;
     final lv = Level.fromJson(c.data)..name = c.name.isEmpty ? c.data['name']?.toString() ?? '' : c.name;
     final id = progress.visitLevel(c.id, lv);
     chooseLevel(id);
     return id;
   }
 
+  /// A última fase da comunidade aberta (autor, joinhas, soluções).
+  CommunityLevel? community;
+
   /// Id na nuvem da fase da comunidade aberta (nulo se não é da comunidade).
   String? get communityId => progress.isCommunity(level.id) ? level.id!.substring(1) : null;
+
+  /// Assiste a uma solução de uma fase da comunidade (sem conta e sem jogar a fase antes).
+  void watchSolution(CommunityLevel c, Solution sol) {
+    final shown = Level.fromJson(c.data)
+      ..id = 'replay'
+      ..name = c.name;
+    final b = Pt.fromJson(sol.data['ball']);
+    watchReplay(shown, normalizeParts(sol.data['parts'], shown), b == null ? shown.ball.copy() : Pt(rnd(b.x), rnd(b.y)));
+    notifyListeners();
+  }
+
+  /// Venceu uma fase da comunidade: a engenhoca entra na lista de soluções dela.
+  @override
+  void _solvedCommunity(double t, List<Part> parts, Pt ball) {
+    final id = communityId;
+    if (id != null) unawaited(account?.sendSolution(id, t, parts, ball));
+  }
 
   /// Textos das medalhas da fase atual: (ganhou, rótulo, recorde).
   List<(bool, String, String)> get medalChips {
