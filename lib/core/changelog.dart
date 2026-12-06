@@ -14,6 +14,17 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.34.00',
+    date: '2026-12-06',
+    items: [
+      'Apelido: na primeira vez que entra com o Google, você escolhe um apelido de até 15 letras. Ele pode se repetir; o código depois do # (como #bs76bd) é só seu.',
+      'Perfil público: cada jogador tem uma página com as fases que publicou, aberta a qualquer um e com link para compartilhar.',
+      'Comunidade aberta a todos, mesmo sem conta. Cada fase mostra quem criou e as soluções de quem venceu, as melhores primeiro, para assistir.',
+      'Editor: a bola pode ficar fora da área de construção; nesse caso, ela fica fixa no jogo.',
+      'Mais leve: engenhocas grandes e o zoom com dois dedos ficaram mais rápidos, e a lista de fases abre mais depressa.',
+    ],
+  ),
+  (
     version: '0.33.00',
     date: '2026-12-04',
     items: ['Fase nova no capítulo Truques: Basquete, arremessar a bola numa cesta com tampa. O jogo agora tem 103 fases.'],

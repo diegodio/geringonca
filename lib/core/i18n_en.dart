@@ -2,6 +2,16 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Apelido: na primeira vez que entra com o Google, você escolhe um apelido de até 15 letras. Ele pode se repetir; o código depois do # (como #bs76bd) é só seu.':
+      'Nickname: the first time you sign in with Google, you choose a nickname of up to 15 letters. It can repeat; the code after the # (like #bs76bd) is yours alone.',
+  'Perfil público: cada jogador tem uma página com as fases que publicou, aberta a qualquer um e com link para compartilhar.':
+      'Public profile: each player has a page with the levels they published, open to anyone and with a link to share.',
+  'Comunidade aberta a todos, mesmo sem conta. Cada fase mostra quem criou e as soluções de quem venceu, as melhores primeiro, para assistir.':
+      'Community open to everyone, even without an account. Each level shows who made it and the solutions of those who beat it, best first, to watch.',
+  'Editor: a bola pode ficar fora da área de construção; nesse caso, ela fica fixa no jogo.':
+      'Editor: the ball can sit outside the build area; then it stays put in the game.',
+  'Mais leve: engenhocas grandes e o zoom com dois dedos ficaram mais rápidos, e a lista de fases abre mais depressa.':
+      'Lighter: big contraptions and two-finger zoom got faster, and the level list opens quicker.',
   'É assim que os outros jogadores veem você nas fases e soluções que publicar. Pode ser igual ao de outra pessoa: o código depois do # é só seu.':
       'This is how other players see you on the levels and solutions you publish. It can be the same as someone else\'s: the code after the # is yours alone.',
   'Apelido':
