@@ -77,6 +77,16 @@ Future<void> main() async {
   }
   account.addListener(askNewPassword);
   WidgetsBinding.instance.addPostFrameCallback((_) => askNewPassword());
+  // entrou e ainda não tem apelido (primeira vez, ou conta de antes dos apelidos): pede
+  void askNick() {
+    final ctx = _nav.currentContext;
+    if (account.needsNickname && ctx != null) askNickname(ctx, account);
+  }
+  account.addListener(askNick);
+  WidgetsBinding.instance.addPostFrameCallback((_) => askNick());
+  // link de perfil (#u=código): abre o perfil público
+  final tag = takeProfileTag();
+  if (tag != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openProfile(g, tag));
   // aberto por um link de compartilhamento (#c=...): vai direto para a fase
   final code = takeLinkCode();
   if (code != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openLink(g, code));
@@ -98,6 +108,12 @@ void _openLink(GameController g, String code) {
   }
 }
 
+void _openProfile(GameController g, String tag) {
+  if (g.account?.enabled != true) return;
+  _nav.currentState?.popUntil((r) => r.isFirst);
+  _nav.currentState?.push(MaterialPageRoute(builder: (_) => ProfilePage(g: g, tag: tag)));
+}
+
 /// Link aberto com o jogo já aberto na aba: o navegador só troca o # do
 /// endereço, e o Flutter entrega isso como uma rota (que o jogo não tem).
 class _LinkRoutes with WidgetsBindingObserver {
@@ -107,6 +123,12 @@ class _LinkRoutes with WidgetsBindingObserver {
   @override
   Future<bool> didPushRouteInformation(RouteInformation info) async {
     final loc = info.uri.toString();
+    final u = loc.indexOf('u=');
+    if (u >= 0 && !loc.contains('c=')) {
+      final tag = takeProfileTag() ?? loc.substring(u + 2).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (tag.isNotEmpty) _openProfile(g, tag);
+      return true;
+    }
     final i = loc.indexOf('c=');
     if (i < 0) return false;
     _openLink(g, takeLinkCode() ?? '#c=${loc.substring(i + 2)}'); // importCode decodifica (e avisa se vier quebrado)

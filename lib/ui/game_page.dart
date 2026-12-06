@@ -25,6 +25,7 @@ import '../game/palette.dart';
 import '../game/progress.dart';
 import 'account_sheet.dart';
 import 'how_to_play.dart';
+import 'menu_page.dart' show showCommunityLevel;
 import 'options.dart';
 import 'platform/link.dart';
 import 'widgets.dart';
@@ -118,8 +119,19 @@ class _GamePageState extends State<GamePage> {
     g.tell(err != null
         ? tr(err)
         : on
-            ? tr('Fase publicada! Quem entrar na conta pode jogar e dar joinha.')
+            ? tr('Fase publicada! Ela aparece na comunidade e no seu perfil, para qualquer um jogar.')
             : tr('A fase saiu da comunidade.'));
+  }
+
+  /// Dá para publicar a fase aberta? (Fase própria, com servidor, fora do teste.)
+  bool get _canPublish => (g.account?.enabled ?? false) && g.progress.isCustom(g.level.id) && !g.testing;
+
+  /// Quem criou a fase da comunidade aberta e as soluções, as melhores primeiro.
+  Future<void> _solutions() async {
+    final cl = g.community;
+    if (cl == null || g.communityId != cl.id) return;
+    final n = await showCommunityLevel(context, g, cl, inGame: true);
+    if (n != null) g.community = n;
   }
 
   /// Dá (ou tira) o joinha na fase da comunidade aberta.
@@ -279,6 +291,7 @@ class _GamePageState extends State<GamePage> {
         'copy' => g.copyCurrent(),
         'publish' => _publish(),
         'like' => _like(),
+        'solutions' => _solutions(),
         'new' => _newLevel(c),
         'help' => _howTo(c),
         'tutorial' => g.startTutorial(),
@@ -307,8 +320,9 @@ class _GamePageState extends State<GamePage> {
         // fase pronta: uma cópia para mexer à vontade (a original não muda)
         if (isBuiltin(g.level.id)) item('copy', Icons.copy_all_outlined, 'Copiar para Minhas fases', enabled: build),
         // comunidade: publicar as próprias; dar joinha nas dos outros
-        if ((g.account?.enabled ?? false) && g.progress.isCustom(g.level.id))
+        if (_canPublish)
           item('publish', Icons.public, g.progress.isPublished(g.level.id!) ? 'Tirar da comunidade' : 'Publicar na comunidade', enabled: build),
+        if (g.communityId != null) item('solutions', Icons.format_list_numbered, 'Autor e soluções'),
         if (g.communityId != null)
           item('like', g.account!.liked.contains(g.communityId) ? Icons.thumb_up : Icons.thumb_up_outlined,
               g.account!.liked.contains(g.communityId) ? 'Tirar o joinha' : 'Dar joinha'),

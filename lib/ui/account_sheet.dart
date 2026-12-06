@@ -1,6 +1,7 @@
 // Tela da conta: entrar, criar conta, esqueci a senha, senha nova e, já
 // conectado, quem está conectado, a sincronização e sair.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
@@ -8,6 +9,8 @@ import '../game/account.dart';
 import '../game/controller.dart';
 import '../game/palette.dart';
 import '../game/progress.dart';
+import '../net/backend.dart';
+import 'menu_page.dart' show ProfilePage;
 import 'widgets.dart';
 
 bool _open = false;
@@ -36,7 +39,7 @@ Future<void> showAccountSheet(BuildContext context, GameController g) async {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
-            child: AccountPanel(account: a, c: c),
+            child: AccountPanel(account: a, c: c, g: g),
           ),
         ),
       ),
@@ -46,10 +49,103 @@ Future<void> showAccountSheet(BuildContext context, GameController g) async {
   }
 }
 
+bool _askingNickname = false;
+
+/// Pede o apelido (até 15 letras). Na primeira vez que a pessoa entra, não dá
+/// para fechar sem escolher; depois, serve para trocar o apelido.
+Future<void> askNickname(BuildContext context, Account a) async {
+  if (_askingNickname) return;
+  _askingNickname = true;
+  final required = a.needsNickname;
+  try {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !required,
+      builder: (ctx) => PopScope(canPop: !required, child: _NicknameDialog(account: a, required: required)),
+    );
+  } finally {
+    _askingNickname = false;
+  }
+}
+
+class _NicknameDialog extends StatefulWidget {
+  final Account account;
+  final bool required;
+  const _NicknameDialog({required this.account, required this.required});
+  @override
+  State<_NicknameDialog> createState() => _NicknameDialogState();
+}
+
+class _NicknameDialogState extends State<_NicknameDialog> {
+  late final _ctl = TextEditingController(text: widget.account.me?.nickname ?? '');
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final err = await widget.account.setNickname(_ctl.text);
+    if (!mounted) return;
+    if (err == null) return Navigator.of(context).pop();
+    setState(() {
+      _busy = false;
+      _error = tr(err);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    final tag = widget.account.me?.tag ?? '';
+    return AlertDialog(
+      backgroundColor: c.paper,
+      title: Text(tr(widget.required ? 'Escolha um apelido' : 'Mudar apelido'),
+          style: withSymbols(GoogleFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink))),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('É assim que os outros jogadores veem você nas fases e soluções que publicar. Pode ser igual ao de outra pessoa: o código depois do # é só seu.'),
+            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _ctl,
+          autofocus: true,
+          enabled: !_busy,
+          maxLength: Account.nicknameMax,
+          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: tr('Apelido'),
+            suffixText: tag.isEmpty ? null : '#$tag',
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+        if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goal))),
+      ]),
+      actions: [
+        if (widget.required)
+          TextButton(onPressed: _busy ? null : () => widget.account.signOut().then((_) => context.mounted ? Navigator.of(context).pop() : null), child: Text(tr('Sair da conta')))
+        else
+          TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(tr('Cancelar'))),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(tr('Salvar'))),
+      ],
+    );
+  }
+}
+
 class AccountPanel extends StatefulWidget {
   final Account account;
   final Palette c;
-  const AccountPanel({super.key, required this.account, required this.c});
+  final GameController g;
+  const AccountPanel({super.key, required this.account, required this.c, required this.g});
   @override
   State<AccountPanel> createState() => _AccountPanelState();
 }
@@ -226,7 +322,7 @@ class _AccountPanelState extends State<AccountPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _title(u.name.isEmpty ? 'Sua conta' : u.name),
+          _title(a.me == null || a.me!.nickname.isEmpty ? (u.name.isEmpty ? 'Sua conta' : u.name) : handleOf(a.me!)),
           _sub(u.email),
           Row(
             children: [
@@ -248,6 +344,15 @@ class _AccountPanelState extends State<AccountPanel> {
             runSpacing: 10,
             children: [
               TB(c: c, icon: Icons.sync, label: 'Sincronizar agora', onTap: a.syncing ? null : () => a.sync()),
+              if (a.me != null && a.me!.tag.isNotEmpty) ...[
+                TB(c: c, icon: Icons.person_outline, label: 'Meu perfil', onTap: () {
+                  final nav = Navigator.of(context), tag = a.me!.tag;
+                  nav
+                    ..pop()
+                    ..push(MaterialPageRoute<void>(builder: (_) => ProfilePage(g: widget.g, tag: tag)));
+                }),
+                TB(c: c, icon: Icons.edit_outlined, label: 'Mudar apelido', onTap: () => askNickname(context, a)),
+              ],
               TB(
                 c: c,
                 icon: Icons.logout,

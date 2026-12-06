@@ -2,6 +2,64 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'É assim que os outros jogadores veem você nas fases e soluções que publicar. Pode ser igual ao de outra pessoa: o código depois do # é só seu.':
+      'This is how other players see you on the levels and solutions you publish. It can be the same as someone else\'s: the code after the # is yours alone.',
+  'Apelido':
+      'Nickname',
+  'Sair da conta':
+      'Sign out',
+  'Salvar':
+      'Save',
+  'Meu perfil':
+      'My profile',
+  'Mudar apelido':
+      'Change nickname',
+  'Escolha um apelido':
+      'Choose a nickname',
+  'Escolha um apelido.':
+      'Choose a nickname.',
+  'O apelido pode ter até 15 letras.':
+      'The nickname can have up to 15 letters.',
+  'Perfil não encontrado.':
+      'Profile not found.',
+  'O jogo está sem servidor agora.':
+      'The game has no server right now.',
+  'Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".':
+      'Levels made by players, with the solutions of those who beat them. To publish yours, beat it once and use its ⋮ menu: "Publish to the community".',
+  'Soluções':
+      'Solutions',
+  'As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.':
+      'Best first: shortest time, then lowest cost and fewest pieces. Beat the level while signed in to get yours listed here.',
+  'Ninguém venceu esta fase ainda.':
+      'Nobody has beaten this level yet.',
+  'Link do perfil copiado.':
+      'Profile link copied.',
+  'Perfil':
+      'Profile',
+  'Compartilhar perfil':
+      'Share profile',
+  '1 solução':
+      '1 solution',
+  '{n} soluções':
+      '{n} solutions',
+  '1 fase publicada':
+      '1 published level',
+  '{n} fases publicadas':
+      '{n} published levels',
+  'Jogar':
+      'Play',
+  'Assistir':
+      'Watch',
+  'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".':
+      'You haven\'t published any levels yet. Beat one of your levels and use its ⋮ menu: "Publish to the community".',
+  'Nenhuma fase publicada ainda.':
+      'No published levels yet.',
+  'Fase publicada! Ela aparece na comunidade e no seu perfil, para qualquer um jogar.':
+      'Level published! It shows up in the community and on your profile, for anyone to play.',
+  'Autor e soluções':
+      'Author and solutions',
+  'Ver soluções':
+      'See solutions',
   'Basquete':
       'Basketball',
   'Arremesse a bola na cesta pelo funil. A tampa lá em cima sobe e desce.':

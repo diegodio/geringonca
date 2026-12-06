@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Ink;
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
@@ -20,7 +21,10 @@ import 'level_thumb.dart';
 import 'logo.dart';
 import 'metrics_page.dart';
 import 'options.dart';
+import 'platform/link.dart';
 import 'widgets.dart';
+
+part 'community_page.dart';
 
 /// Abre a bancada; [prepare] escolhe a fase ou abre o editor antes.
 Future<void> _play(BuildContext context, GameController g, [VoidCallback? prepare]) async {
@@ -252,180 +256,6 @@ class LevelsPage extends StatelessWidget {
                       ],
       ]);
     });
-  }
-}
-
-/// Fases da comunidade: publicadas pelos jogadores, para quem entrou na conta.
-/// Em ordem de joinhas ou das mais recentes; tocar abre a fase para jogar.
-class CommunityPage extends StatefulWidget {
-  final GameController g;
-  const CommunityPage({super.key, required this.g});
-  @override
-  State<CommunityPage> createState() => _CommunityPageState();
-}
-
-class _CommunityPageState extends State<CommunityPage> {
-  GameController get g => widget.g;
-  bool _recent = false, _loading = false, _loaded = false;
-  List<CommunityLevel> _levels = [];
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final a = g.account;
-    if (a == null || !a.signedIn) return;
-    setState(() => _loading = true);
-    final r = await a.community(recent: _recent);
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      _loaded = true;
-      _levels = r.levels;
-      _error = r.error;
-    });
-  }
-
-  Future<void> _like(CommunityLevel lv) async {
-    final a = g.account!, on = !a.liked.contains(lv.id);
-    final err = await a.like(lv.id, on);
-    if (!mounted) return;
-    if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
-      return;
-    }
-    // atualiza a contagem na hora, sem recarregar a lista
-    setState(() => _levels = [
-          for (final l in _levels) l.id == lv.id ? (id: l.id, name: l.name, author: l.author, likes: l.likes + (on ? 1 : -1), data: l.data) : l,
-        ]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Palette.of(context);
-    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
-    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.ink));
-    return _menuScaffold(c, g, (context) {
-      final a = g.account;
-      final signedIn = a?.signedIn ?? false;
-      // entrou agora pela folha da conta: carrega a lista
-      if (signedIn && !_loaded && !_loading) WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 4),
-          Expanded(child: Text(tr('Comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)))),
-          if (signedIn) IconButton(tooltip: tr('Atualizar'), icon: Icon(Icons.refresh, color: c.muted), onPressed: _loading ? null : _load),
-        ]),
-        const SizedBox(height: 6),
-        Text(tr('Fases criadas pelos jogadores. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".'),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
-        const SizedBox(height: 14),
-        if (!signedIn) ...[
-          Text(tr('Entre na sua conta para jogar as fases da comunidade e dar joinha.'), style: text),
-          const SizedBox(height: 10),
-          Align(alignment: Alignment.centerLeft, child: TB(c: c, primary: true, label: 'Entrar', onTap: () => showAccountSheet(context, g))),
-        ] else ...[
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, icon: const Icon(Icons.thumb_up_outlined, size: 18), label: Text(tr('Mais joinhas'))),
-              ButtonSegment(value: true, icon: const Icon(Icons.schedule, size: 18), label: Text(tr('Recentes'))),
-            ],
-            selected: {_recent},
-            onSelectionChanged: _loading
-                ? null
-                : (v) {
-                    _recent = v.first;
-                    _load();
-                  },
-          ),
-          const SizedBox(height: 12),
-          if (_loading) const LinearProgressIndicator(),
-          if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
-          if (!_loading && _error == null && _levels.isEmpty) Text(tr('Ainda não há fases publicadas. Seja a primeira pessoa a publicar!'), style: text),
-          _grid([
-            for (final lv in _levels)
-              (w) => _CommunityCard(
-                    c: c,
-                    ink: ink,
-                    lv: lv,
-                    width: w,
-                    liked: a!.liked.contains(lv.id),
-                    done: g.progress.isDone('p${lv.id}'),
-                    onLike: () => _like(lv),
-                    onTap: () => _play(context, g, () => g.playCommunity(lv)),
-                  ),
-          ]),
-        ],
-      ]);
-    });
-  }
-}
-
-/// Cartão de uma fase da comunidade: miniatura, nome, autor e joinhas.
-class _CommunityCard extends StatelessWidget {
-  final Palette c;
-  final Ink ink;
-  final CommunityLevel lv;
-  final double width;
-  final bool liked, done;
-  final VoidCallback onLike, onTap;
-  const _CommunityCard(
-      {required this.c, required this.ink, required this.lv, required this.width, required this.liked, required this.done, required this.onLike, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final level = Level.fromJson(lv.data);
-    return SizedBox(
-      width: width,
-      child: Material(
-        color: c.paper,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: c.line)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Stack(children: [
-              LevelThumb(lv: level, ink: ink),
-              if (done) Positioned(right: 6, top: 5, child: Transform.rotate(angle: -.18, child: _Stamp(c: c, text: tr('OK')))),
-            ]),
-            Container(height: 1, color: c.line),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(9, 6, 2, 4),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(lv.name.isEmpty ? tr('Sem nome') : lv.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink))),
-                    Text(tr('por {a}', {'a': lv.author.isEmpty ? tr('Anônimo') : lv.author}),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
-                  ]),
-                ),
-                // joinha: o polegar e a contagem
-                InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: onLike,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(liked ? Icons.thumb_up : Icons.thumb_up_outlined, size: 18, color: liked ? c.accent : c.muted),
-                      const SizedBox(width: 4),
-                      Text('${lv.likes}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted))),
-                    ]),
-                  ),
-                ),
-              ]),
-            ),
-          ]),
-        ),
-      ),
-    );
   }
 }
 
