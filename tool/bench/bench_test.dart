@@ -17,7 +17,6 @@ import 'package:geringonca/game/ink.dart';
 import 'package:geringonca/game/palette.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/ui/game_page.dart';
-import 'package:geringonca/ui/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:geringonca/ui/menu_page.dart';
 
