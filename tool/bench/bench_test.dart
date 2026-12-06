@@ -17,8 +17,13 @@ import 'package:geringonca/game/ink.dart';
 import 'package:geringonca/game/palette.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/ui/game_page.dart';
+import 'package:geringonca/ui/widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:geringonca/ui/menu_page.dart';
 
+import 'package:geringonca/game/account.dart';
+
+import '../../test/account_test.dart' show FakeBackend, settle;
 import '../../test/levels_test.dart' show solutionsWithBall;
 
 /// Média em microssegundos de [f], depois de aquecer.
@@ -120,6 +125,15 @@ void main() {
         1000, 'ms');
   });
 
+  test('ler uma fase do JSON (cartões da comunidade faziam isto a cada build)', () {
+    final data = kBuiltin.firstWhere((l) => l.id == 'l103').toJson(withId: false);
+    _report('level_from_json', _us(() => Level.fromJson(data), runs: 2000), 'µs');
+  });
+
+  test('estilo de texto com a fonte do jogo (cada cartão pede vários)', () {
+    _report('google_fonts_estilo', _us(() => withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: Colors.black)), runs: 2000), 'µs');
+  });
+
   test('física: um passo de 1/60 s', () {
     var steps = 0;
     final sw = Stopwatch();
@@ -179,6 +193,38 @@ void main() {
       await t.pump(const Duration(milliseconds: 16));
     }
     _report('game_page_quadro_sem_aviso', sw2.elapsedMicroseconds / 60 / 1000, 'ms');
+  });
+
+  testWidgets('comunidade com 40 fases: quadro depois de um aviso', (t) async {
+    t.view
+      ..physicalSize = const Size(412, 915)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana');
+    final g1 = GameController(Store(null));
+    final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
+    await t.runAsync(() async {
+      await a1.signIn('ana@x.com', 'segredo');
+      await settle();
+      for (var i = 0; i < 40; i++) {
+        final id = g1.progress.saveLevel(Level.fromJson(kBuiltin[i].toJson(withId: false))..name = 'Fase $i');
+        g1.progress.markVerified(id);
+        await a1.publish(id, true);
+      }
+      fb.user = null;
+    });
+    final g = GameController(Store(null))..account = Account(fb, GameController(Store(null)).progress, pushDelay: Duration.zero);
+    await t.pumpWidget(MaterialApp(home: CommunityPage(g: g)));
+    await t.runAsync(() => settle());
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final sw = Stopwatch()..start();
+    for (var i = 0; i < 30; i++) {
+      g.notifyListeners();
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    _report('comunidade_quadro_por_aviso', sw.elapsedMicroseconds / 30 / 1000, 'ms');
   });
 
   testWidgets('telas do menu: primeiro quadro', (t) async {
