@@ -766,8 +766,8 @@ const kEn = <String, String>{
       'Drag to redraw the build area.',
   'Arraste para redesenhar a área vermelha da meta.':
       'Drag to redraw the red goal area.',
-  'Toque para posicionar a bola. Ela precisa ficar na área de construção.':
-      'Tap to place the ball. It must be inside the build area.',
+  'Toque para posicionar a bola. Na área de construção, quem joga pode mudá-la de lugar; fora dela, a bola fica fixa.':
+      'Tap to place the ball. Inside the build area, players can move it; outside it, the ball stays put.',
   'Toque para pôr um ímã fixo norte.':
       'Tap to place a fixed north magnet.',
   'Toque para pôr um ímã fixo sul.':
@@ -782,8 +782,6 @@ const kEn = <String, String>{
       'Copy of {n}',
   'A fase precisa permitir pelo menos uma peça.':
       'The level must allow at least one part.',
-  'Coloque a bola dentro da área de construção antes de salvar.':
-      'Put the ball inside the build area before saving.',
   'Fase sem nome':
       'Untitled level',
   'Fase "{n}" salva. Monte uma engenhoca e teste.':
@@ -1164,8 +1162,6 @@ const kEn = <String, String>{
       'Goals suggested from your best win: time with 10% slack, same parts and cost.',
   'Fase espelhada.':
       'Level mirrored.',
-  'Coloque a bola dentro da área de construção antes de testar.':
-      'Put the ball inside the build area before testing.',
   'Testando: monte uma engenhoca e toque em Rodar. Vença uma vez para verificar a fase.':
       'Testing: build a contraption and tap Run. Win once to verify the level.',
   'Grade ligada: tudo encaixa de 20 em 20 cm.':

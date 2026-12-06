@@ -69,7 +69,7 @@ const kEHints = {
   'button': 'Toque para pôr um botão. Qualquer botão abre todas as portas. Sem botões, as portas abrem e fecham sozinhas.',
   'zone': 'Arraste para redesenhar a área de construção.',
   'goal': 'Arraste para redesenhar a área vermelha da meta.',
-  'ball': 'Toque para posicionar a bola. Ela precisa ficar na área de construção.',
+  'ball': 'Toque para posicionar a bola. Na área de construção, quem joga pode mudá-la de lugar; fora dela, a bola fica fixa.',
   'magN': 'Toque para pôr um ímã fixo norte.',
   'magS': 'Toque para pôr um ímã fixo sul.',
   'edel': 'Toque num elemento do cenário para apagar.',

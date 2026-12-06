@@ -171,6 +171,30 @@ void main() {
     });
   });
 
+  test('a bola pode ficar fora da área de construção: no jogo, fica fixa', () {
+    final g = _editor();
+    final lv = g.editLevel!, goal = lv.goal;
+    // bem em cima da meta, fora da área verde: cai sozinha
+    lv.ball = Pt(goal.x + goal.w / 2, goal.y - 60);
+    expect(lv.zone.contains(lv.ball), isFalse);
+    g.testEdit();
+    expect(g.testing, isTrue, reason: 'testa mesmo com a bola fora da área');
+    expect(g.ball0.x, lv.ball.x);
+    g.selectAll();
+    expect(g.selBall, isFalse, reason: 'quem joga não arrasta a bola de fora da área');
+    g.togglePlay();
+    for (var i = 0; i < 6 * 60 && !g.won; i++) {
+      g.tick(1 / 60);
+    }
+    expect(g.won, isTrue);
+    g.backToEditor();
+    g.saveEdit();
+    expect(g.mode, isNot(Mode.edit));
+    final saved = g.progress.custom.single;
+    expect(saved.zone.contains(saved.ball), isFalse);
+    expect(g.ball0.x, saved.ball.x, reason: 'a bancada abre com a bola onde o autor pôs');
+  });
+
   group('testar sem sair do editor', () {
     test('testar, vencer, verificar, sugerir metas e salvar', () {
       final g = _editor();
