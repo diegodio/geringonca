@@ -9,6 +9,7 @@
 // O progresso (medalhas, recordes, fases liberadas) fica em progress.dart.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -68,7 +69,7 @@ const kEHints = {
   'button': 'Toque para pôr um botão. Qualquer botão abre todas as portas. Sem botões, as portas abrem e fecham sozinhas.',
   'zone': 'Arraste para redesenhar a área de construção.',
   'goal': 'Arraste para redesenhar a área vermelha da meta.',
-  'ball': 'Toque para posicionar a bola. Ela precisa ficar na área de construção.',
+  'ball': 'Toque para posicionar a bola. Na área de construção, quem joga pode mudá-la de lugar; fora dela, a bola fica fixa.',
   'magN': 'Toque para pôr um ímã fixo norte.',
   'magS': 'Toque para pôr um ímã fixo sul.',
   'edel': 'Toque num elemento do cenário para apagar.',
@@ -209,6 +210,9 @@ abstract class GameState extends ChangeNotifier {
 
   /// Métricas de uso (anônimas; veja net/telemetry.dart). Nulo: não anota nada.
   void Function(String name, {String? level, Map<String, Object?> props})? trackOut;
+
+  /// Pede um quadro novo da bancada sem avisar a tela inteira (a câmera mudou).
+  VoidCallback? redrawOut;
   void track(String name, {String? level, Map<String, Object?> props = const {}}) => trackOut?.call(name, level: level, props: props);
   void fx(Sfx s) {
     if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn);
@@ -251,6 +255,7 @@ abstract class GameState extends ChangeNotifier {
   void _clearTrail();
   void _fitTool();
   void _testWon(double t, int n, int c);
+  void _solvedCommunity(double t, List<Part> parts, Pt ball);
   double snapRadius();
   void _clearSel();
   void _cancelBuildAction();
@@ -277,14 +282,35 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
 
   /// Abre uma fase da comunidade para jogar (fica entre as visitadas, não nas próprias).
   String playCommunity(CommunityLevel c) {
+    community = c;
     final lv = Level.fromJson(c.data)..name = c.name.isEmpty ? c.data['name']?.toString() ?? '' : c.name;
     final id = progress.visitLevel(c.id, lv);
     chooseLevel(id);
     return id;
   }
 
+  /// A última fase da comunidade aberta (autor, joinhas, soluções).
+  CommunityLevel? community;
+
   /// Id na nuvem da fase da comunidade aberta (nulo se não é da comunidade).
   String? get communityId => progress.isCommunity(level.id) ? level.id!.substring(1) : null;
+
+  /// Assiste a uma solução de uma fase da comunidade (sem conta e sem jogar a fase antes).
+  void watchSolution(CommunityLevel c, Solution sol) {
+    final shown = Level.fromJson(c.data)
+      ..id = 'replay'
+      ..name = c.name;
+    final b = Pt.fromJson(sol.data['ball']);
+    watchReplay(shown, normalizeParts(sol.data['parts'], shown), b == null ? shown.ball.copy() : Pt(rnd(b.x), rnd(b.y)));
+    notifyListeners();
+  }
+
+  /// Venceu uma fase da comunidade: a engenhoca entra na lista de soluções dela.
+  @override
+  void _solvedCommunity(double t, List<Part> parts, Pt ball) {
+    final id = communityId;
+    if (id != null) unawaited(account?.sendSolution(id, t, parts, ball));
+  }
 
   /// Textos das medalhas da fase atual: (ganhou, rótulo, recorde).
   List<(bool, String, String)> get medalChips {

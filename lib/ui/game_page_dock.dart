@@ -4,7 +4,14 @@ part of 'game_page.dart';
 extension _Dock on _GamePageState {
   // ---------- dock ----------
   Widget _dockBody(Palette c, bool vertical) => switch (g.mode) {
-        Mode.run when g.winInfo != null => WinPanel(g: g, c: c, onMenu: _backToMenu, onShareReplay: () => _shareReplay(g.parts, g.ball0)),
+        Mode.run when g.winInfo != null => WinPanel(
+            g: g,
+            c: c,
+            onMenu: _backToMenu,
+            onShareReplay: () => _shareReplay(g.parts, g.ball0),
+            onPublish: _canPublish && !g.progress.isPublished(g.level.id!) ? _publish : null,
+            onSolutions: g.communityId != null ? _solutions : null,
+          ),
         Mode.run => _runControls(c, vertical),
         _ when g.watching => _watchBar(c),
         _ => _buildControls(c, vertical),

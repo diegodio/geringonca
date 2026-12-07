@@ -73,11 +73,15 @@ mixin _CameraInput on GameState {
     if (pinch != null) {
       if (_pointers.length < 2) return;
       final v = _pointers.values.toList(), mid = Pt((v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2);
+      final zoomed = cam.z > 1.01;
       cam.z = clampD(pinch.z0 * dist(v[0], v[1]) / pinch.d0, 1, 4);
       cam.x = pinch.wm.x - mid.x / cam.z;
       cam.y = pinch.wm.y - mid.y / cam.z;
       _clampCam();
-      return notifyListeners(); // atualiza o rótulo de zoom
+      // a tela só depende de estar ou não com zoom (botão de ver a bancada
+      // inteira); a cada movimento, basta redesenhar a bancada
+      if ((cam.z > 1.01) != zoomed) return notifyListeners();
+      return redrawOut?.call();
     }
     final a = action;
     if (a == null) return;

@@ -2,6 +2,74 @@
 // (incluindo os marcadores {nome}); veja i18n.dart. O teste i18n_test.dart avisa
 // quando um texto novo fica sem tradução.
 const kEn = <String, String>{
+  'Apelido: na primeira vez que entra com o Google, você escolhe um apelido de até 15 letras. Ele pode se repetir; o código depois do # (como #bs76bd) é só seu.':
+      'Nickname: the first time you sign in with Google, you choose a nickname of up to 15 letters. It can repeat; the code after the # (like #bs76bd) is yours alone.',
+  'Perfil público: cada jogador tem uma página com as fases que publicou, aberta a qualquer um e com link para compartilhar.':
+      'Public profile: each player has a page with the levels they published, open to anyone and with a link to share.',
+  'Comunidade aberta a todos, mesmo sem conta. Cada fase mostra quem criou e as soluções de quem venceu, as melhores primeiro, para assistir.':
+      'Community open to everyone, even without an account. Each level shows who made it and the solutions of those who beat it, best first, to watch.',
+  'Editor: a bola pode ficar fora da área de construção; nesse caso, ela fica fixa no jogo.':
+      'Editor: the ball can sit outside the build area; then it stays put in the game.',
+  'Mais leve: engenhocas grandes e o zoom com dois dedos ficaram mais rápidos, e a lista de fases abre mais depressa.':
+      'Lighter: big contraptions and two-finger zoom got faster, and the level list opens quicker.',
+  'É assim que os outros jogadores veem você nas fases e soluções que publicar. Pode ser igual ao de outra pessoa: o código depois do # é só seu.':
+      'This is how other players see you on the levels and solutions you publish. It can be the same as someone else\'s: the code after the # is yours alone.',
+  'Apelido':
+      'Nickname',
+  'Sair da conta':
+      'Sign out',
+  'Salvar':
+      'Save',
+  'Meu perfil':
+      'My profile',
+  'Mudar apelido':
+      'Change nickname',
+  'Escolha um apelido':
+      'Choose a nickname',
+  'Escolha um apelido.':
+      'Choose a nickname.',
+  'O apelido pode ter até 15 letras.':
+      'The nickname can have up to 15 letters.',
+  'Perfil não encontrado.':
+      'Profile not found.',
+  'O jogo está sem servidor agora.':
+      'The game has no server right now.',
+  'Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".':
+      'Levels made by players, with the solutions of those who beat them. To publish yours, beat it once and use its ⋮ menu: "Publish to the community".',
+  'Soluções':
+      'Solutions',
+  'As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.':
+      'Best first: shortest time, then lowest cost and fewest pieces. Beat the level while signed in to get yours listed here.',
+  'Ninguém venceu esta fase ainda.':
+      'Nobody has beaten this level yet.',
+  'Link do perfil copiado.':
+      'Profile link copied.',
+  'Perfil':
+      'Profile',
+  'Compartilhar perfil':
+      'Share profile',
+  '1 solução':
+      '1 solution',
+  '{n} soluções':
+      '{n} solutions',
+  '1 fase publicada':
+      '1 published level',
+  '{n} fases publicadas':
+      '{n} published levels',
+  'Jogar':
+      'Play',
+  'Assistir':
+      'Watch',
+  'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".':
+      'You haven\'t published any levels yet. Beat one of your levels and use its ⋮ menu: "Publish to the community".',
+  'Nenhuma fase publicada ainda.':
+      'No published levels yet.',
+  'Fase publicada! Ela aparece na comunidade e no seu perfil, para qualquer um jogar.':
+      'Level published! It shows up in the community and on your profile, for anyone to play.',
+  'Autor e soluções':
+      'Author and solutions',
+  'Ver soluções':
+      'See solutions',
   'Basquete':
       'Basketball',
   'Arremesse a bola na cesta pelo funil. A tampa lá em cima sobe e desce.':
@@ -708,8 +776,8 @@ const kEn = <String, String>{
       'Drag to redraw the build area.',
   'Arraste para redesenhar a área vermelha da meta.':
       'Drag to redraw the red goal area.',
-  'Toque para posicionar a bola. Ela precisa ficar na área de construção.':
-      'Tap to place the ball. It must be inside the build area.',
+  'Toque para posicionar a bola. Na área de construção, quem joga pode mudá-la de lugar; fora dela, a bola fica fixa.':
+      'Tap to place the ball. Inside the build area, players can move it; outside it, the ball stays put.',
   'Toque para pôr um ímã fixo norte.':
       'Tap to place a fixed north magnet.',
   'Toque para pôr um ímã fixo sul.':
@@ -724,8 +792,6 @@ const kEn = <String, String>{
       'Copy of {n}',
   'A fase precisa permitir pelo menos uma peça.':
       'The level must allow at least one part.',
-  'Coloque a bola dentro da área de construção antes de salvar.':
-      'Put the ball inside the build area before saving.',
   'Fase sem nome':
       'Untitled level',
   'Fase "{n}" salva. Monte uma engenhoca e teste.':
@@ -1106,8 +1172,6 @@ const kEn = <String, String>{
       'Goals suggested from your best win: time with 10% slack, same parts and cost.',
   'Fase espelhada.':
       'Level mirrored.',
-  'Coloque a bola dentro da área de construção antes de testar.':
-      'Put the ball inside the build area before testing.',
   'Testando: monte uma engenhoca e toque em Rodar. Vença uma vez para verificar a fase.':
       'Testing: build a contraption and tap Run. Win once to verify the level.',
   'Grade ligada: tudo encaixa de 20 em 20 cm.':

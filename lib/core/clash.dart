@@ -40,6 +40,17 @@ class _Cap extends _Shape {
   const _Cap(this.a, this.b, this.r);
   @override
   double distTo(Pt p, Pt q) => math.max(0, segSegDist(p, q, a, b) - r);
+
+  /// Longe demais para encostar em [o]? Se as caixas dos dois segmentos estão
+  /// separadas por mais que a soma dos raios, a distância real também está
+  /// (teste rápido que evita a conta exata, sem mudar o resultado).
+  bool farFrom(_Cap o) {
+    final r2 = r + o.r;
+    return math.min(a.x, b.x) - math.max(o.a.x, o.b.x) >= r2 ||
+        math.min(o.a.x, o.b.x) - math.max(a.x, b.x) >= r2 ||
+        math.min(a.y, b.y) - math.max(o.a.y, o.b.y) >= r2 ||
+        math.min(o.a.y, o.b.y) - math.max(a.y, b.y) >= r2;
+  }
 }
 
 /// Polígono convexo ou não (retângulos e morros), dado pelos vértices em ordem.
@@ -102,9 +113,10 @@ List<_Shape> _scenery(Level lv) {
 /// Forma de uma peça para o teste: barra de madeira inteira, pontas da borracha
 /// (o corpo dela atravessa tudo), roda e ímã.
 /// Pontas presas nas argolas da borda de uma roda ficam de fora (vale o círculo da roda).
-List<_Cap> _capsOf(Part q, List<Part> parts) {
+List<_Cap> _capsOf(Part q, List<Part> parts, [bool Function(Pt)? onRim]) {
   if (!q.isRod) return [_Cap(q.c!, q.c!, q.r)];
-  final ra = onWheelRim(q.a!, parts), rb = onWheelRim(q.b!, parts);
+  final rim = onRim ?? (Pt p) => onWheelRim(p, parts);
+  final ra = rim(q.a!), rb = rim(q.b!);
   if (q.k != 'solid') return [if (!ra) _Cap(q.a!, q.a!, kTipR), if (!rb) _Cap(q.b!, q.b!, kTipR)];
   if (!ra && !rb) return [_Cap(q.a!, q.b!, kRodR)];
   // a madeira começa depois do pedaço da ponta (o mesmo da física)
@@ -117,19 +129,49 @@ List<_Cap> _capsOf(Part q, List<Part> parts) {
 /// O que a barra [q] invade: 'parte', 'bola' ou 'cenario'; null se estiver livre.
 /// [ball] é a bola (nula se a fase é de bola solta: aí nada se liga a ela, mas ela
 /// continua sendo um obstáculo, em [ballPos]).
-String? clashOf(Part q, List<Part> parts, Level lv, Pt ballPos) => _clash(q, parts, ballPos, lv.looseBall, _scenery(lv));
+String? clashOf(Part q, List<Part> parts, Level lv, Pt ballPos) => _clash(q, parts, ballPos, lv.looseBall, _scenery(lv), null);
 
-String? _clash(Part q, List<Part> parts, Pt ballPos, bool looseBall, List<_Shape> scenery) {
+/// Pontos de junta e formas de cada peça, calculados uma vez para a engenhoca
+/// inteira (sem isso, conferir todas as barras refazia tudo para cada par).
+class _Pre {
+  final Map<Part, Set<String>> keys = Map.identity();
+  final Map<Part, List<_Cap>> caps = Map.identity();
+
+  /// Os 4 pontos da borda de cada roda (cada um custa um seno e um cosseno).
+  final Map<Part, List<Pt>> perims = Map.identity();
+  _Pre(List<Part> parts) {
+    for (final q in parts) {
+      if (q.isWheel) perims[q] = q.perim;
+    }
+    // mesmo que onWheelRim, com as bordas já calculadas
+    bool onRim(Pt p) => parts.any((w) => w.isWheel && perims[w]!.any((pp) => dist(p, pp) < .75));
+    for (final q in parts) {
+      keys[q] = {for (final p in q.points) p.key};
+      caps[q] = _capsOf(q, parts, onRim);
+    }
+  }
+
+  /// Mesmo que [linked], com os pontos de junta e as bordas já calculados.
+  bool linked(Part a, Part b) {
+    if (identical(a, b)) return true;
+    final ka = keys[a]!;
+    if (keys[b]!.any(ka.contains)) return true;
+    bool rim(Part w, Part o) => w.isWheel && perims[w]!.any((pp) => o.points.any((p) => dist(p, pp) < .75));
+    return rim(a, b) || rim(b, a);
+  }
+}
+
+String? _clash(Part q, List<Part> parts, Pt ballPos, bool looseBall, List<_Shape> scenery, _Pre? pre) {
   if (!q.isRod) return null;
-  final mine = _capsOf(q, parts);
-  bool hits(_Shape s) => mine.any((c) => s.distTo(c.a, c.b) < c.r - kClashTol);
+  final mine = pre?.caps[q] ?? _capsOf(q, parts);
+  bool hits(_Shape s) => mine.any((c) => !(s is _Cap && s.farFrom(c)) && s.distTo(c.a, c.b) < c.r - kClashTol);
   // as argolas da borracha só batem no cenário: sobre peças e a bola, tudo bem
   final rubber = q.k != 'solid';
   if (!rubber) {
     for (final o in parts) {
-      if (identical(o, q) || linked(q, o) || (o.isRod && o.k != 'solid')) continue;
+      if (identical(o, q) || (pre != null ? pre.linked(q, o) : linked(q, o)) || (o.isRod && o.k != 'solid')) continue;
       // madeira contra madeira e roda/ímã
-      for (final oc in _capsOf(o, parts)) {
+      for (final oc in pre?.caps[o] ?? _capsOf(o, parts)) {
         if (hits(oc)) return 'parte';
       }
     }
@@ -143,9 +185,9 @@ String? _clash(Part q, List<Part> parts, Pt ballPos, bool looseBall, List<_Shape
 
 /// Barras da engenhoca que começam invadindo algo, com o motivo.
 Map<Part, String> clashes(List<Part> parts, Level lv, Pt ball) {
-  final sc = _scenery(lv), out = <Part, String>{};
+  final sc = _scenery(lv), out = <Part, String>{}, pre = _Pre(parts);
   for (final q in parts) {
-    final c = _clash(q, parts, ball, lv.looseBall, sc);
+    final c = _clash(q, parts, ball, lv.looseBall, sc, pre);
     if (c != null) out[q] = c;
   }
   return out;

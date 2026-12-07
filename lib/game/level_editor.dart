@@ -196,10 +196,6 @@ mixin _LevelEditor on GameState {
 
   void saveEdit({bool asCopy = false}) {
     final lv = editLevel!;
-    if (!lv.zone.contains(lv.ball)) {
-      _deny(tr('Coloque a bola dentro da área de construção antes de salvar.'));
-      return notifyListeners();
-    }
     // só fases com solução: o autor precisa vencer no Testar, do jeito que a fase está
     if (!lv.verified) {
       _deny(tr('Só dá para salvar uma fase que tem solução: toque em Testar e vença a fase do jeito que ela está.'));
@@ -266,10 +262,6 @@ mixin _LevelEditor on GameState {
   /// Leva a fase como está para a bancada. O rascunho continua no editor.
   void testEdit() {
     final lv = editLevel!;
-    if (!lv.zone.contains(lv.ball)) {
-      _deny(tr('Coloque a bola dentro da área de construção antes de testar.'));
-      return notifyListeners();
-    }
     _beforeTest = level;
     _partsBeforeTest = parts;
     _ballBeforeTest = ball0;

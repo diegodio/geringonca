@@ -149,7 +149,41 @@ mixin _BuildTools on GameState {
 
   // ---------- barras mal postas ----------
   /// Barras que começam cruzando uma peça não ligada a elas, a bola ou o cenário.
-  Map<Part, String> get clashMap => clashes(parts, level, ball0);
+  /// O desenho pede isto a cada quadro; a conta só é refeita quando a fase, a
+  /// bola ou alguma peça (qual é, ou onde está) mudou desde a última vez.
+  Map<Part, String> get clashMap {
+    final sig = <Object?>[level, ball0.x, ball0.y, parts.length];
+    for (final q in parts) {
+      sig
+        ..add(q)
+        ..add(q.t)
+        ..add(q.k);
+      for (final p in q.points) {
+        sig
+          ..add(p.x)
+          ..add(p.y);
+      }
+      if (!q.isRod) {
+        sig
+          ..add(q.r)
+          ..add(q.rot);
+      }
+    }
+    final old = _clashSig;
+    if (old != null && old.length == sig.length) {
+      var same = true;
+      for (var i = 0; i < sig.length && same; i++) {
+        final a = old[i], b = sig[i];
+        same = a is num || a is String ? a == b : identical(a, b);
+      }
+      if (same) return _clashCache;
+    }
+    _clashSig = sig;
+    return _clashCache = Map.unmodifiable(clashes(parts, level, ball0));
+  }
+
+  List<Object?>? _clashSig;
+  Map<Part, String> _clashCache = const {};
 
   static String _clashMsg(String why) => switch (why) {
         'bola' => tr('A barra não pode atravessar a bola. Prenda a ponta nela ou passe por fora.'),

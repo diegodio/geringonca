@@ -18,6 +18,16 @@ String? takeLinkCode() {
   }
 }
 
+/// Código de perfil que veio no endereço (#u=bs76bd), tirado do endereço como o de cima.
+String? takeProfileTag() {
+  final hash = web.window.location.hash;
+  if (!hash.startsWith('#u=')) return null;
+  final loc = web.window.location;
+  web.window.history.replaceState(null, '', '${loc.pathname}${loc.search}');
+  final tag = hash.substring(3).replaceAll(RegExp(r'[^a-z0-9]'), '');
+  return tag.isEmpty ? null : tag;
+}
+
 /// Endereço da página, sem o # e sem parâmetros.
 String pageUrl() {
   final loc = web.window.location;

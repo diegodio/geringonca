@@ -237,6 +237,7 @@ mixin _RunControl on GameState {
     // fase própria vencida: fica verificada (vai assim no link)
     if (progress.isCustom(level.id) && !level.verified) progress.markVerified(level.id!);
     final r = progress.recordWin(level, s.t, s.parts, s.ball0);
+    _solvedCommunity(s.t, s.parts, s.ball0);
     var msg = trN(s.n, 'Fase concluída em {t} s, com 1 peça e custo \${c}.', 'Fase concluída em {t} s, com {n} peças e custo \${c}.',
         {'t': fmt(s.t), 'c': s.cost});
     if (r.fresh.isNotEmpty) msg += tr(' Nova medalha: {m}!', {'m': r.fresh.map(tr).join(', ')});

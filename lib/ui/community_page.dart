@@ -1,0 +1,498 @@
+part of 'menu_page.dart';
+
+// Comunidade: fases publicadas pelos jogadores, abertas a qualquer um (sem
+// conta também). Cada fase mostra quem criou (apelido#código, que leva ao
+// perfil público) e as soluções de quem venceu, as melhores primeiro.
+
+/// Abre o perfil público de alguém pelo código.
+Future<void> openProfile(BuildContext context, GameController g, String tag) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfilePage(g: g, tag: tag)));
+
+/// Link do perfil público (quem abre vê as fases publicadas da pessoa).
+String profileLink(String tag) => '${pageUrl()}#u=$tag';
+
+Ink _inkOf(GameController g, Palette c) =>
+    Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+
+/// Joinha numa fase da comunidade; sem conta, abre a conta. Devolve a fase com a contagem nova.
+Future<CommunityLevel?> _toggleLike(BuildContext context, GameController g, CommunityLevel lv) async {
+  final a = g.account;
+  if (a == null) return null;
+  if (!a.signedIn) {
+    await showAccountSheet(context, g);
+    return null;
+  }
+  final on = !a.liked.contains(lv.id);
+  final err = await a.like(lv.id, on);
+  if (!context.mounted) return null;
+  if (err != null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
+    return null;
+  }
+  return withLikes(lv, lv.likes + (on ? 1 : -1));
+}
+
+/// Lista de fases da comunidade (página da comunidade e perfil).
+class CommunityPage extends StatefulWidget {
+  final GameController g;
+  const CommunityPage({super.key, required this.g});
+  @override
+  State<CommunityPage> createState() => _CommunityPageState();
+}
+
+class _CommunityPageState extends State<CommunityPage> {
+  GameController get g => widget.g;
+  bool _recent = false, _loading = false;
+  List<CommunityLevel> _levels = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final a = g.account;
+    if (a == null) return;
+    setState(() => _loading = true);
+    final r = await a.community(recent: _recent);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _levels = r.levels;
+      _error = r.error;
+    });
+  }
+
+  void _replace(CommunityLevel lv) => setState(() => _levels = [for (final l in _levels) l.id == lv.id ? lv : l]);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    final ink = _inkOf(g, c);
+    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.ink));
+    return _menuScaffold(c, g, (context) {
+      final me = g.account?.me;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
+          const SizedBox(width: 4),
+          Expanded(child: Text(tr('Comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)))),
+          if (me != null && me.tag.isNotEmpty)
+            IconButton(tooltip: tr('Meu perfil'), icon: Icon(Icons.person_outline, color: c.muted), onPressed: () => openProfile(context, g, me.tag)),
+          IconButton(tooltip: tr('Atualizar'), icon: Icon(Icons.refresh, color: c.muted), onPressed: _loading ? null : _load),
+        ]),
+        const SizedBox(height: 6),
+        Text(tr('Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".'),
+            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+        const SizedBox(height: 14),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: false, icon: const Icon(Icons.thumb_up_outlined, size: 18), label: Text(tr('Mais joinhas'))),
+            ButtonSegment(value: true, icon: const Icon(Icons.schedule, size: 18), label: Text(tr('Recentes'))),
+          ],
+          selected: {_recent},
+          onSelectionChanged: _loading
+              ? null
+              : (v) {
+                  _recent = v.first;
+                  _load();
+                },
+        ),
+        const SizedBox(height: 12),
+        if (_loading) const LinearProgressIndicator(),
+        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+        if (!_loading && _error == null && _levels.isEmpty) Text(tr('Ainda não há fases publicadas. Seja a primeira pessoa a publicar!'), style: text),
+        _CommunityGrid(g: g, c: c, ink: ink, levels: _levels, onChanged: _replace),
+      ]);
+    });
+  }
+}
+
+/// Grade de cartões de fases da comunidade; tocar abre a folha da fase.
+class _CommunityGrid extends StatelessWidget {
+  final GameController g;
+  final Palette c;
+  final Ink ink;
+  final List<CommunityLevel> levels;
+  final ValueChanged<CommunityLevel> onChanged;
+
+  /// No perfil, o autor é o dono da página: o cartão não leva a ele de novo.
+  final bool showAuthor;
+  const _CommunityGrid({required this.g, required this.c, required this.ink, required this.levels, required this.onChanged, this.showAuthor = true});
+
+  @override
+  Widget build(BuildContext context) => _grid([
+        for (final lv in levels)
+          (w) => _CommunityCard(
+                c: c,
+                ink: ink,
+                lv: lv,
+                width: w,
+                liked: g.account?.liked.contains(lv.id) ?? false,
+                done: g.progress.isDone('p${lv.id}'),
+                showAuthor: showAuthor,
+                onAuthor: () => openProfile(context, g, lv.author.tag),
+                onLike: () async {
+                  final n = await _toggleLike(context, g, lv);
+                  if (n != null) onChanged(n);
+                },
+                onTap: () async {
+                  final n = await showCommunityLevel(context, g, lv);
+                  if (n != null) onChanged(n);
+                },
+              ),
+      ]);
+}
+
+/// Cartão de uma fase da comunidade: miniatura, nome, autor, joinhas e soluções.
+class _CommunityCard extends StatelessWidget {
+  final Palette c;
+  final Ink ink;
+  final CommunityLevel lv;
+  final double width;
+  final bool liked, done, showAuthor;
+  final VoidCallback onLike, onTap, onAuthor;
+  const _CommunityCard({
+    required this.c,
+    required this.ink,
+    required this.lv,
+    required this.width,
+    required this.liked,
+    required this.done,
+    required this.showAuthor,
+    required this.onLike,
+    required this.onTap,
+    required this.onAuthor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final level = Level.fromJson(lv.data);
+    final small = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted));
+    return SizedBox(
+      width: width,
+      child: Material(
+        color: c.paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: c.line)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Stack(children: [
+              LevelThumb(lv: level, ink: ink),
+              if (done) Positioned(right: 6, top: 5, child: Transform.rotate(angle: -.18, child: _Stamp(c: c, text: tr('OK')))),
+            ]),
+            Container(height: 1, color: c.line),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(9, 6, 2, 4),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(lv.name.isEmpty ? tr('Sem nome') : lv.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink))),
+                    if (showAuthor)
+                      InkWell(
+                        onTap: lv.author.tag.isEmpty ? null : onAuthor,
+                        child: Text(tr('por {a}', {'a': handleOf(lv.author)}), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                      ),
+                    Text(trN(lv.solutions, '1 solução', '{n} soluções'), maxLines: 1, style: small),
+                  ]),
+                ),
+                // joinha: o polegar e a contagem
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: onLike,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(liked ? Icons.thumb_up : Icons.thumb_up_outlined, size: 18, color: liked ? c.accent : c.muted),
+                      const SizedBox(width: 4),
+                      Text('${lv.likes}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted))),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Folha de uma fase da comunidade: quem criou, jogar, joinha e as soluções
+/// (as melhores primeiro), cada uma para assistir. [inGame]: aberta da bancada,
+/// com a fase já aberta (sem o botão Jogar). Devolve a fase se o joinha mudou.
+Future<CommunityLevel?> showCommunityLevel(BuildContext context, GameController g, CommunityLevel lv, {bool inGame = false}) {
+  final c = Palette.of(context);
+  return showModalBottomSheet<CommunityLevel>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.paper,
+    showDragHandle: true,
+    builder: (ctx) => FractionallySizedBox(
+      heightFactor: .86,
+      child: _LevelSheet(g: g, c: c, lv: lv, inGame: inGame, outer: context),
+    ),
+  );
+}
+
+class _LevelSheet extends StatefulWidget {
+  final GameController g;
+  final Palette c;
+  final CommunityLevel lv;
+  final bool inGame;
+
+  /// Contexto de quem abriu a folha (para abrir a bancada ou o perfil depois de fechar).
+  final BuildContext outer;
+  const _LevelSheet({required this.g, required this.c, required this.lv, required this.inGame, required this.outer});
+  @override
+  State<_LevelSheet> createState() => _LevelSheetState();
+}
+
+class _LevelSheetState extends State<_LevelSheet> {
+  GameController get g => widget.g;
+  Palette get c => widget.c;
+  late CommunityLevel lv = widget.lv;
+  bool _changed = false, _loading = true;
+  List<Solution> _list = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await g.account?.solutions(lv.id);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _list = r?.list ?? [];
+      _error = r?.error;
+    });
+  }
+
+  void _close() => Navigator.of(context).pop(_changed ? lv : null);
+
+  void _playLevel() {
+    _close();
+    final outer = widget.outer;
+    if (outer.mounted) _play(outer, g, () => g.playCommunity(lv));
+  }
+
+  void _watch(Solution s) {
+    _close();
+    final outer = widget.outer;
+    if (widget.inGame) return g.watchSolution(lv, s);
+    if (outer.mounted) _play(outer, g, () => g.watchSolution(lv, s));
+  }
+
+  void _author() {
+    _close();
+    final outer = widget.outer;
+    if (outer.mounted && lv.author.tag.isNotEmpty) openProfile(outer, g, lv.author.tag);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = _inkOf(g, c);
+    final liked = g.account?.liked.contains(lv.id) ?? false;
+    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ClipRRect(borderRadius: BorderRadius.circular(6), child: LevelThumb(lv: Level.fromJson(lv.data), ink: ink)),
+              const SizedBox(height: 10),
+              Text(lv.name.isEmpty ? tr('Sem nome') : lv.name, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: lv.author.tag.isEmpty ? null : _author,
+                  icon: const Icon(Icons.person_outline, size: 18),
+                  label: Text(tr('por {a}', {'a': handleOf(lv.author)})),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                if (!widget.inGame) TB(c: c, primary: true, icon: Icons.play_arrow, label: 'Jogar', onTap: _playLevel),
+                TB(
+                  c: c,
+                  icon: liked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                  label: '${lv.likes}',
+                  tooltip: tr(liked ? 'Tirar o joinha' : 'Dar joinha'),
+                  pressed: liked,
+                  onTap: () async {
+                    final n = await _toggleLike(context, g, lv);
+                    if (n != null && mounted) {
+                      setState(() {
+                        lv = n;
+                        _changed = true;
+                      });
+                    }
+                  },
+                ),
+              ]),
+              const SizedBox(height: 18),
+              Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(tr('As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.'), style: muted),
+              const SizedBox(height: 8),
+              if (_loading) const LinearProgressIndicator(),
+              if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+              if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém venceu esta fase ainda.'), style: muted),
+              for (final (i, s) in _list.indexed) _SolutionRow(c: c, rank: i + 1, s: s, mine: s.author.id == g.account?.me?.id, onWatch: () => _watch(s)),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Uma linha da lista de soluções: posição, quem, tempo, peças e custo, e Assistir.
+class _SolutionRow extends StatelessWidget {
+  final Palette c;
+  final int rank;
+  final Solution s;
+  final bool mine;
+  final VoidCallback onWatch;
+  const _SolutionRow({required this.c, required this.rank, required this.s, required this.mine, required this.onWatch});
+
+  @override
+  Widget build(BuildContext context) {
+    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12, color: c.muted));
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: c.bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: mine ? c.accent : c.line),
+      ),
+      child: Row(children: [
+        SizedBox(
+          width: 28,
+          child: Text('$rank', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: rank <= 3 ? c.accent : c.muted))),
+        ),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(handleOf(s.author), maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+            Text('${fmt(s.t)} s · ${trN(s.n, '1 peça', '{n} peças')} · \$${s.c}', style: mono),
+          ]),
+        ),
+        TB(c: c, small: true, icon: Icons.play_circle_outline, label: 'Assistir', onTap: onWatch),
+      ]),
+    );
+  }
+}
+
+/// Perfil público: apelido#código e as fases publicadas da pessoa. Aberto a
+/// qualquer um, pelo nome do autor numa fase ou por link (#u=código).
+class ProfilePage extends StatefulWidget {
+  final GameController g;
+  final String tag;
+  const ProfilePage({super.key, required this.g, required this.tag});
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  GameController get g => widget.g;
+  bool _loading = true;
+  PublicProfile? _p;
+  List<CommunityLevel> _levels = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final a = g.account;
+    if (a == null) return setState(() => _loading = false);
+    setState(() => _loading = true);
+    final r = await a.profile(widget.tag);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _p = r.data?.profile;
+      _levels = r.data?.levels ?? [];
+      _error = r.error;
+    });
+  }
+
+  Future<void> _share(BuildContext context, PublicProfile p) async {
+    final url = profileLink(p.tag);
+    if (await systemShare(url, handleOf(p))) return;
+    await Clipboard.setData(ClipboardData(text: url));
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Link do perfil copiado.'))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Palette.of(context);
+    final ink = _inkOf(g, c);
+    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.muted));
+    return _menuScaffold(c, g, (context) {
+      final p = _p;
+      final mine = p != null && p.id == g.account?.me?.id;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: p == null ? tr('Perfil') : (p.nickname.isEmpty ? '?' : p.nickname)),
+                if (p != null) TextSpan(text: '#${p.tag}', style: TextStyle(color: c.muted, fontWeight: FontWeight.w400)),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)),
+            ),
+          ),
+          if (p != null) IconButton(tooltip: tr('Compartilhar perfil'), icon: Icon(Icons.ios_share, color: c.muted), onPressed: () => _share(context, p)),
+        ]),
+        const SizedBox(height: 6),
+        if (p != null) Text(trN(_levels.length, '1 fase publicada', '{n} fases publicadas'), style: muted),
+        if (mine) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TB(c: c, small: true, icon: Icons.edit_outlined, label: 'Mudar apelido', onTap: () async {
+              await askNickname(context, g.account!);
+              _load();
+            }),
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (_loading) const LinearProgressIndicator(),
+        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+        if (p != null && !_loading && _levels.isEmpty)
+          Text(tr(mine ? 'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".' : 'Nenhuma fase publicada ainda.'), style: muted),
+        _CommunityGrid(
+          g: g,
+          c: c,
+          ink: ink,
+          levels: _levels,
+          showAuthor: false,
+          onChanged: (lv) => setState(() => _levels = [for (final l in _levels) l.id == lv.id ? lv : l]),
+        ),
+      ]);
+    });
+  }
+}
