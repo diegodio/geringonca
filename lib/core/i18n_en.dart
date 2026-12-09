@@ -8,6 +8,8 @@ const kEn = <String, String>{
       'Public profile: each player has a page with the levels they published, open to anyone and with a link to share.',
   'Comunidade aberta a todos, mesmo sem conta. Cada fase mostra quem criou e as soluções de quem venceu, as melhores primeiro, para assistir.':
       'Community open to everyone, even without an account. Each level shows who made it and the solutions of those who beat it, best first, to watch.',
+  'Joinhas: a contagem fica igual em todas as telas. Dar o joinha na vitória já aparece na comunidade, e tirar não deixa o número negativo.':
+      'Likes: the count is now the same on every screen. A like given on the win screen shows up in the community, and removing it never makes the number negative.',
   'Editor: a bola pode ficar fora da área de construção; nesse caso, ela fica fixa no jogo.':
       'Editor: the ball can sit outside the build area; then it stays put in the game.',
   'Mais leve: engenhocas grandes e o zoom com dois dedos ficaram mais rápidos, e a lista de fases abre mais depressa.':
