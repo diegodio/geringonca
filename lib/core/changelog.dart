@@ -14,6 +14,11 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.35.01',
+    date: '2026-12-09',
+    items: ['Lupa maior: o que aparece dentro dela é um pouco maior que a maior roda, para ver a roda inteira enquanto monta.'],
+  ),
+  (
     version: '0.35.00',
     date: '2026-12-09',
     items: ['Código das fases: cada fase da comunidade tem um código, como o dos jogadores (#hy8fr5). Ele aparece na página da fase e no perfil de quem criou, e o link da fase leva direto a ela.'],
