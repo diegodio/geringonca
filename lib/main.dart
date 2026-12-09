@@ -87,6 +87,9 @@ Future<void> main() async {
   // link de perfil (#u=código): abre o perfil público
   final tag = takeProfileTag();
   if (tag != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openProfile(g, tag));
+  // link de fase da comunidade (#f=código): abre a página da fase
+  final fcode = takeLevelCode();
+  if (fcode != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openLevel(g, fcode));
   // aberto por um link de compartilhamento (#c=...): vai direto para a fase
   final code = takeLinkCode();
   if (code != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openLink(g, code));
@@ -114,6 +117,15 @@ void _openProfile(GameController g, String tag) {
   _nav.currentState?.push(MaterialPageRoute(builder: (_) => ProfilePage(g: g, tag: tag)));
 }
 
+void _openLevel(GameController g, String code) {
+  if (g.account?.enabled != true) return;
+  // no editor ou testando uma fase, abrir outra fase perderia o que está sendo feito
+  if (g.mode == Mode.edit || g.testing) return g.tell(tr('Salve ou cancele a fase antes de voltar ao menu.'));
+  _nav.currentState?.popUntil((r) => r.isFirst);
+  final ctx = _nav.currentContext;
+  if (ctx != null) openLevelByCode(ctx, g, code);
+}
+
 /// Link aberto com o jogo já aberto na aba: o navegador só troca o # do
 /// endereço, e o Flutter entrega isso como uma rota (que o jogo não tem).
 class _LinkRoutes with WidgetsBindingObserver {
@@ -127,6 +139,12 @@ class _LinkRoutes with WidgetsBindingObserver {
     if (u >= 0 && !loc.contains('c=')) {
       final tag = takeProfileTag() ?? loc.substring(u + 2).replaceAll(RegExp(r'[^a-z0-9]'), '');
       if (tag.isNotEmpty) _openProfile(g, tag);
+      return true;
+    }
+    final f = loc.indexOf('f=');
+    if (f >= 0 && !loc.contains('c=')) {
+      final code = takeLevelCode() ?? loc.substring(f + 2).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (code.isNotEmpty) _openLevel(g, code);
       return true;
     }
     final i = loc.indexOf('c=');

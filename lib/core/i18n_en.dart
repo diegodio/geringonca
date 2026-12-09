@@ -32,6 +32,11 @@ const kEn = <String, String>{
       'Choose a nickname.',
   'O apelido pode ter até 15 letras.':
       'The nickname can have up to 15 letters.',
+  'Compartilhar fase': 'Share level',
+  'Link da fase copiado.': 'Level link copied.',
+  'Fase não encontrada. Ela pode ter saído da comunidade.': 'Level not found. It may have been removed from the community.',
+  'Código das fases: cada fase da comunidade tem um código, como o dos jogadores (#hy8fr5). Ele aparece na página da fase e no perfil de quem criou, e o link da fase leva direto a ela.':
+      'Level codes: every community level has a code, just like players do (#hy8fr5). It shows on the level page and on its creator\'s profile, and the level link takes you straight to it.',
   'Perfil não encontrado.':
       'Profile not found.',
   'O jogo está sem servidor agora.':

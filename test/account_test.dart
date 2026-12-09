@@ -182,6 +182,7 @@ class FakeBackend implements Backend {
 
   CommunityLevel _community(String id) => (
         id: id,
+        code: 'f${id.hashCode.abs().toRadixString(36).padLeft(5, '0').substring(0, 5)}',
         name: (_find(id)!.data['name'] ?? '') as String,
         author: _profileOf(_ownerOf(id)),
         likes: likesOf[id]?.length ?? 0,
@@ -223,6 +224,12 @@ class FakeBackend implements Backend {
     final out = [for (final id in public) _community(id)];
     if (!recent) out.sort((a, b) => b.likes.compareTo(a.likes));
     return out;
+  }
+
+  @override
+  Future<CommunityLevel?> loadLevelByCode(String code) async {
+    _check();
+    return [for (final id in public) _community(id)].where((l) => l.code == code).firstOrNull;
   }
 
   @override
@@ -495,6 +502,11 @@ void main() {
       expect(a2.likesOf(stale), 0);
       expect(await a2.like(stale.id, false), isNull);
       expect(a2.likesOf(stale), 0);
+      // cada fase tem um código; o link #f=código abre a fase (com # ou maiúsculas também)
+      expect(stale.code, isNotEmpty);
+      final byCode = await a2.levelByCode('#${stale.code.toUpperCase()}');
+      expect((byCode.level?.id, byCode.error), (stale.id, null));
+      expect((await a2.levelByCode('zzzzzz')).error, contains('não encontrada'));
       // Ana tira da comunidade
       fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
       expect(await a1.publish(id, false), isNull);

@@ -28,6 +28,16 @@ String? takeProfileTag() {
   return tag.isEmpty ? null : tag;
 }
 
+/// Código de fase da comunidade que veio no endereço (#f=hy8fr5), tirado do endereço como os de cima.
+String? takeLevelCode() {
+  final hash = web.window.location.hash;
+  if (!hash.startsWith('#f=')) return null;
+  final loc = web.window.location;
+  web.window.history.replaceState(null, '', '${loc.pathname}${loc.search}');
+  final code = hash.substring(3).replaceAll(RegExp(r'[^a-z0-9]'), '');
+  return code.isEmpty ? null : code;
+}
+
 /// Endereço da página, sem o # e sem parâmetros.
 String pageUrl() {
   final loc = web.window.location;

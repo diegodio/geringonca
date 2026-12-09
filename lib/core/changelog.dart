@@ -14,6 +14,11 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.35.00',
+    date: '2026-12-09',
+    items: ['Código das fases: cada fase da comunidade tem um código, como o dos jogadores (#hy8fr5). Ele aparece na página da fase e no perfil de quem criou, e o link da fase leva direto a ela.'],
+  ),
+  (
     version: '0.34.01',
     date: '2026-12-09',
     items: ['Joinhas: a contagem fica igual em todas as telas. Dar o joinha na vitória já aparece na comunidade, e tirar não deixa o número negativo.'],

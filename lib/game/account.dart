@@ -309,6 +309,20 @@ class Account extends ChangeNotifier {
     return (levels: r.data ?? <CommunityLevel>[], error: r.error);
   }
 
+  /// Fase publicada pelo código (link #f=código). Aberto a todos.
+  Future<({CommunityLevel? level, String? error})> levelByCode(String code) async {
+    final r = await _get((b) async {
+      final lv = await b.loadLevelByCode(code.replaceAll('#', '').trim().toLowerCase());
+      if (lv != null) {
+        await _loadLiked(b);
+        _keepLikes([lv]);
+      }
+      return lv;
+    });
+    if (r.error == null && r.data == null) return (level: null, error: 'Fase não encontrada. Ela pode ter saído da comunidade.');
+    return (level: r.data, error: r.error);
+  }
+
   /// Perfil público pelo código (#bs76bd), com as fases publicadas.
   Future<({({PublicProfile profile, List<CommunityLevel> levels})? data, String? error})> profile(String tag) async {
     final r = await _get((b) async {

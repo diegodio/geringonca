@@ -11,6 +11,23 @@ Future<void> openProfile(BuildContext context, GameController g, String tag) =>
 /// Link do perfil público (quem abre vê as fases publicadas da pessoa).
 String profileLink(String tag) => '${pageUrl()}#u=$tag';
 
+/// Link de uma fase da comunidade pelo código (abre a página da fase).
+String levelLink(String code) => '${pageUrl()}#f=$code';
+
+/// Abre a página de uma fase da comunidade pelo código (link #f=código).
+Future<void> openLevelByCode(BuildContext context, GameController g, String code) async {
+  final a = g.account;
+  if (a == null) return;
+  final r = await a.levelByCode(code);
+  if (!context.mounted) return;
+  final lv = r.level;
+  if (lv == null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(r.error ?? 'Fase não encontrada. Ela pode ter saído da comunidade.'))));
+    return;
+  }
+  await showCommunityLevel(context, g, lv);
+}
+
 Ink _inkOf(GameController g, Palette c) =>
     Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
 
@@ -201,7 +218,10 @@ class _CommunityCard extends StatelessWidget {
                       InkWell(
                         onTap: lv.author.tag.isEmpty ? null : onAuthor,
                         child: Text(tr('por {a}', {'a': handleOf(lv.author)}), maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
-                      ),
+                      )
+                    // no perfil (sem o autor, que é o dono da página), o código da fase
+                    else if (lv.code.isNotEmpty)
+                      Text('#${lv.code}', maxLines: 1, style: small),
                     Text(trN(lv.solutions, '1 solução', '{n} soluções'), maxLines: 1, style: small),
                   ]),
                 ),
@@ -302,6 +322,13 @@ class _LevelSheetState extends State<_LevelSheet> {
     if (outer.mounted && lv.author.tag.isNotEmpty) openProfile(outer, g, lv.author.tag);
   }
 
+  Future<void> _shareLevel() async {
+    final url = levelLink(lv.code);
+    if (await systemShare(url, lv.name.isEmpty ? tr('Sem nome') : lv.name)) return;
+    await Clipboard.setData(ClipboardData(text: url));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Link da fase copiado.'))));
+  }
+
   @override
   Widget build(BuildContext context) {
     final ink = _inkOf(g, c);
@@ -319,7 +346,13 @@ class _LevelSheetState extends State<_LevelSheet> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ClipRRect(borderRadius: BorderRadius.circular(6), child: LevelThumb(lv: Level.fromJson(lv.data), ink: ink)),
               const SizedBox(height: 10),
-              Text(lv.name.isEmpty ? tr('Sem nome') : lv.name, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: lv.name.isEmpty ? tr('Sem nome') : lv.name),
+                  if (lv.code.isNotEmpty) TextSpan(text: ' #${lv.code}', style: TextStyle(color: c.muted, fontWeight: FontWeight.w400)),
+                ]),
+                style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -347,6 +380,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                     }
                   },
                 ),
+                if (lv.code.isNotEmpty) TB(c: c, icon: Icons.ios_share, label: 'Compartilhar fase', onTap: _shareLevel),
               ]),
               const SizedBox(height: 18),
               Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),

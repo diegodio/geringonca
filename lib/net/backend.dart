@@ -30,14 +30,16 @@ typedef PublicProfile = ({String id, String nickname, String tag});
 String handleOf(PublicProfile p) => '${p.nickname.isEmpty ? '?' : p.nickname}#${p.tag}';
 
 /// Uma fase publicada na comunidade, com quem criou e quantas soluções tem.
-typedef CommunityLevel = ({String id, String name, PublicProfile author, int likes, int solutions, Map<String, dynamic> data});
+/// [code]: o código da fase (como o dos perfis, sem o #), mostrado na página da
+/// fase e no perfil de quem criou, e usado no link da fase (#f=código).
+typedef CommunityLevel = ({String id, String code, String name, PublicProfile author, int likes, int solutions, Map<String, dynamic> data});
 
 /// A melhor solução de uma pessoa para uma fase da comunidade.
 typedef Solution = ({PublicProfile author, double t, int n, int c, Map<String, dynamic> data});
 
 /// Cópia com outra contagem de joinhas.
 CommunityLevel withLikes(CommunityLevel l, int likes) =>
-    (id: l.id, name: l.name, author: l.author, likes: likes, solutions: l.solutions, data: l.data);
+    (id: l.id, code: l.code, name: l.name, author: l.author, likes: likes, solutions: l.solutions, data: l.data);
 
 /// Erro com uma mensagem já pronta para mostrar (em português; a tela traduz).
 class BackendError implements Exception {
@@ -87,6 +89,9 @@ abstract class Backend {
 
   /// Fases publicadas: as com mais joinhas, ou as mais recentes.
   Future<List<CommunityLevel>> loadCommunity({bool recent = false});
+
+  /// Fase publicada pelo código (nulo: não existe ou não está publicada).
+  Future<CommunityLevel?> loadLevelByCode(String code);
 
   /// Soluções de uma fase da comunidade, as melhores primeiro (tempo, custo, peças).
   Future<List<Solution>> loadSolutions(String levelId);
@@ -234,13 +239,14 @@ class SupabaseBackend implements Backend {
   static const _noProfile = (id: '', nickname: '', tag: '');
 
   /// Colunas de uma fase publicada: o autor vem do perfil e as soluções, só contadas.
-  static const _levelCols = 'id, name, likes, data, author:profiles!levels_owner_perfil(id, nickname, tag), solutions(count)';
+  static const _levelCols = 'id, code, name, likes, data, author:profiles!levels_owner_perfil(id, nickname, tag), solutions(count)';
 
   static List<CommunityLevel> _levels(List<Map<String, dynamic>> rows) => [
         for (final r in rows)
           if (r['data'] is Map)
             (
               id: r['id'] as String,
+              code: (r['code'] as String?) ?? '',
               name: (r['name'] as String?) ?? '',
               author: _profile(r['author']) ?? _noProfile,
               likes: (r['likes'] as num?)?.toInt() ?? 0,
@@ -276,6 +282,12 @@ class SupabaseBackend implements Backend {
       .eq('is_public', true)
       .order(recent ? 'published_at' : 'likes', ascending: false)
       .limit(100)));
+
+  @override
+  Future<CommunityLevel?> loadLevelByCode(String code) => _run(() async {
+    final rows = await _db.from('levels').select(_levelCols).eq('code', code).eq('is_public', true).limit(1);
+    return _levels(rows).firstOrNull;
+  });
 
   @override
   Future<List<Solution>> loadSolutions(String levelId) => _run(() async {
