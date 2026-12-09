@@ -348,6 +348,20 @@ class _Hud extends Component {
   }
 }
 
+/// Tamanho da lupa, em unidades da tela da bancada (0..kW): o raio [r] do
+/// círculo e o aumento [scale] em relação à bancada sem zoom. O que aparece
+/// dentro dela cobre um pouco mais que a maior roda (raio 1,2 × [kWheelMaxR]),
+/// para ver a roda inteira e a ponta da barra junto. O círculo não passa de 30%
+/// da altura da bancada e sempre amplia pelo menos 15% além do zoom da câmera;
+/// só com a câmera bem aproximada (perto do máximo) o campo fica menor.
+/// [u]: unidades da bancada por pixel de tela.
+({double r, double scale}) lensSize(double camZ, double u) {
+  const field = kWheelMaxR * 1.2, minScreen = 54.0;
+  final lo = minScreen * u, hi = math.max(lo, kH * .3);
+  final r = clampD(field * camZ * 1.5, lo, hi);
+  return (r: r, scale: math.max(r / field, camZ * 1.15));
+}
+
 extension _Lens on _Hud {
   /// Lupa: enquanto o dedo arrasta a ponta de uma barra (ou uma junta), mostra
   /// ampliado o que está embaixo dele. Por padrão fica num canto do alto da
@@ -366,7 +380,8 @@ extension _Lens on _Hud {
     final cam = g.cam;
     final s = Offset((p.x - cam.x) * cam.z, (p.y - cam.y) * cam.z); // onde está o dedo, na bancada
     final u = kW / math.max(1, game.size.x); // unidades da bancada por pixel de tela
-    final r = 54 * u, gap = 46 * u, m = 10 * u;
+    final (:r, :scale) = lensSize(cam.z, u);
+    final gap = 46 * u, m = 10 * u;
     Offset c;
     if (g.lensPos == LensPos.finger) {
       c = s.translate(0, -(r + gap)); // acima do dedo; sem espaço, embaixo
@@ -384,11 +399,10 @@ extension _Lens on _Hud {
       final ink0 = game.ink.on(canvas);
       canvas.drawCircle(s, 10 * u, ink0.stroke(ink0.c.accent.withValues(alpha: .7), 1.5 * u));
     }
-    const mag = 3.0; // aumento em relação ao que está na tela
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
     canvas.translate(c.dx, c.dy);
-    canvas.scale(cam.z * mag);
+    canvas.scale(scale);
     canvas.translate(-p.x, -p.y);
     final i = game.ink.on(canvas);
     i.grid();

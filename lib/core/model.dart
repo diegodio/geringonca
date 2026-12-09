@@ -13,6 +13,9 @@ const double kBallR = 22, kMagR = 18, kFixR = 20, kPlatT = 16, kLiftT = 16, kSee
 
 /// Raio das pontas sólidas da barra de borracha (o resto dela atravessa tudo).
 const double kTipR = 5;
+
+/// Raios das rodas que dá para montar (a maior define o campo da lupa).
+const double kWheelMinR = 16, kWheelMaxR = 60;
 const double kMagK = 10, kMagRange = 300, kMagMin = 34, kLiftSpeed = 90;
 const Map<String, int> kCost = {'solid': 10, 'water': 5, 'cw': 25, 'ccw': 25, 'free': 15, 'N': 30, 'S': 30};
 
