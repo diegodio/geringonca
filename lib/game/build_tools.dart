@@ -531,7 +531,7 @@ mixin _BuildTools on GameState {
           d.b = snapHint ?? Pt(rnd(p.x), rnd(p.y));
         } else if (d.isWheel) {
           final r = dist(p, a.down!);
-          d.r = r > 10 ? clampD(r, 16, 60) : 28;
+          d.r = r > 10 ? clampD(r, kWheelMinR, kWheelMaxR) : 28;
         }
     }
   }

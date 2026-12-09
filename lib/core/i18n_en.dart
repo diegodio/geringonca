@@ -32,6 +32,8 @@ const kEn = <String, String>{
       'Choose a nickname.',
   'O apelido pode ter até 15 letras.':
       'The nickname can have up to 15 letters.',
+  'Lupa maior: o que aparece dentro dela é um pouco maior que a maior roda, para ver a roda inteira enquanto monta.':
+      'Bigger magnifier: what it shows is a little larger than the biggest wheel, so you can see the whole wheel while building.',
   'Compartilhar fase': 'Share level',
   'Link da fase copiado.': 'Level link copied.',
   'Fase não encontrada. Ela pode ter saído da comunidade.': 'Level not found. It may have been removed from the community.',
