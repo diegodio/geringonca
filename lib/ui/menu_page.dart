@@ -63,7 +63,7 @@ Widget _menuList(Palette c, GameController g, List<Widget> Function(BuildContext
       body: Stack(children: [
         Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GraphPaper(c)))),
         SafeArea(
-          child: ListenableBuilder(listenable: g, builder: (context, _) {
+          child: ListenableBuilder(listenable: Listenable.merge([g, g.account]), builder: (context, _) {
             final list = items(context);
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
@@ -90,7 +90,7 @@ Widget _menuScaffold(Palette c, GameController g, Widget Function(BuildContext c
         Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GraphPaper(c)))),
         SafeArea(
           child: ListenableBuilder(
-            listenable: g,
+            listenable: Listenable.merge([g, g.account]),
             builder: (context, _) => SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
               child: Center(
