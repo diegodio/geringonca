@@ -484,6 +484,17 @@ void main() {
       // tirar o joinha
       expect(await a2.like(list.first.id, false), isNull);
       expect((await a2.community()).levels.first.likes, 0);
+      // joinha na tela de vitória com a lista já carregada: a lista mostra 1
+      // (e não o 0 antigo), e tirar volta a 0, nunca -1
+      final stale = (await a2.community()).levels.first;
+      expect(await a2.like(stale.id, true), isNull);
+      expect(a2.likesOf(stale), 1);
+      expect(await a2.like(stale.id, true), isNull, reason: 'dar de novo não conta duas vezes');
+      expect(a2.likesOf(stale), 1);
+      expect(await a2.like(stale.id, false), isNull);
+      expect(a2.likesOf(stale), 0);
+      expect(await a2.like(stale.id, false), isNull);
+      expect(a2.likesOf(stale), 0);
       // Ana tira da comunidade
       fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
       expect(await a1.publish(id, false), isNull);

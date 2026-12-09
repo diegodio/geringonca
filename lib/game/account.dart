@@ -245,6 +245,28 @@ class Account extends ChangeNotifier {
   /// Fases em que a pessoa deu joinha (carregado com a lista da comunidade).
   final Set<String> liked = {};
 
+  /// Contagem de joinhas de cada fase, a mesma em todas as telas: vem da
+  /// última lista lida do servidor e acompanha os joinhas dados aqui (na
+  /// vitória, no menu da fase ou na comunidade).
+  final Map<String, int> _likes = {};
+
+  /// Joinhas de uma fase da comunidade, já contando os dados nesta sessão.
+  int likesOf(CommunityLevel lv) => _likes[lv.id] ?? lv.likes;
+
+  void _keepLikes(Iterable<CommunityLevel> list) {
+    for (final lv in list) {
+      _likes[lv.id] = lv.likes;
+    }
+  }
+
+  Future<void> _loadLiked(Backend b) async {
+    if (!signedIn) return;
+    final mine = await b.myLikes();
+    liked
+      ..clear()
+      ..addAll(mine);
+  }
+
   /// Publica (ou tira) uma fase própria na comunidade. Nulo se deu certo, ou o erro.
   Future<String?> publish(String localId, bool on) async {
     final b = backend;
@@ -280,11 +302,8 @@ class Account extends ChangeNotifier {
   Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false}) async {
     final r = await _get((b) async {
       final list = await b.loadCommunity(recent: recent);
-      if (signedIn) {
-        liked
-          ..clear()
-          ..addAll(await b.myLikes());
-      }
+      await _loadLiked(b);
+      _keepLikes(list);
       return list;
     });
     return (levels: r.data ?? <CommunityLevel>[], error: r.error);
@@ -292,7 +311,14 @@ class Account extends ChangeNotifier {
 
   /// Perfil público pelo código (#bs76bd), com as fases publicadas.
   Future<({({PublicProfile profile, List<CommunityLevel> levels})? data, String? error})> profile(String tag) async {
-    final r = await _get((b) => b.loadProfile(tag.replaceAll('#', '').trim().toLowerCase()));
+    final r = await _get((b) async {
+      final p = await b.loadProfile(tag.replaceAll('#', '').trim().toLowerCase());
+      if (p != null) {
+        await _loadLiked(b);
+        _keepLikes(p.levels);
+      }
+      return p;
+    });
     if (r.error == null && r.data == null) return (data: null, error: 'Perfil não encontrado.');
     return (data: r.data, error: r.error);
   }
@@ -324,7 +350,11 @@ class Account extends ChangeNotifier {
     final b = backend;
     if (b == null || !signedIn) return 'Entre na sua conta para dar joinha.';
     final err = await _do(() => b.like(remoteId, on));
-    if (err == null) on ? liked.add(remoteId) : liked.remove(remoteId);
+    if (err == null && on != liked.contains(remoteId)) {
+      on ? liked.add(remoteId) : liked.remove(remoteId);
+      final n = _likes[remoteId];
+      if (n != null) _likes[remoteId] = n + (on ? 1 : -1) < 0 ? 0 : n + (on ? 1 : -1);
+    }
     notifyListeners();
     return err;
   }

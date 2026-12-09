@@ -29,7 +29,7 @@ Future<CommunityLevel?> _toggleLike(BuildContext context, GameController g, Comm
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
     return null;
   }
-  return withLikes(lv, lv.likes + (on ? 1 : -1));
+  return withLikes(lv, a.likesOf(lv));
 }
 
 /// Lista de fases da comunidade (página da comunidade e perfil).
@@ -131,6 +131,7 @@ class _CommunityGrid extends StatelessWidget {
                 lv: lv,
                 width: w,
                 liked: g.account?.liked.contains(lv.id) ?? false,
+                likes: g.account?.likesOf(lv) ?? lv.likes,
                 done: g.progress.isDone('p${lv.id}'),
                 showAuthor: showAuthor,
                 onAuthor: () => openProfile(context, g, lv.author.tag),
@@ -153,8 +154,10 @@ class _CommunityCard extends StatelessWidget {
   final CommunityLevel lv;
   final double width;
   final bool liked, done, showAuthor;
+  final int likes;
   final VoidCallback onLike, onTap, onAuthor;
   const _CommunityCard({
+    required this.likes,
     required this.c,
     required this.ink,
     required this.lv,
@@ -211,7 +214,7 @@ class _CommunityCard extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(liked ? Icons.thumb_up : Icons.thumb_up_outlined, size: 18, color: liked ? c.accent : c.muted),
                       const SizedBox(width: 4),
-                      Text('${lv.likes}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted))),
+                      Text('$likes', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted))),
                     ]),
                   ),
                 ),
@@ -331,7 +334,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                 TB(
                   c: c,
                   icon: liked ? Icons.thumb_up : Icons.thumb_up_outlined,
-                  label: '${lv.likes}',
+                  label: '${g.account?.likesOf(lv) ?? lv.likes}',
                   tooltip: tr(liked ? 'Tirar o joinha' : 'Dar joinha'),
                   pressed: liked,
                   onTap: () async {

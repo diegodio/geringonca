@@ -14,6 +14,11 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.34.01',
+    date: '2026-12-09',
+    items: ['Joinhas: a contagem fica igual em todas as telas. Dar o joinha na vitória já aparece na comunidade, e tirar não deixa o número negativo.'],
+  ),
+  (
     version: '0.34.00',
     date: '2026-12-06',
     items: [
