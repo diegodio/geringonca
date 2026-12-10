@@ -14,6 +14,15 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.36.00',
+    date: '2026-12-10',
+    items: [
+      'Perfil com conquistas e medalhas: fases vencidas, medalhas de tempo, peças e custo, desafios extras e capítulos completos, além das fases publicadas na comunidade.',
+      'Nomes de jogadores viram link para o perfil, também na lista de soluções e na sua conta.',
+      'Busca pelo nome e filtros nas Fases (a vencer, vencidas, faltam medalhas) e na Comunidade (a vencer, vencidas, sem soluções ainda).',
+    ],
+  ),
+  (
     version: '0.35.01',
     date: '2026-12-09',
     items: ['Lupa maior: o que aparece dentro dela é um pouco maior que a maior roda, para ver a roda inteira enquanto monta.'],
