@@ -83,7 +83,9 @@ mixin _LevelEditor on GameState {
       ..name = tr('Remix de {n}', {'n': c.name.isEmpty ? tr('Sem nome') : c.name})
       ..verified = false
       ..basedOnCode = c.code.isEmpty ? null : c.code
-      ..basedOnName = c.name;
+      ..basedOnName = c.name
+      ..basedOnAuthor = c.author.tag.isEmpty ? null : handleOf(c.author)
+      ..basedOnTag = c.author.tag.isEmpty ? null : c.author.tag;
     if (lv.name.length > 40) lv.name = lv.name.substring(0, 40);
     _enterEdit(lv);
     track('remix');

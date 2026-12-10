@@ -262,6 +262,22 @@ class _CommunityCard extends StatelessWidget {
             Stack(children: [
               LevelThumb(lv: level, ink: ink),
               if (done) Positioned(right: 6, top: 5, child: Transform.rotate(angle: -.18, child: _Stamp(c: c, text: tr('OK')))),
+              // remix: uma etiqueta discreta (o crédito completo fica na página da fase)
+              if (level.basedOnCode != null)
+                Positioned(
+                  left: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                        color: c.paper.withValues(alpha: .9), border: Border.all(color: c.line), borderRadius: BorderRadius.circular(4)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.call_split, size: 13, color: c.muted),
+                      const SizedBox(width: 3),
+                      Text(tr('Remix'), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
+                    ]),
+                  ),
+                ),
             ]),
             Container(height: 1, color: c.line),
             Padding(
@@ -448,14 +464,15 @@ class _LevelSheetState extends State<_LevelSheet> {
                   label: Text(tr('por {a}', {'a': handleOf(lv.author)})),
                 ),
               ),
-              // remix: em qual fase esta se baseou (leva até ela)
-              if (Level.fromJson(lv.data).basedOnCode case final code?)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => _openOriginal(code),
-                    icon: const Icon(Icons.call_split, size: 18),
-                    label: Text(tr('Baseada em {f}', {'f': '${Level.fromJson(lv.data).basedOnName ?? ''} #$code'.trim()})),
+              // remix: de qual fase e de quem (os dois levam até lá)
+              if (Level.fromJson(lv.data) case final src when src.basedOnCode != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
+                  child: RemixCredit(
+                    c: c,
+                    lv: src,
+                    onOriginal: () => _openOriginal(src.basedOnCode!),
+                    onAuthor: () => _openAuthor((id: '', nickname: src.basedOnAuthor ?? '', tag: src.basedOnTag ?? '')),
                   ),
                 ),
               const SizedBox(height: 6),

@@ -25,6 +25,7 @@ import 'logo.dart';
 import 'metrics_page.dart';
 import 'options.dart';
 import 'platform/link.dart';
+import 'remix_credit.dart';
 import 'widgets.dart';
 
 part 'community_page.dart';

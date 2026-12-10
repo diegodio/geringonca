@@ -29,6 +29,7 @@ import 'how_to_play.dart';
 import 'menu_page.dart' show showCommunityLevel, showRanking;
 import 'options.dart';
 import 'platform/link.dart';
+import 'remix_credit.dart';
 import 'widgets.dart';
 import 'win_panel.dart';
 

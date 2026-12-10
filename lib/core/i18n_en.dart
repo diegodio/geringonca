@@ -1670,8 +1670,14 @@ const kEn = <String, String>{
       'Notices',
   'Bancada':
       'Workbench',
-  'Baseada em {f}':
-      'Based on {f}',
+  'Remixada de':
+      'Remixed from',
+  'por':
+      'by',
+  'Remix':
+      'Remix',
+  'Remix com crédito: a página da fase mostra «Remixada de "fase original" por autor», com links para a fase e para o perfil; os cartões da comunidade ganham a etiqueta Remix, e o editor mostra a origem.':
+      'Remix with credit: the level page shows "Remixed from "original level" by author", linking to the level and to the profile; community cards get a Remix tag, and the editor shows the source.',
   'Coisas que se mexem':
       'Things that move',
   'Conteúdo sexual':
