@@ -13,8 +13,11 @@ import 'package:geringonca/game/progress_sync.dart';
 import 'package:geringonca/game/storage.dart';
 import 'package:geringonca/net/backend.dart';
 import 'package:geringonca/ui/account_sheet.dart';
+import 'package:geringonca/ui/game_page.dart';
 import 'package:geringonca/ui/menu_page.dart';
 import 'package:geringonca/ui/metrics_page.dart';
+
+import 'levels_test.dart' show solutionsWithBall;
 
 class FakeBackend implements Backend {
   final _ctl = StreamController<({AccountUser? user, bool recovery})>.broadcast();
@@ -795,6 +798,57 @@ void main() {
       await a2.sendSolution(rid, .1, g2.parts, g2.ball0);
       expect(fb.solutionsOf[rid], hasLength(2));
     });
+  });
+
+  testWidgets('sem conta, vencer a fase 7 pede para entrar e, entrando, segue para a fase 8', (t) async {
+    t.view
+      ..physicalSize = const Size(1280, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    // a fonte dos testes tem letras bem mais largas que as do jogo: botões
+    // compridos "transbordam" só aqui (o painel de vitória já tem teste próprio)
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) => d.exceptionAsString().contains('overflowed') ? null : onError?.call(d);
+    addTearDown(() => FlutterError.onError = onError);
+    final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana');
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    expect(g.progress.needsAccount(kBuiltin[kGuestLevels].id!), isTrue);
+    for (final lv in kBuiltin.take(kGuestLevels - 1)) {
+      g.progress.recordWin(lv, 3, const [], Pt(0, 0));
+    }
+    final last = kBuiltin[kGuestLevels - 1];
+    g.selectLevel(last.id!);
+    await t.pumpWidget(MaterialApp(home: GamePage(g: g)));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    // a solução de referência da fase (a mesma dos testes das fases)
+    final (parts, ball) = solutionsWithBall()[last.id]!;
+    g.parts = [for (final q in parts) q.copy()];
+    if (ball != null) g.ball0 = ball.copy();
+    g.togglePlay();
+    for (var i = 0; i < 12 * 60 && !g.won; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(g.won, isTrue);
+    await t.pump(const Duration(milliseconds: 16));
+    // o painel de vitória convida a entrar (sem "Próxima fase")...
+    expect(find.text('ENTRAR NA CONTA'), findsOneWidget);
+    expect(find.text('Próxima fase'), findsNothing);
+    // ...e a conta abre sozinha
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('CONTINUAR COM O GOOGLE'), findsOneWidget);
+    await t.runAsync(() async {
+      await g.account!.signInWithGoogle();
+      await settle();
+    });
+    Navigator.of(t.element(find.text('CONTINUAR COM O GOOGLE'))).pop();
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(g.level.id, kBuiltin[kGuestLevels].id);
   });
 
   group('métricas para quem administra', () {

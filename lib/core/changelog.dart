@@ -16,7 +16,10 @@ const List<ChangelogEntry> kChangelog = [
   (
     version: '0.38.01',
     date: '2026-12-10',
-    items: ['Editor: a seta de voltar funciona, e Cancelar volta para o início quando a fase foi criada pelo menu (antes ia para a fase 1). Com mudança sem salvar, o jogo pergunta antes de sair.'],
+    items: [
+      'Editor: a seta de voltar funciona, e Cancelar volta para o início quando a fase foi criada pelo menu (antes ia para a fase 1). Com mudança sem salvar, o jogo pergunta antes de sair.',
+      'Sem conta, vencer a fase 7 abre a conta para entrar e continuar jogando; entrando, o jogo segue direto para a fase 8.',
+    ],
   ),
   (
     version: '0.38.00',

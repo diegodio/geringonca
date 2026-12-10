@@ -80,6 +80,7 @@ class _GamePageState extends State<GamePage> {
 
   /// Copia para os campos do editor o que mudou no controlador (abrir, desfazer).
   void _sync() {
+    _maybeAskSignIn();
     final key = g.mode == Mode.edit ? (g.editLevel, g.editRev) : null;
     if (key == _editKey) return;
     _editKey = key;
@@ -104,6 +105,29 @@ class _GamePageState extends State<GamePage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Venceu a última fase aberta sem conta: falta entrar para continuar.
+  bool get _needsSignIn => !g.watching && g.nextNeedsAccount != null && g.account != null && g.account!.enabled && !g.account!.signedIn;
+
+  // a vitória para a qual a conta já abriu sozinha (abre uma vez só por vitória)
+  WinInfo? _askedSignIn;
+
+  /// Abre a conta; entrando, vai direto para a próxima fase.
+  Future<void> _signInToContinue() async {
+    await showAccountSheet(context, g);
+    if (!mounted) return;
+    if (g.account?.signedIn == true && g.winInfo != null && g.nextLevel != null) g.goNext();
+  }
+
+  /// Na vitória da última fase aberta sem conta, a conta abre sozinha.
+  void _maybeAskSignIn() {
+    final w = g.winInfo;
+    if (w == null || w.replay || identical(w, _askedSignIn) || !_needsSignIn) return;
+    _askedSignIn = w;
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted && identical(g.winInfo, w) && _needsSignIn) _signInToContinue();
+    });
   }
 
   /// Publica (ou tira) a fase própria aberta na comunidade. Precisa de conta e de

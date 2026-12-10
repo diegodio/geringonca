@@ -202,6 +202,15 @@ mixin _RunControl on GameState {
     return progress.isUnlocked(n.id!) ? n : null;
   }
 
+  /// A próxima fase pronta, quando o que falta para abrir é só entrar na conta
+  /// (sem conta, o jogo para depois da fase [kGuestLevels]).
+  Level? get nextNeedsAccount {
+    final i = kBuiltin.indexWhere((l) => l.id == level.id);
+    if (i < 0 || i + 1 >= kBuiltin.length) return null;
+    final n = kBuiltin[i + 1];
+    return progress.needsAccount(n.id!) ? n : null;
+  }
+
   // ---------- ações da tela de vitória ----------
   /// Roda de novo, do começo: a mesma engenhoca, ou o mesmo replay.
   void retry() => watching ? start(watch!.parts, watch!.ball, true) : replaying ? replay() : start(parts, ball0, false);

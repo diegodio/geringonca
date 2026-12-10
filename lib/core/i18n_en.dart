@@ -1850,4 +1850,12 @@ const kEn = <String, String>{
       'Leave without saving',
   'Editor: a seta de voltar funciona, e Cancelar volta para o início quando a fase foi criada pelo menu (antes ia para a fase 1). Com mudança sem salvar, o jogo pergunta antes de sair.':
       'Editor: the back arrow works, and Cancel goes back to the start when the level was created from the menu (it used to go to level 1). With unsaved changes, the game asks before leaving.',
+  'Para continuar jogando, entre na sua conta':
+      'To keep playing, sign in to your account',
+  'Sem conta, o jogo vai até a fase {n}. Com a conta (é grátis), você joga todas as fases, a partir de "{lv}", e o seu progresso vai junto.':
+      'Without an account, the game goes up to level {n}. With an account (it\'s free), you play every level, starting with "{lv}", and your progress comes along.',
+  'Sem conta, vencer a fase 7 abre a conta para entrar e continuar jogando; entrando, o jogo segue direto para a fase 8.':
+      'Without an account, beating level 7 opens the account panel to sign in and keep playing; once signed in, the game goes straight to level 8.',
+  'Entrar na conta':
+      'Sign in',
 };

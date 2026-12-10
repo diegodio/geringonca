@@ -25,7 +25,10 @@ class WinPanel extends StatelessWidget {
 
   /// Fase pronta ou desafio do dia: abre o ranking.
   final VoidCallback? onRanking;
-  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay, this.onPublish, this.onSolutions, this.onRanking});
+
+  /// Sem conta, depois da última fase aberta: entrar na conta para continuar.
+  final VoidCallback? onSignIn;
+  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay, this.onPublish, this.onSolutions, this.onRanking, this.onSignIn});
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +98,7 @@ class WinPanel extends StatelessWidget {
           Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zone))),
         ]),
       if (_choice(i) case final ch?) _choicePanel(ch),
+      if (onSignIn != null && !i.replay && !g.watching) _signInPanel(),
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (i.next != null && !i.replay) TB(c: c, primary: true, icon: Icons.arrow_forward, label: 'Próxima fase', onTap: g.goNext),
         TB(c: c, icon: Icons.replay, label: i.replay ? 'Ver de novo' : 'Tentar de novo', onTap: g.retry),
@@ -117,6 +121,26 @@ class WinPanel extends StatelessWidget {
           TB(c: c, icon: g.testing ? Icons.edit_outlined : Icons.grid_view, label: g.testing ? 'Voltar ao editor' : 'Menu', onTap: onMenu),
       ]),
     ]);
+  }
+
+  /// Fim das fases sem conta: convida a entrar para continuar (o progresso vai junto).
+  Widget _signInPanel() {
+    final n = g.nextNeedsAccount;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.accent, width: 1.5)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(tr('Para continuar jogando, entre na sua conta'),
+            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink))),
+        const SizedBox(height: 2),
+        Text(
+            tr('Sem conta, o jogo vai até a fase {n}. Com a conta (é grátis), você joga todas as fases, a partir de "{lv}", e o seu progresso vai junto.',
+                {'n': kGuestLevels, 'lv': n == null ? '' : tr(n.name)}),
+            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+        const SizedBox(height: 8),
+        TB(c: c, primary: true, icon: Icons.login, label: 'Entrar na conta', onTap: onSignIn),
+      ]),
+    );
   }
 
   /// A oferta de "Usar como minha solução", só para esta vitória numa fase da comunidade.
