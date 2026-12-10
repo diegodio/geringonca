@@ -83,12 +83,17 @@ abstract class Backend {
   /// Perfil público pelo código, com as fases publicadas da pessoa (nulo: não existe).
   Future<({PublicProfile profile, List<CommunityLevel> levels})?> loadProfile(String tag);
 
+  /// Resumo público do progresso de alguém: {done, medals, badges}, só das
+  /// fases prontas (nulo: a pessoa ainda não tem progresso na nuvem).
+  Future<Map<String, dynamic>?> loadAchievements(String profileId);
+
   // ---------- comunidade (aberta a todos, mesmo sem conta) ----------
   /// Publica (ou tira) uma fase da pessoa na comunidade.
   Future<void> setPublic(String id, bool on);
 
   /// Fases publicadas: as com mais joinhas, ou as mais recentes.
-  Future<List<CommunityLevel>> loadCommunity({bool recent = false});
+  /// [search]: só as fases com esse trecho no nome (sem diferença de maiúsculas).
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false, String search = ''});
 
   /// Fase publicada pelo código (nulo: não existe ou não está publicada).
   Future<CommunityLevel?> loadLevelByCode(String code);
@@ -270,18 +275,25 @@ class SupabaseBackend implements Backend {
   });
 
   @override
+  Future<Map<String, dynamic>?> loadAchievements(String profileId) => _run(() async {
+    final r = await _db.rpc('conquistas_perfil', params: {'perfil': profileId});
+    return r is Map ? Map<String, dynamic>.from(r) : null;
+  });
+
+  @override
   Future<void> setPublic(String id, bool on) => _run(() => _db.from('levels').update({
         'is_public': on,
         'published_at': on ? DateTime.now().toUtc().toIso8601String() : null,
       }).eq('id', id));
 
   @override
-  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) => _run(() async => _levels(await _db
-      .from('levels')
-      .select(_levelCols)
-      .eq('is_public', true)
-      .order(recent ? 'published_at' : 'likes', ascending: false)
-      .limit(100)));
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false, String search = ''}) => _run(() async {
+    var q = _db.from('levels').select(_levelCols).eq('is_public', true);
+    // % e _ valem como texto comum, não como curinga
+    final s = search.trim().replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+    if (s.isNotEmpty) q = q.ilike('name', '%$s%');
+    return _levels(await q.order(recent ? 'published_at' : 'likes', ascending: false).limit(100));
+  });
 
   @override
   Future<CommunityLevel?> loadLevelByCode(String code) => _run(() async {

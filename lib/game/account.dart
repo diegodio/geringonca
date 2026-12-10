@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/model.dart';
 import '../net/backend.dart';
+import 'profile_stats.dart';
 import 'progress.dart';
 
 class Account extends ChangeNotifier {
@@ -299,14 +300,24 @@ class Account extends ChangeNotifier {
   }
 
   /// Fases da comunidade (e quais já ganharam o joinha da pessoa). Aberto a todos.
-  Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false}) async {
+  Future<({List<CommunityLevel> levels, String? error})> community({bool recent = false, String search = ''}) async {
     final r = await _get((b) async {
-      final list = await b.loadCommunity(recent: recent);
+      final list = await b.loadCommunity(recent: recent, search: search);
       await _loadLiked(b);
       _keepLikes(list);
       return list;
     });
     return (levels: r.data ?? <CommunityLevel>[], error: r.error);
+  }
+
+  /// Conquistas de alguém para o perfil público. No próprio perfil, vêm do
+  /// progresso deste aparelho (a nuvem pode estar alguns segundos atrás).
+  /// Nulo quando não deu para ler (sem internet) ou a pessoa ainda não jogou.
+  Future<ProfileStats?> achievements(String profileId) async {
+    if (profileId == me?.id) return ProfileStats.from(progress.syncData());
+    final r = await _get((b) => b.loadAchievements(profileId));
+    final d = r.data;
+    return d == null ? null : ProfileStats.from(d);
   }
 
   /// Fase publicada pelo código (link #f=código). Aberto a todos.
