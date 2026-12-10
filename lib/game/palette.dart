@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 /// Fontes de reserva com os poucos símbolos que as fontes do jogo não têm (★ ⋮ ▶);
 /// sem elas, o Flutter buscaria uma fonte no Google, e sem internet o símbolo sumia.
-const kSymbolFonts = ['GeringoncaSymbols', 'GeringoncaDots', 'GeringoncaPlay'];
+const kSymbolFonts = ['GeringoncaSymbols', 'GeringoncaDots', 'GeringoncaPlay', 'GeringoncaMedals'];
 
 /// Estilo do google_fonts com a reserva de símbolos (ele fixa a própria lista de
 /// reserva, então a do tema não chega até o texto).
