@@ -14,6 +14,19 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.37.00',
+    date: '2026-12-10',
+    items: [
+      'Desafio do dia: uma fase por dia, a mesma para todos, aberta também sem conta. Com a conta, vencer coloca você no ranking do dia.',
+      'Ranking nas fases do jogo: os melhores tempos de cada fase, com os replays. Os replays abrem depois que você vence a fase (também na comunidade).',
+      'Avisos na conta: quando suas fases ganham joinhas e quando alguém bate o seu tempo.',
+      'Denunciar conteúdo impróprio em fases e perfis, com uma pesquisa rápida sobre onde está o problema e o que ele tem.',
+      'Remixar: abra uma cópia de uma fase da comunidade no editor. A fase nova mostra em qual foi baseada.',
+      'Editor mais fácil de usar: passos da fase no topo, ferramentas agrupadas por tipo e a explicação de cada uma à vista.',
+      'Links de fases e perfis aparecem com título e imagem quando compartilhados (WhatsApp, Instagram etc.).',
+    ],
+  ),
+  (
     version: '0.36.00',
     date: '2026-12-10',
     items: [

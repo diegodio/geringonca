@@ -1636,4 +1636,176 @@ const kEn = <String, String>{
       'Accounts: without one you play the first 7 levels; with one, all of them, with your progress and your levels saved in the cloud.',
   'Corrigida a trava ao salvar uma fase do editor e voltar ao menu.':
       'Fixed the freeze when saving a level in the editor and going back to the menu.',
+  'Você já denunciou isto. Obrigado, vamos olhar.':
+      'You already reported this. Thanks, we\'ll take a look.',
+  'Entre na sua conta para denunciar.':
+      'Sign in to report.',
+  '1 dia':
+      '1 day',
+  '{n} dias':
+      '{n} days',
+  '{n} min':
+      '{n} min',
+  'agora':
+      'now',
+  '1. Onde está o problema?':
+      '1. Where is the problem?',
+  '2. O que tem de impróprio?':
+      '2. What is inappropriate about it?',
+  '3. Quer contar mais? (opcional)':
+      '3. Anything else to add? (optional)',
+  'A mesma fase para todos, um desafio novo por dia.':
+      'The same level for everyone, a new challenge every day.',
+  'A mesma fase para todos. Com a conta, o seu resultado entra no ranking do dia.':
+      'The same level for everyone. Signed in, your result goes into the daily ranking.',
+  'Abrir uma cópia no editor para criar a sua versão':
+      'Open a copy in the editor to make your own version',
+  'Algumas perguntas rápidas para entendermos o problema. Ninguém vê quem denunciou.':
+      'A few quick questions to help us understand the problem. Nobody sees who reported.',
+  'Ao vencer a fase, o seu resultado entra aqui (fica o melhor).':
+      'When you beat the level, your result goes here (your best one stays).',
+  'Avisos na conta: quando suas fases ganham joinhas e quando alguém bate o seu tempo.':
+      'Account notices: when your levels get likes and when someone beats your time.',
+  'Avisos':
+      'Notices',
+  'Bancada':
+      'Workbench',
+  'Baseada em {f}':
+      'Based on {f}',
+  'Coisas que se mexem':
+      'Things that move',
+  'Conteúdo sexual':
+      'Sexual content',
+  'DESAFIO DO DIA · {d}':
+      'DAILY CHALLENGE · {d}',
+  'Denunciar conteúdo impróprio em fases e perfis, com uma pesquisa rápida sobre onde está o problema e o que ele tem.':
+      'Report inappropriate content in levels and profiles, with a quick survey about where the problem is and what it is.',
+  'Denunciar fase':
+      'Report level',
+  'Denunciar perfil':
+      'Report profile',
+  'Denunciar':
+      'Report',
+  'Denúncia enviada. Obrigado por ajudar a cuidar da comunidade!':
+      'Report sent. Thanks for helping look after the community!',
+  'Denúncias':
+      'Reports',
+  'Desafio do dia de {d}':
+      'Daily challenge for {d}',
+  'Desafio do dia':
+      'Daily challenge',
+  'Desafio do dia: uma fase por dia, a mesma para todos, aberta também sem conta. Com a conta, vencer coloca você no ranking do dia.':
+      'Daily challenge: one level a day, the same for everyone, open without an account too. Signed in, winning puts you in the daily ranking.',
+  'Desafio do dia: {lv}':
+      'Daily challenge: {lv}',
+  'Desenhar':
+      'Draw',
+  'Editor mais fácil de usar: passos da fase no topo, ferramentas agrupadas por tipo e a explicação de cada uma à vista.':
+      'Easier editor: the level\'s steps at the top, tools grouped by type and each one\'s explanation in view.',
+  'Entre na sua conta para o seu resultado entrar aqui.':
+      'Sign in for your result to go here.',
+  'Enviar denúncia':
+      'Send report',
+  'Ex.: as barras formam uma palavra ofensiva':
+      'E.g.: the bars spell an offensive word',
+  'Fase':
+      'Level',
+  'Jogar de novo':
+      'Play again',
+  'Joinhas nas suas fases e quando alguém bate o seu tempo.':
+      'Likes on your levels and when someone beats your time.',
+  'Ligar ou desligar o chão':
+      'Turn the floor on or off',
+  'Links de fases e perfis aparecem com título e imagem quando compartilhados (WhatsApp, Instagram etc.).':
+      'Level and profile links show a title and picture when shared (WhatsApp, Instagram etc.).',
+  'Marcar como vista':
+      'Mark as seen',
+  'Nenhum aviso por enquanto.':
+      'No notices yet.',
+  'Nenhuma denúncia.':
+      'No reports.',
+  'Ninguém entrou no ranking ainda. Seja a primeira pessoa!':
+      'Nobody is in the ranking yet. Be the first!',
+  'No apelido de quem criou':
+      'In the creator\'s nickname',
+  'No apelido':
+      'In the nickname',
+  'No nome da fase':
+      'In the level name',
+  'No nome de uma fase publicada':
+      'In the name of a published level',
+  'No que está montado ou escrito na fase (blocos, peças, desenhos)':
+      'In what is built or written in the level (blocks, parts, drawings)',
+  'No que está montado ou escrito numa fase publicada':
+      'In what is built or written in a published level',
+  'O essencial':
+      'The essentials',
+  'O que os jogadores denunciaram. Para tirar uma fase ou mudar um apelido, use o painel do Supabase.':
+      'What players reported. To take down a level or change a nickname, use the Supabase dashboard.',
+  'Ofensa, xingamento ou preconceito':
+      'Insults, slurs or prejudice',
+  'Os melhores primeiro: menor tempo, depois menor custo e menos peças.':
+      'Best first: shortest time, then lowest cost and fewest parts.',
+  'Os replays abrem depois que você vencer a fase.':
+      'Replays unlock after you beat the level.',
+  'Outra coisa':
+      'Something else',
+  'Portas e ímãs':
+      'Doors and magnets',
+  'Propaganda ou spam':
+      'Ads or spam',
+  'Ranking da fase':
+      'Level ranking',
+  'Ranking do dia':
+      'Daily ranking',
+  'Ranking nas fases do jogo: os melhores tempos de cada fase, com os replays. Os replays abrem depois que você vence a fase (também na comunidade).':
+      'Rankings on the game\'s levels: the best times on each level, with replays. Replays unlock after you beat the level (in the community too).',
+  'Ranking':
+      'Ranking',
+  'Remix de {n}':
+      'Remix of {n}',
+  'Remixar esta fase':
+      'Remix this level',
+  'Remixar':
+      'Remix',
+  'Remixar: abra uma cópia de uma fase da comunidade no editor. A fase nova mostra em qual foi baseada.':
+      'Remix: open a copy of a community level in the editor. The new level shows which one it was based on.',
+  'Resolvida':
+      'Resolved',
+  'Selecionar, mover e mudar o tamanho':
+      'Select, move and resize',
+  'Sua fase "{f}" ganhou 1 joinha.':
+      'Your level "{f}" got 1 like.',
+  'Sua fase "{f}" ganhou {n} joinhas.':
+      'Your level "{f}" got {n} likes.',
+  'Vencer':
+      'Win',
+  'Vencido hoje: {t} s.':
+      'Beaten today: {t} s.',
+  'Vença a fase para assistir.':
+      'Beat the level to watch.',
+  'Ver perfil':
+      'View profile',
+  'Violência ou ameaça':
+      'Violence or threats',
+  'conteúdo sexual':
+      'sexual content',
+  'no apelido':
+      'in the nickname',
+  'no nome da fase':
+      'in the level name',
+  'no que está montado na fase':
+      'in what is built in the level',
+  'ofensa ou preconceito':
+      'insults or prejudice',
+  'outra coisa':
+      'something else',
+  'outro motivo':
+      'other reason',
+  'propaganda ou spam':
+      'ads or spam',
+  'violência ou ameaça':
+      'violence or threats',
+  '{p} bateu o seu tempo em "{f}": {t} s (o seu: {m} s).':
+      '{p} beat your time on "{f}": {t} s (yours: {m} s).',
 };
