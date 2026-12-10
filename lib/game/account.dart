@@ -353,7 +353,7 @@ class Account extends ChangeNotifier {
   /// Soluções de uma fase da comunidade, as melhores primeiro.
   Future<({List<Solution> list, String? error})> solutions(String remoteId) async {
     final r = await _get((b) => b.loadSolutions(remoteId));
-    return (list: r.data ?? <Solution>[], error: r.error);
+    return (list: sortSolutions(r.data ?? <Solution>[]), error: r.error);
   }
 
   /// Venceu uma fase da comunidade: manda a engenhoca (fica a melhor da pessoa).
@@ -395,7 +395,7 @@ class Account extends ChangeNotifier {
   /// Ranking de uma fase pronta ("l12") ou do desafio do dia ("d2026-12-10:l42"). Aberto a todos.
   Future<({List<Solution> list, String? error})> ranking(String key) async {
     final r = await _get((b) => b.loadRanking(key));
-    return (list: r.data ?? <Solution>[], error: r.error);
+    return (list: sortSolutions(r.data ?? <Solution>[]), error: r.error);
   }
 
   /// Venceu uma fase pronta ou o desafio do dia: manda o resultado para o
@@ -450,6 +450,21 @@ class Account extends ChangeNotifier {
     return (list: r.data ?? <Report>[], error: r.error);
   }
 
+  Future<String?> moderateLevel(String id, bool hide) async {
+    final b = backend;
+    if (b == null) return 'O jogo está sem servidor agora.';
+    return _do(() => b.moderateLevel(id, hide));
+  }
+
+  Future<String?> moderateNickname(String profileId, String nickname) async {
+    final b = backend;
+    if (b == null) return 'O jogo está sem servidor agora.';
+    final n = nickname.trim();
+    if (n.isEmpty) return 'Escreva um apelido.';
+    if (n.runes.length > nicknameMax) return 'O apelido pode ter até 15 letras.';
+    return _do(() => b.moderateNickname(profileId, n));
+  }
+
   Future<String?> setReportStatus(int id, String status) async {
     final b = backend;
     if (b == null) return 'O jogo está sem servidor agora.';
@@ -496,3 +511,12 @@ class Account extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// Os melhores primeiro: menor tempo, depois menor custo, depois menos peças.
+/// A ordem é garantida aqui, sem depender de como o servidor ordenou.
+List<Solution> sortSolutions(List<Solution> list) => [...list]
+  ..sort((a, b) => a.t != b.t
+      ? a.t.compareTo(b.t)
+      : a.c != b.c
+      ? a.c.compareTo(b.c)
+      : a.n.compareTo(b.n));

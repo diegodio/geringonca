@@ -109,6 +109,14 @@ void main() {
     });
   });
 
+  group('ordem das soluções', () {
+    test('o melhor primeiro: menor tempo, depois menor custo, depois menos peças', () {
+      Solution s(double t, int c, int n) => (author: (id: '$t$c$n', nickname: 'x', tag: 'aaaaaa'), t: t, n: n, c: c, data: const {});
+      final sorted = sortSolutions([s(1.4, 320, 29), s(.2, 55, 6), s(.43, 95, 7), s(.2, 55, 5), s(.2, 40, 9), s(.22, 1800, 66)]);
+      expect([for (final x in sorted) (x.t, x.c, x.n)], [(.2, 40, 9), (.2, 55, 5), (.2, 55, 6), (.22, 1800, 66), (.43, 95, 7), (1.4, 320, 29)]);
+    });
+  });
+
   group('remix', () {
     test('abre uma cópia no editor, sem verificação, com a fase de origem', () {
       final g = GameController(Store(null));

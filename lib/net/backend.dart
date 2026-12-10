@@ -43,7 +43,8 @@ typedef Notice = ({int id, String kind, Map<String, dynamic> data, bool read, Da
 
 /// Uma denúncia, como quem administra vê.
 /// [label]: o nome da fase ou o apelido#código; [link]: o código da fase ou do perfil (vazio se não dá mais para ver).
-typedef Report = ({int id, String target, String targetId, String place, String reason, String note, String status, DateTime at, String label, String link});
+typedef Report = ({int id, String target, String targetId, String place, String reason, String note, String status, DateTime at, String label, String link,
+    String ownerId, String ownerNick, bool hidden});
 
 /// Cópia com outra contagem de joinhas.
 CommunityLevel withLikes(CommunityLevel l, int likes) =>
@@ -142,6 +143,12 @@ abstract class Backend {
 
   /// Denúncias (só quem administra; o banco recusa os outros).
   Future<List<Report>> loadReports();
+  /// Quem administra: oculta (ou mostra de novo) uma fase da comunidade; o dono é avisado.
+  Future<void> moderateLevel(String id, bool hide);
+
+  /// Quem administra: troca o apelido de alguém; a pessoa é avisada.
+  Future<void> moderateNickname(String profileId, String nickname);
+
   Future<void> setReportStatus(int id, String status);
 
   // ---------- painel de métricas (só para quem administra o jogo) ----------
@@ -189,6 +196,8 @@ class SupabaseBackend implements Backend {
     } on AuthException catch (e) {
       throw BackendError(_authMessage(e));
     } on PostgrestException catch (e) {
+      // a fase ocultada pela moderação: a mensagem do banco já é para o jogador
+      if (e.message.contains('ocultada pela moderação')) throw const BackendError('Esta fase foi ocultada pela moderação e não pode ser publicada.');
       throw BackendError('Erro ao falar com o servidor: ${e.message}');
     } on BackendError {
       rethrow;
@@ -343,9 +352,9 @@ class SupabaseBackend implements Backend {
         .from('solutions')
         .select('t, n, c, data, author:profiles!solutions_user_id_fkey(id, nickname, tag)')
         .eq('level_id', levelId)
-        .order('t')
-        .order('c')
-        .order('n')
+        .order('t', ascending: true)
+        .order('c', ascending: true)
+        .order('n', ascending: true)
         .limit(50);
     return [
       for (final r in rows)
@@ -392,9 +401,9 @@ class SupabaseBackend implements Backend {
       .from('rankings')
       .select('t, n, c, data, author:profiles!rankings_user_id_fkey(id, nickname, tag)')
       .eq('key', key)
-      .order('t')
-      .order('c')
-      .order('n')
+      .order('t', ascending: true)
+      .order('c', ascending: true)
+      .order('n', ascending: true)
       .limit(50)));
 
   @override
@@ -436,14 +445,22 @@ class SupabaseBackend implements Backend {
     final levelIds = {for (final r in rows) if (r['target'] == 'fase') r['target_id'] as String};
     final profileIds = {for (final r in rows) if (r['target'] == 'perfil') r['target_id'] as String};
     final names = <String, (String, String)>{};
+    final owners = <String, String>{}; // fase → dono
+    final hidden = <String>{};
     if (levelIds.isNotEmpty) {
-      for (final l in await _db.from('levels').select('id, name, code').inFilter('id', levelIds.toList())) {
+      for (final l in await _db.from('levels').select('id, name, code, owner, hidden').inFilter('id', levelIds.toList())) {
         names[l['id'] as String] = ((l['name'] as String?) ?? '', (l['code'] as String?) ?? '');
+        owners[l['id'] as String] = l['owner'] as String;
+        if (l['hidden'] == true) hidden.add(l['id'] as String);
       }
     }
-    if (profileIds.isNotEmpty) {
-      for (final p in await _db.from('profiles').select('id, nickname, tag').inFilter('id', profileIds.toList())) {
-        names[p['id'] as String] = ('${p['nickname'] ?? '?'}#${p['tag']}', (p['tag'] as String?) ?? '');
+    // perfis denunciados e donos das fases denunciadas (para trocar o apelido)
+    final people = {...profileIds, ...owners.values};
+    final nicks = <String, String>{};
+    if (people.isNotEmpty) {
+      for (final p in await _db.from('profiles').select('id, nickname, tag').inFilter('id', people.toList())) {
+        nicks[p['id'] as String] = p['nickname'] as String? ?? '';
+        if (profileIds.contains(p['id'])) names[p['id'] as String] = ('${p['nickname'] ?? '?'}#${p['tag']}', (p['tag'] as String?) ?? '');
       }
     }
     return [
@@ -459,9 +476,19 @@ class SupabaseBackend implements Backend {
           note: (r['note'] as String?) ?? '',
           status: r['status'] as String,
           at: DateTime.tryParse(r['created_at'] as String? ?? '') ?? DateTime.now(),
+          ownerId: r['target'] == 'fase' ? owners[r['target_id']] ?? '' : r['target_id'] as String,
+          ownerNick: nicks[r['target'] == 'fase' ? owners[r['target_id']] : r['target_id']] ?? '',
+          hidden: hidden.contains(r['target_id']),
         ),
     ];
   });
+
+  @override
+  Future<void> moderateLevel(String id, bool hide) => _run(() => _db.rpc('moderar_fase', params: {'fase': id, 'ocultar': hide}));
+
+  @override
+  Future<void> moderateNickname(String profileId, String nickname) =>
+      _run(() => _db.rpc('moderar_apelido', params: {'perfil': profileId, 'novo': nickname}));
 
   @override
   Future<void> setReportStatus(int id, String status) => _run(() => _db.from('reports').update({'status': status}).eq('id', id));
@@ -483,7 +510,11 @@ class SupabaseBackend implements Backend {
   @override
   Future<Map<String, dynamic>> metrics(int days) => _run(() async {
     final r = await _db.rpc('metricas', params: {'dias': days});
-    return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    final out = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+    // onde mais desistem (fases do jogo) e o desafio do dia, por dia
+    out['desistencia'] = await _db.rpc('metricas_desistencia', params: {'dias': days});
+    out['desafio'] = await _db.rpc('metricas_desafio', params: {'dias': days});
+    return out;
   });
 
   @override

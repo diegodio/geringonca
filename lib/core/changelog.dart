@@ -14,6 +14,15 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.38.00',
+    date: '2026-12-10',
+    items: [
+      'Soluções e rankings na ordem certa: o melhor primeiro (menor tempo, depois menor custo e menos peças), com medalhas para os três primeiros.',
+      'Ao sair de um replay aberto pela página da fase, você volta para a página da fase, com as soluções.',
+      'Moderação: fases com conteúdo impróprio podem ser tiradas da comunidade e apelidos impróprios trocados. Quem for moderado recebe um aviso.',
+    ],
+  ),
+  (
     version: '0.37.01',
     date: '2026-12-10',
     items: ['Fases da comunidade: quando uma vitória nova não entra na lista porque a sua solução guardada é melhor, o botão "Usar como minha solução" troca pela nova mesmo assim.'],
