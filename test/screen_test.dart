@@ -47,6 +47,72 @@ void main() {
     });
   }
 
+  group('sair do editor', () {
+    Future<GameController> openFromMenu(WidgetTester t) async {
+      t.view
+        ..physicalSize = const Size(1280, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final g = GameController(Store(null));
+      await t.pumpWidget(MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              g.newLevel();
+              g.editFromMenu = true; // como o "Criar fase" do menu
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamePage(g: g)));
+            },
+            child: const Text('inicio'),
+          ),
+        ),
+      ));
+      await t.tap(find.text('inicio'));
+      await _frames(t, 30);
+      expect(find.byType(GamePage), findsOneWidget);
+      return g;
+    }
+
+    testWidgets('a seta de voltar sai do editor aberto pelo menu', (t) async {
+      final g = await openFromMenu(t);
+      await t.tap(find.byTooltip('Menu'));
+      await _frames(t, 30);
+      expect(find.byType(GamePage), findsNothing);
+      expect(g.mode, isNot(Mode.edit));
+    });
+
+    testWidgets('Cancelar com mudança pergunta e volta ao início, não à fase 1', (t) async {
+      final g = await openFromMenu(t);
+      g.editLevel!.name = 'Mudei';
+      await t.tap(find.text('Cancelar'));
+      await _frames(t, 10);
+      expect(find.text('Sair sem salvar?'), findsOneWidget);
+      await t.tap(find.text('Continuar editando'));
+      await _frames(t, 10);
+      expect(g.mode, Mode.edit);
+      await t.tap(find.text('Cancelar'));
+      await _frames(t, 10);
+      await t.tap(find.text('Sair sem salvar'));
+      await _frames(t, 30);
+      expect(find.byType(GamePage), findsNothing);
+    });
+
+    testWidgets('editando uma fase aberta, Cancelar volta para a fase', (t) async {
+      t.view
+        ..physicalSize = const Size(1280, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final g = GameController(Store(null));
+      await t.pumpWidget(MaterialApp(home: GamePage(g: g)));
+      await _frames(t, 30);
+      g.newLevel(); // pelo próprio jogo, não pelo menu
+      await _frames(t, 10);
+      await t.tap(find.text('Cancelar'));
+      await _frames(t, 10);
+      expect(g.mode, isNot(Mode.edit));
+      expect(find.byType(GamePage), findsOneWidget);
+    });
+  });
+
   testWidgets('jogar uma fase pela tela até a vitória', (t) async {
     t.view
       ..physicalSize = const Size(915, 412)

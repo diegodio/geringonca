@@ -80,6 +80,7 @@ class _GamePageState extends State<GamePage> {
 
   /// Copia para os campos do editor o que mudou no controlador (abrir, desfazer).
   void _sync() {
+    _maybeAskSignIn();
     final key = g.mode == Mode.edit ? (g.editLevel, g.editRev) : null;
     if (key == _editKey) return;
     _editKey = key;
@@ -104,6 +105,29 @@ class _GamePageState extends State<GamePage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Venceu a última fase aberta sem conta: falta entrar para continuar.
+  bool get _needsSignIn => !g.watching && g.nextNeedsAccount != null && g.account != null && g.account!.enabled && !g.account!.signedIn;
+
+  // a vitória para a qual a conta já abriu sozinha (abre uma vez só por vitória)
+  WinInfo? _askedSignIn;
+
+  /// Abre a conta; entrando, vai direto para a próxima fase.
+  Future<void> _signInToContinue() async {
+    await showAccountSheet(context, g);
+    if (!mounted) return;
+    if (g.account?.signedIn == true && g.winInfo != null && g.nextLevel != null) g.goNext();
+  }
+
+  /// Na vitória da última fase aberta sem conta, a conta abre sozinha.
+  void _maybeAskSignIn() {
+    final w = g.winInfo;
+    if (w == null || w.replay || identical(w, _askedSignIn) || !_needsSignIn) return;
+    _askedSignIn = w;
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted && identical(g.winInfo, w) && _needsSignIn) _signInToContinue();
+    });
   }
 
   /// Publica (ou tira) a fase própria aberta na comunidade. Precisa de conta e de
@@ -164,11 +188,42 @@ class _GamePageState extends State<GamePage> {
     g.tell(err != null ? tr(err) : tr(on ? 'Joinha dado!' : 'Joinha tirado.'));
   }
 
-  /// Volta ao menu. Rodando, para a simulação; no editor, pede para salvar ou cancelar antes.
+  /// Cancela a edição: aberto pelo menu (Criar fase, Remixar), volta ao menu;
+  /// editando uma fase aberta, volta para ela. Com mudança sem salvar, pergunta antes.
+  Future<void> _cancelEdit() async {
+    if (g.mode != Mode.edit) return;
+    if (g.editChanged) {
+      final c = Palette.of(context);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: c.paper,
+          title: Text(tr('Sair sem salvar?')),
+          content: Text(tr('As mudanças nesta fase vão se perder.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Continuar editando'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Sair sem salvar'))),
+          ],
+        ),
+      );
+      if (ok != true || !mounted || g.mode != Mode.edit) return;
+    }
+    final leave = g.editFromMenu;
+    g.cancelEdit();
+    if (leave && mounted) {
+      final nav = Navigator.of(context);
+      if (nav.canPop()) nav.pop();
+    }
+  }
+
+  /// Volta ao menu. Rodando, para a simulação; no editor, é o mesmo que Cancelar.
   void _backToMenu() {
     if (g.testing) return g.backToEditor(); // no teste, voltar leva ao editor
     g.endWatch(); // assistindo a um replay: volta à fase em que estava
-    if (g.mode == Mode.edit) return g.tell(tr('Salve ou cancele a fase antes de voltar ao menu.'));
+    if (g.mode == Mode.edit) {
+      _cancelEdit();
+      return;
+    }
     if (g.mode == Mode.run) g.stop();
     // pop direto (não maybePop): o maybePop passaria de novo pelo PopScope e,
     // com a tela recém-saída do editor, podia voltar aqui sem fim e travar o jogo
@@ -195,7 +250,7 @@ class _GamePageState extends State<GamePage> {
           } else if (g.testing) {
             g.backToEditor();
           } else if (g.mode == Mode.edit) {
-            g.tell(tr('Salve ou cancele a fase antes de voltar ao menu.'));
+            _cancelEdit();
           }
         },
         child: Scaffold(

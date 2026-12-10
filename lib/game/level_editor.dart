@@ -28,9 +28,21 @@ mixin _LevelEditor on GameState {
 
   bool get canDeleteEdited => editLevel?.id != null && progress.isCustom(editLevel!.id);
 
+  /// O editor foi aberto direto do menu (Criar fase, Remixar): cancelar ou
+  /// voltar leva de volta ao menu, não a uma fase.
+  bool editFromMenu = false;
+
+  // a fase como entrou no editor, para saber se há mudança sem salvar
+  String _editStart = '';
+
+  /// Há mudança na fase desde que entrou no editor?
+  bool get editChanged => editLevel != null && jsonEncode(editLevel!.toJson()) != _editStart;
+
   void _enterEdit(Level lv) {
     if (mode == Mode.run) stop();
+    editFromMenu = false;
     editLevel = lv;
+    _editStart = jsonEncode(lv.toJson());
     _editUndo.clear();
     _editRedo.clear();
     esel = null;

@@ -12,6 +12,7 @@ extension _Dock on _GamePageState {
             onPublish: _canPublish && !g.progress.isPublished(g.level.id!) ? _publish : null,
             onSolutions: g.communityId != null ? _solutions : null,
             onRanking: _canRank ? _ranking : null,
+            onSignIn: _needsSignIn ? _signInToContinue : null,
           ),
         Mode.run => _runControls(c, vertical),
         _ when g.watching => _watchBar(c),

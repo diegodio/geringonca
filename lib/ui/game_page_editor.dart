@@ -78,7 +78,7 @@ extension _Editor on _GamePageState {
 
   /// Testar, Cancelar e Salvar: fora da rolagem, sempre à vista.
   Widget _editorActions(Palette c) => Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-        TB(c: c, small: true, label: 'Cancelar', onTap: g.cancelEdit),
+        TB(c: c, small: true, label: 'Cancelar', onTap: _cancelEdit),
         TB(c: c, small: true, icon: Icons.play_arrow_rounded, label: 'Testar', tooltip: 'Jogar a fase como está, sem sair do editor', onTap: g.testEdit),
         TB(c: c, small: true, primary: true, icon: Icons.save_outlined, label: 'Salvar fase', onTap: g.saveEdit),
       ]);
