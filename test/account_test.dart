@@ -312,6 +312,20 @@ class FakeBackend implements Backend {
   }
 
   @override
+  Future<({double t, int n, int c})?> mySolution(String levelId) async {
+    _check();
+    final s = solutionsOf[levelId]?[user!.id];
+    return s == null ? null : (t: s.t, n: s.n, c: s.c);
+  }
+
+  @override
+  Future<void> replaceSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) async {
+    _check();
+    if (user == null || !public.contains(levelId)) throw const BackendError('fase não publicada');
+    solutionsOf.putIfAbsent(levelId, () => {})[user!.id] = (author: _profileOf(user!.id), t: t, n: n, c: c, data: data);
+  }
+
+  @override
   Future<Set<String>> myLikes() async {
     _check();
     return {for (final e in likesOf.entries) if (e.value.contains(user!.id)) e.key};
@@ -751,6 +765,20 @@ void main() {
       expect((await a2.solutions(rid)).list.single.t, t0);
       await a2.sendSolution(rid, t0 - .5, g2.parts, g2.ball0);
       expect((await a2.solutions(rid)).list.single.t, t0 - .5);
+      // vence de novo, mais devagar que a guardada: o painel oferece trocar mesmo assim
+      g2.retry();
+      for (var i = 0; i < 900 && !g2.won; i++) {
+        g2.tick(1 / 60);
+      }
+      expect(g2.won, isTrue);
+      await settle();
+      await settle();
+      final ch = g2.solutionChoice!;
+      expect(ch.current.t, t0 - .5);
+      expect(ch.t, g2.winInfo!.t);
+      await g2.useThisSolution();
+      expect((await a2.solutions(rid)).list.single.t, ch.t);
+      expect(g2.solutionChoice, isNull);
       // outra pessoa mais rápida fica na frente
       fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
       await a1.sendSolution(rid, .5, g2.parts, g2.ball0);

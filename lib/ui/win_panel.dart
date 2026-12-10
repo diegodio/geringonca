@@ -94,6 +94,7 @@ class WinPanel extends StatelessWidget {
           const SizedBox(width: 6),
           Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zone))),
         ]),
+      if (_choice(i) case final ch?) _choicePanel(ch),
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (i.next != null && !i.replay) TB(c: c, primary: true, icon: Icons.arrow_forward, label: 'Próxima fase', onTap: g.goNext),
         TB(c: c, icon: Icons.replay, label: i.replay ? 'Ver de novo' : 'Tentar de novo', onTap: g.retry),
@@ -116,5 +117,32 @@ class WinPanel extends StatelessWidget {
           TB(c: c, icon: g.testing ? Icons.edit_outlined : Icons.grid_view, label: g.testing ? 'Voltar ao editor' : 'Menu', onTap: onMenu),
       ]),
     ]);
+  }
+
+  /// A oferta de "Usar como minha solução", só para esta vitória numa fase da comunidade.
+  SolutionChoice? _choice(WinInfo i) {
+    final ch = g.solutionChoice;
+    return ch != null && !i.replay && ch.levelId == g.communityId && ch.t == i.t ? ch : null;
+  }
+
+  /// A vitória não entrou na lista de soluções porque a guardada é melhor:
+  /// mostra os números dela e deixa trocar mesmo assim.
+  Widget _choicePanel(SolutionChoice ch) {
+    final cur = ch.current;
+    final txt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.ink));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(tr('Esta vitória não entrou na lista de soluções: a sua solução guardada é melhor.'), style: txt),
+        const SizedBox(height: 2),
+        Text(
+            trN(cur.n, 'A sua solução guardada: {t} s, custo \${c}, 1 peça.', 'A sua solução guardada: {t} s, custo \${c}, {n} peças.',
+                {'t': fmt(cur.t), 'c': cur.c}),
+            style: txt.copyWith(color: c.muted)),
+        const SizedBox(height: 8),
+        TB(c: c, small: true, icon: Icons.swap_horiz, label: 'Usar como minha solução', tooltip: 'Trocar a solução guardada por esta, mesmo que fique mais abaixo na lista', onTap: g.useThisSolution),
+      ]),
+    );
   }
 }

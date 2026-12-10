@@ -268,6 +268,10 @@ abstract class GameState extends ChangeNotifier {
   void _editUp();
 }
 
+/// Uma vitória que pode virar a solução da pessoa na fase da comunidade, e a
+/// solução guardada hoje (para comparar no painel).
+typedef SolutionChoice = ({String levelId, double t, List<Part> parts, Pt ball, ({double t, int n, int c}) current});
+
 class GameController extends GameState with _BuildTools, _CameraInput, _RunControl, _LevelEditor, _Tutorial {
   GameController(super.store) {
     applyLang();
@@ -308,10 +312,15 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
 
   /// Venceu uma fase da comunidade: a engenhoca entra na lista de soluções dela.
   /// Fase pronta ou desafio do dia: o resultado vai para o ranking.
+  /// Vitória numa fase da comunidade que não entrou na lista porque a solução
+  /// guardada da pessoa é melhor: o painel oferece "Usar como minha solução".
+  SolutionChoice? solutionChoice;
+
   @override
   void _solvedCommunity(double t, List<Part> parts, Pt ball) {
     final id = communityId;
-    if (id != null) unawaited(account?.sendSolution(id, t, parts, ball));
+    solutionChoice = null;
+    if (id != null) unawaited(_sendCommunitySolution(id, t, List.of(parts), ball.copy()));
     final key = rankingKey;
     if (key != null) unawaited(account?.sendRanking(key, t, parts, ball));
   }
@@ -344,6 +353,30 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
     final id = level.id;
     if (isDailyId(id)) return dailyKey(id!.substring(1));
     return isBuiltin(id) ? id : null;
+  }
+
+  Future<void> _sendCommunitySolution(String id, double t, List<Part> parts, Pt ball) async {
+    final a = account;
+    if (a == null || await a.sendSolution(id, t, parts, ball) != false) return;
+    final cur = await a.mySolution(id);
+    // só oferece se a pessoa ainda está no painel desta vitória
+    if (cur == null || communityId != id || winInfo == null || winInfo!.t != t) return;
+    solutionChoice = (levelId: id, t: t, parts: parts, ball: ball, current: cur);
+    notifyListeners();
+  }
+
+  /// Troca a solução guardada desta fase pela desta vitória (escolha da pessoa).
+  Future<void> useThisSolution() async {
+    final ch = solutionChoice, a = account;
+    if (ch == null || a == null) return;
+    final err = await a.replaceSolution(ch.levelId, ch.t, ch.parts, ch.ball);
+    if (err == null) {
+      solutionChoice = null;
+      say(tr('Pronto: esta é agora a sua solução nesta fase.'), true);
+    } else {
+      say(tr(err));
+    }
+    notifyListeners();
   }
 
   /// Assiste a um resultado do ranking (só para quem já venceu a fase; a tela confere).

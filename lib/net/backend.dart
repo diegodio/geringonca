@@ -112,6 +112,12 @@ abstract class Backend {
   /// Manda a solução de quem está conectado; fica só se for melhor que a anterior dela.
   Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data);
 
+  /// A solução guardada de quem está conectado nesta fase (nula se não tem).
+  Future<({double t, int n, int c})?> mySolution(String levelId);
+
+  /// Troca a solução de quem está conectado pela escolhida, mesmo que não seja melhor.
+  Future<void> replaceSolution(String levelId, double t, int n, int c, Map<String, dynamic> data);
+
   /// Fases em que a pessoa deu joinha.
   Future<Set<String>> myLikes();
   Future<void> like(String id, bool on);
@@ -357,6 +363,17 @@ class SupabaseBackend implements Backend {
   @override
   Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) => _run(() async =>
       await _db.rpc('enviar_solucao', params: {'fase': levelId, 'tempo': t, 'pecas': n, 'custo': c, 'dados': data}) == true);
+
+  @override
+  Future<({double t, int n, int c})?> mySolution(String levelId) => _run(() async {
+        final r = await _db.from('solutions').select('t, n, c').eq('level_id', levelId).eq('user_id', _uid).maybeSingle();
+        if (r == null) return null;
+        return (t: (r['t'] as num).toDouble(), n: (r['n'] as num).toInt(), c: (r['c'] as num).toInt());
+      });
+
+  @override
+  Future<void> replaceSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) =>
+      _run(() => _db.rpc('trocar_solucao', params: {'fase': levelId, 'tempo': t, 'pecas': n, 'custo': c, 'dados': data}));
 
   List<Solution> _solutions(List<Map<String, dynamic>> rows) => [
         for (final r in rows)

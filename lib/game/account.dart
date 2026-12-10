@@ -357,13 +357,39 @@ class Account extends ChangeNotifier {
   }
 
   /// Venceu uma fase da comunidade: manda a engenhoca (fica a melhor da pessoa).
-  /// Sem conta ou sem internet, não manda e não atrapalha o jogo.
-  Future<void> sendSolution(String remoteId, double t, List<Part> parts, Pt ball) async {
+  /// Sem conta ou sem internet, não manda e não atrapalha o jogo. Devolve se
+  /// ficou (verdadeiro), se a guardada era melhor (falso) ou nulo (não mandou).
+  Future<bool?> sendSolution(String remoteId, double t, List<Part> parts, Pt ball) async {
     final b = backend;
-    if (b == null || !signedIn || parts.isEmpty) return;
+    if (b == null || !signedIn || parts.isEmpty) return null;
     try {
-      await b.sendSolution(remoteId, t, parts.length, costOf(parts), {'parts': parts.map((q) => q.toJson()).toList(), 'ball': ball.toJson()});
-    } catch (_) {}
+      return await b.sendSolution(remoteId, t, parts.length, costOf(parts), _solutionData(parts, ball));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Map<String, dynamic> _solutionData(List<Part> parts, Pt ball) => {'parts': parts.map((q) => q.toJson()).toList(), 'ball': ball.toJson()};
+
+  /// Os números da solução guardada da pessoa nesta fase (nulo sem conta, sem
+  /// internet ou sem solução).
+  Future<({double t, int n, int c})?> mySolution(String remoteId) async {
+    final b = backend;
+    if (b == null || !signedIn) return null;
+    try {
+      return await b.mySolution(remoteId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// "Usar como minha solução": troca a solução guardada por esta, mesmo que
+  /// não seja melhor. Devolve o erro, ou nulo quando deu certo.
+  Future<String?> replaceSolution(String remoteId, double t, List<Part> parts, Pt ball) async {
+    final b = backend;
+    if (b == null) return 'O jogo está sem servidor agora.';
+    if (!signedIn) return 'Entre na sua conta para guardar a solução.';
+    return _do(() => b.replaceSolution(remoteId, t, parts.length, costOf(parts), _solutionData(parts, ball)));
   }
 
   /// Ranking de uma fase pronta ("l12") ou do desafio do dia ("d2026-12-10:l42"). Aberto a todos.
