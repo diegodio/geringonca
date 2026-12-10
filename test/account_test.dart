@@ -232,6 +232,60 @@ class FakeBackend implements Backend {
     return progressOf[profileId];
   }
 
+  // ranking, avisos e denúncias
+  final Map<String, Map<String, Solution>> rankingOf = {};
+  final List<Notice> noticesOf = [];
+  final List<({String by, String target, String targetId, String place, String reason, String note})> reports = [];
+
+  @override
+  Future<List<Solution>> loadRanking(String key) async {
+    _check();
+    int cmp(Solution a, Solution b) => a.t != b.t ? a.t.compareTo(b.t) : a.c != b.c ? a.c.compareTo(b.c) : a.n.compareTo(b.n);
+    return [...?rankingOf[key]?.values]..sort(cmp);
+  }
+
+  @override
+  Future<bool> sendRanking(String key, double t, int n, int c, Map<String, dynamic> data) async {
+    _check();
+    final m = rankingOf.putIfAbsent(key, () => {});
+    final old = m[user!.id];
+    if (old != null && (old.t, old.c, old.n) == (t, c, n)) return false;
+    if (old != null && !(t < old.t || (t == old.t && (c < old.c || (c == old.c && n < old.n))))) return false;
+    m[user!.id] = (author: _profileOf(user!.id), t: t, n: n, c: c, data: data);
+    return true;
+  }
+
+  @override
+  Future<List<Notice>> loadNotices() async {
+    _check();
+    return [...noticesOf];
+  }
+
+  @override
+  Future<void> markNoticesRead() async {
+    _check();
+    for (var i = 0; i < noticesOf.length; i++) {
+      final n = noticesOf[i];
+      noticesOf[i] = (id: n.id, kind: n.kind, data: n.data, read: true, at: n.at);
+    }
+  }
+
+  @override
+  Future<void> report(String target, String targetId, String place, String reason, String note) async {
+    _check();
+    if (reports.any((r) => r.by == user!.id && r.target == target && r.targetId == targetId)) {
+      throw const BackendError('Você já denunciou isto. Obrigado, vamos olhar.');
+    }
+    reports.add((by: user!.id, target: target, targetId: targetId, place: place, reason: reason, note: note));
+  }
+
+  @override
+  Future<List<Report>> loadReports() async => [];
+
+
+  @override
+  Future<void> setReportStatus(int id, String status) async {}
+
   @override
   Future<CommunityLevel?> loadLevelByCode(String code) async {
     _check();
@@ -588,6 +642,7 @@ void main() {
 
   testWidgets('assistir uma solução e ver o perfil de quem criou, sem conta', (t) async {
     final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    late String rid;
     final g1 = GameController(Store(null));
     final a1 = Account(fb, g1.progress, pushDelay: Duration.zero);
     await t.runAsync(() async {
@@ -597,7 +652,7 @@ void main() {
       final id = g1.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
       g1.progress.markVerified(id);
       await a1.publish(id, true);
-      final rid = g1.progress.remoteIdOf(id)!;
+      rid = g1.progress.remoteIdOf(id)!;
       fb.solutionsOf[rid] = {
         'u-x': (author: (id: 'u-x', nickname: 'Rápido', tag: 'zz11zz'), t: 2.5, n: 1, c: 60, data: {
           'parts': [Part.wheel('cw', Pt(120, 300), 40).toJson()],
@@ -608,6 +663,8 @@ void main() {
     });
     final g = GameController(Store(null));
     g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    // os replays só abrem para quem já venceu a fase (aqui, neste aparelho e sem conta)
+    g.progress.recordWin(blankLevel()..id = 'p$rid', 3, const [], Pt(0, 0));
     t.view
       ..physicalSize = const Size(900, 1400)
       ..devicePixelRatio = 1;

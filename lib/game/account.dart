@@ -115,6 +115,7 @@ class Account extends ChangeNotifier {
       user = null;
       admin = false;
       me = null;
+      notices = [];
       _applyLimit();
       notifyListeners();
     }
@@ -198,6 +199,7 @@ class Account extends ChangeNotifier {
       syncing = false;
       notifyListeners();
     }
+    unawaited(loadNotices());
   }
 
   /// Manda as mudanças deste aparelho (chamado alguns segundos depois de cada mudança).
@@ -362,6 +364,70 @@ class Account extends ChangeNotifier {
     try {
       await b.sendSolution(remoteId, t, parts.length, costOf(parts), {'parts': parts.map((q) => q.toJson()).toList(), 'ball': ball.toJson()});
     } catch (_) {}
+  }
+
+  /// Ranking de uma fase pronta ("l12") ou do desafio do dia ("d2026-12-10:l42"). Aberto a todos.
+  Future<({List<Solution> list, String? error})> ranking(String key) async {
+    final r = await _get((b) => b.loadRanking(key));
+    return (list: r.data ?? <Solution>[], error: r.error);
+  }
+
+  /// Venceu uma fase pronta ou o desafio do dia: manda o resultado para o
+  /// ranking (fica o melhor da pessoa). Sem conta ou sem internet, não atrapalha.
+  Future<bool> sendRanking(String key, double t, List<Part> parts, Pt ball) async {
+    final b = backend;
+    if (b == null || !signedIn || parts.isEmpty) return false;
+    try {
+      return await b.sendRanking(key, t, parts.length, costOf(parts), {'parts': parts.map((q) => q.toJson()).toList(), 'ball': ball.toJson()});
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---------- avisos ----------
+  /// Avisos da conta (os mais novos primeiro) e quantos ainda não foram lidos.
+  List<Notice> notices = [];
+  int get unread => notices.where((n) => !n.read).length;
+
+  /// Busca os avisos (ao entrar, ao abrir o jogo e ao voltar ao menu).
+  Future<void> loadNotices() async {
+    final b = backend;
+    if (b == null || !signedIn) return;
+    try {
+      notices = await b.loadNotices();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Marca os avisos como lidos (quando a pessoa abre a lista).
+  Future<void> readNotices() async {
+    final b = backend;
+    if (b == null || !signedIn || unread == 0) return;
+    notices = [for (final n in notices) (id: n.id, kind: n.kind, data: n.data, read: true, at: n.at)];
+    notifyListeners();
+    try {
+      await b.markNoticesRead();
+    } catch (_) {}
+  }
+
+  // ---------- denúncias ----------
+  /// Denuncia uma fase da comunidade ou um perfil. Nulo se deu certo, ou o erro.
+  Future<String?> report(String target, String targetId, String place, String reason, String note) async {
+    final b = backend;
+    if (b == null || !signedIn) return 'Entre na sua conta para denunciar.';
+    return _do(() => b.report(target, targetId, place, reason, note.trim()));
+  }
+
+  /// Denúncias, para quem administra (o banco recusa os outros).
+  Future<({List<Report> list, String? error})> reports() async {
+    final r = await _get((b) => b.loadReports());
+    return (list: r.data ?? <Report>[], error: r.error);
+  }
+
+  Future<String?> setReportStatus(int id, String status) async {
+    final b = backend;
+    if (b == null) return 'O jogo está sem servidor agora.';
+    return _do(() => b.setReportStatus(id, status));
   }
 
   Future<void> _sendBest(String remoteId, Map<String, dynamic> best) async {

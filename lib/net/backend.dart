@@ -37,6 +37,14 @@ typedef CommunityLevel = ({String id, String code, String name, PublicProfile au
 /// A melhor solução de uma pessoa para uma fase da comunidade.
 typedef Solution = ({PublicProfile author, double t, int n, int c, Map<String, dynamic> data});
 
+/// Um aviso da conta: [kind] "joinha" (alguém deu joinha numa fase sua) ou
+/// "tempo" (alguém bateu o seu tempo numa fase); [data] traz a fase e quem.
+typedef Notice = ({int id, String kind, Map<String, dynamic> data, bool read, DateTime at});
+
+/// Uma denúncia, como quem administra vê.
+/// [label]: o nome da fase ou o apelido#código; [link]: o código da fase ou do perfil (vazio se não dá mais para ver).
+typedef Report = ({int id, String target, String targetId, String place, String reason, String note, String status, DateTime at, String label, String link});
+
 /// Cópia com outra contagem de joinhas.
 CommunityLevel withLikes(CommunityLevel l, int likes) =>
     (id: l.id, code: l.code, name: l.name, author: l.author, likes: likes, solutions: l.solutions, data: l.data);
@@ -107,6 +115,28 @@ abstract class Backend {
   /// Fases em que a pessoa deu joinha.
   Future<Set<String>> myLikes();
   Future<void> like(String id, bool on);
+
+  // ---------- ranking das fases prontas e do desafio do dia ----------
+  /// Os melhores resultados de uma chave ("l12" ou "d2026-12-10:l42"), os melhores primeiro.
+  Future<List<Solution>> loadRanking(String key);
+
+  /// Manda o resultado de quem está conectado; fica só se for melhor que o anterior.
+  Future<bool> sendRanking(String key, double t, int n, int c, Map<String, dynamic> data);
+
+  // ---------- avisos ----------
+  /// Os avisos mais recentes da pessoa conectada.
+  Future<List<Notice>> loadNotices();
+
+  /// Marca todos os avisos da pessoa como lidos.
+  Future<void> markNoticesRead();
+
+  // ---------- denúncias ----------
+  /// Denuncia uma fase ("fase") ou um perfil ("perfil"): onde está o problema e o que é.
+  Future<void> report(String target, String targetId, String place, String reason, String note);
+
+  /// Denúncias (só quem administra; o banco recusa os outros).
+  Future<List<Report>> loadReports();
+  Future<void> setReportStatus(int id, String status);
 
   // ---------- painel de métricas (só para quem administra o jogo) ----------
   /// A pessoa conectada administra o jogo (tabela admins)?
@@ -327,6 +357,97 @@ class SupabaseBackend implements Backend {
   @override
   Future<bool> sendSolution(String levelId, double t, int n, int c, Map<String, dynamic> data) => _run(() async =>
       await _db.rpc('enviar_solucao', params: {'fase': levelId, 'tempo': t, 'pecas': n, 'custo': c, 'dados': data}) == true);
+
+  List<Solution> _solutions(List<Map<String, dynamic>> rows) => [
+        for (final r in rows)
+          if (r['data'] is Map)
+            (
+              author: _profile(r['author']) ?? _noProfile,
+              t: (r['t'] as num).toDouble(),
+              n: (r['n'] as num).toInt(),
+              c: (r['c'] as num).toInt(),
+              data: Map<String, dynamic>.from(r['data'] as Map),
+            ),
+      ];
+
+  @override
+  Future<List<Solution>> loadRanking(String key) => _run(() async => _solutions(await _db
+      .from('rankings')
+      .select('t, n, c, data, author:profiles!rankings_user_id_fkey(id, nickname, tag)')
+      .eq('key', key)
+      .order('t')
+      .order('c')
+      .order('n')
+      .limit(50)));
+
+  @override
+  Future<bool> sendRanking(String key, double t, int n, int c, Map<String, dynamic> data) => _run(() async =>
+      await _db.rpc('enviar_ranking', params: {'chave': key, 'tempo': t, 'pecas': n, 'custo': c, 'dados': data}) == true);
+
+  @override
+  Future<List<Notice>> loadNotices() => _run(() async {
+    final rows = await _db.from('notifications').select('id, kind, data, read, created_at').eq('user_id', _uid).order('created_at', ascending: false).limit(60);
+    return [
+      for (final r in rows)
+        (
+          id: (r['id'] as num).toInt(),
+          kind: r['kind'] as String,
+          data: r['data'] is Map ? Map<String, dynamic>.from(r['data'] as Map) : <String, dynamic>{},
+          read: r['read'] == true,
+          at: DateTime.tryParse(r['created_at'] as String? ?? '') ?? DateTime.now(),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> markNoticesRead() => _run(() => _db.from('notifications').update({'read': true}).eq('user_id', _uid).eq('read', false));
+
+  @override
+  Future<void> report(String target, String targetId, String place, String reason, String note) => _run(() async {
+    try {
+      await _db.from('reports').insert({'reporter': _uid, 'target': target, 'target_id': targetId, 'place': place, 'reason': reason, 'note': note});
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') throw const BackendError('Você já denunciou isto. Obrigado, vamos olhar.');
+      rethrow;
+    }
+  });
+
+  @override
+  Future<List<Report>> loadReports() => _run(() async {
+    final rows = await _db.from('reports').select('id, target, target_id, place, reason, note, status, created_at').order('created_at', ascending: false).limit(100);
+    // nome e código do que foi denunciado (fase ou perfil)
+    final levelIds = {for (final r in rows) if (r['target'] == 'fase') r['target_id'] as String};
+    final profileIds = {for (final r in rows) if (r['target'] == 'perfil') r['target_id'] as String};
+    final names = <String, (String, String)>{};
+    if (levelIds.isNotEmpty) {
+      for (final l in await _db.from('levels').select('id, name, code').inFilter('id', levelIds.toList())) {
+        names[l['id'] as String] = ((l['name'] as String?) ?? '', (l['code'] as String?) ?? '');
+      }
+    }
+    if (profileIds.isNotEmpty) {
+      for (final p in await _db.from('profiles').select('id, nickname, tag').inFilter('id', profileIds.toList())) {
+        names[p['id'] as String] = ('${p['nickname'] ?? '?'}#${p['tag']}', (p['tag'] as String?) ?? '');
+      }
+    }
+    return [
+      for (final r in rows)
+        (
+          label: names[r['target_id']]?.$1 ?? '(não encontrado)',
+          link: names[r['target_id']]?.$2 ?? '',
+          id: (r['id'] as num).toInt(),
+          target: r['target'] as String,
+          targetId: r['target_id'] as String,
+          place: r['place'] as String,
+          reason: r['reason'] as String,
+          note: (r['note'] as String?) ?? '',
+          status: r['status'] as String,
+          at: DateTime.tryParse(r['created_at'] as String? ?? '') ?? DateTime.now(),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> setReportStatus(int id, String status) => _run(() => _db.from('reports').update({'status': status}).eq('id', id));
 
   @override
   Future<Set<String>> myLikes() => _run(() async {
