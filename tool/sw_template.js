@@ -53,7 +53,8 @@ function cacheDe(url) {
   if (url.startsWith('https://fonts.gstatic.com/') || url.startsWith('https://fonts.googleapis.com/')) return FONTES;
   if (!url.startsWith(BASE)) return null;
   const caminho = url.slice(BASE.length).split(/[?#]/)[0];
-  if (caminho === 'sw.js' || caminho.endsWith('.symbols')) return null;
+  // as páginas de prévia (f/<código>/, u/<código>/) mudam a cada publicação e só levam ao jogo
+  if (caminho === 'sw.js' || caminho.endsWith('.symbols') || /^(f|u)\//.test(caminho) || caminho === '404.html') return null;
   return caminho.startsWith('canvaskit/') ? CACHE_MOTOR : APP;
 }
 
@@ -62,7 +63,7 @@ async function responde(req) {
   // a página (qualquer endereço da pasta, com ou sem #link) vem do index guardado;
   // outras páginas .html (como a de privacidade) vêm delas mesmas
   const pag = req.url.slice(BASE.length).split(/[?#]/)[0];
-  const navega = req.mode === 'navigate' && !(pag.endsWith('.html') && pag !== 'index.html');
+  const navega = req.mode === 'navigate' && !(pag.endsWith('.html') && pag !== 'index.html') && !/^(f|u)\//.test(pag);
   const achado = navega
     ? await caches.match('./', { ignoreSearch: true }) || await caches.match('index.html', { ignoreSearch: true })
     : await caches.match(req);

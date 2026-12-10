@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # de hora em hora: as fases e os perfis novos ganham a prévia de link (imagem e título)
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
@@ -35,6 +38,13 @@ jobs:
           flutter build web --wasm --release --no-web-resources-cdn --base-href "/geringonca/"
           --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'https://kphgpybhubdluhjdresk.supabase.co' }}
           --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_CgivNdU8UaBr0PifwIkYlw_I4-RLO8-' }}
+      # prévias de link: páginas f/<código>/ e u/<código>/ com título e imagem
+      # (sem o banco, a publicação segue sem elas; veja tool/gen_previews.py)
+      - run: python3 tool/gen_previews.py fetch build/web
+      - run: flutter test tool/make_previews_test.dart
+        env:
+          PREVIEW_DIR: build/web
+      - run: python3 tool/gen_previews.py pages build/web
       # service worker com a lista de arquivos e a versão desta publicação
       - run: python3 tool/gen_sw.py build/web
       - uses: actions/upload-pages-artifact@v3
