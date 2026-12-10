@@ -219,11 +219,17 @@ class FakeBackend implements Backend {
   }
 
   @override
-  Future<List<CommunityLevel>> loadCommunity({bool recent = false}) async {
+  Future<List<CommunityLevel>> loadCommunity({bool recent = false, String search = ''}) async {
     _check();
-    final out = [for (final id in public) _community(id)];
+    final out = [for (final id in public) if (_community(id).name.toLowerCase().contains(search.trim().toLowerCase())) _community(id)];
     if (!recent) out.sort((a, b) => b.likes.compareTo(a.likes));
     return out;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadAchievements(String profileId) async {
+    _check();
+    return progressOf[profileId];
   }
 
   @override
@@ -507,6 +513,14 @@ void main() {
       final byCode = await a2.levelByCode('#${stale.code.toUpperCase()}');
       expect((byCode.level?.id, byCode.error), (stale.id, null));
       expect((await a2.levelByCode('zzzzzz')).error, contains('não encontrada'));
+      // busca pelo nome na comunidade
+      expect((await a2.community(search: 'rampa')).levels.map((l) => l.name), ['Rampa da Ana']);
+      expect((await a2.community(search: 'ponte')).levels, isEmpty);
+      // conquistas de outra pessoa vêm do resumo da nuvem; as próprias, do aparelho
+      fb.progressOf[stale.author.id] = {'done': ['l1'], 'medals': {'l1': {'t': true}}, 'badges': {}};
+      final other = await a2.achievements(stale.author.id);
+      expect((other?.done, other?.medalsTotal), (1, 1));
+      expect(await a2.achievements('ninguem'), isNull);
       // Ana tira da comunidade
       fb.user = AccountUser('u-ana@x.com', 'ana@x.com', 'Ana');
       expect(await a1.publish(id, false), isNull);
