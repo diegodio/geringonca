@@ -375,7 +375,11 @@ class _LevelSheetState extends State<_LevelSheet> {
     _close();
     final outer = widget.outer;
     if (widget.inGame) return g.watchSolution(lv, s);
-    if (outer.mounted) _play(outer, g, () => g.watchSolution(lv, s));
+    if (!outer.mounted) return;
+    // ao sair do replay, volta para a página da fase (com as soluções), não para a lista
+    _play(outer, g, () => g.watchSolution(lv, s)).then((_) {
+      if (outer.mounted) showCommunityLevel(outer, g, lv);
+    });
   }
 
   void _author() => _openAuthor(lv.author);
@@ -525,8 +529,11 @@ class _SolutionRow extends StatelessWidget {
       ),
       child: Row(children: [
         SizedBox(
-          width: 28,
-          child: Text('$rank', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: rank <= 3 ? c.accent : c.muted))),
+          width: 30,
+          child: rank <= 3
+              // medalha para os três primeiros
+              ? Text(const ['🥇', '🥈', '🥉'][rank - 1], style: withSymbols(const TextStyle(fontSize: 20)))
+              : Text('$rank', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.muted))),
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -804,7 +811,11 @@ class _RankingSheetState extends State<_RankingSheet> {
     Navigator.of(context).pop();
     final outer = widget.outer;
     if (widget.inGame) return g.watchRanked(widget.base, s);
-    if (outer.mounted) _play(outer, g, () => g.watchRanked(widget.base, s));
+    if (!outer.mounted) return;
+    // ao sair do replay, volta para o ranking
+    _play(outer, g, () => g.watchRanked(widget.base, s)).then((_) {
+      if (outer.mounted) showRanking(outer, g, rankKey: widget.rankKey, base: widget.base, localId: widget.localId, title: widget.title);
+    });
   }
 
   void _author(PublicProfile p) {
@@ -928,6 +939,18 @@ class _NoticesSheet extends StatelessWidget {
               })
             : null,
       ));
+    }
+    // moderação: fase ocultada ou liberada, apelido trocado
+    for (final n in list.where((n) => n.kind == 'moderacao')) {
+      final d = n.data, acao = d['acao'] as String?;
+      final text = switch (acao) {
+        'fase_oculta' => tr('Sua fase "{f}" foi tirada da comunidade pela moderação, por conteúdo impróprio.', {'f': _levelName(d)}),
+        'fase_liberada' => tr('Sua fase "{f}" foi liberada pela moderação: você pode publicar de novo.', {'f': _levelName(d)}),
+        'apelido' => tr('Seu apelido foi trocado pela moderação para "{n}". Você pode escolher outro na sua conta.', {'n': (d['novo'] as String?) ?? ''}),
+        _ => null,
+      };
+      if (text == null) continue;
+      out.add((icon: Icons.gavel, color: c.goal, text: text, tag: null, at: n.at, fresh: !n.read, open: null));
     }
     out.sort((a, b) => b.at.compareTo(a.at));
     return out;

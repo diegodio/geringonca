@@ -287,6 +287,12 @@ class FakeBackend implements Backend {
   Future<void> setReportStatus(int id, String status) async {}
 
   @override
+  Future<void> moderateLevel(String id, bool hide) async {}
+
+  @override
+  Future<void> moderateNickname(String profileId, String nickname) async {}
+
+  @override
   Future<CommunityLevel?> loadLevelByCode(String code) async {
     _check();
     return [for (final id in public) _community(id)].where((l) => l.code == code).firstOrNull;

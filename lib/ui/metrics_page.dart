@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/levels.dart';
+import '../game/account.dart';
 import '../game/controller.dart';
 import '../game/palette.dart';
 import '../net/backend.dart';
@@ -79,7 +80,7 @@ class _MetricsPageState extends State<MetricsPage> {
                 const SizedBox(height: 10),
                 const SizedBox(height: 14),
                 Text('Denúncias', style: h2),
-                Text('O que os jogadores denunciaram. Para tirar uma fase ou mudar um apelido, use o painel do Supabase.', style: _sub(c)),
+                Text('O que os jogadores denunciaram. Ocultar a fase ou trocar o apelido avisa a pessoa e dá a denúncia por resolvida.', style: _sub(c)),
                 const SizedBox(height: 8),
                 _Reports(g: widget.g, c: c),
                 const SizedBox(height: 22),
@@ -105,6 +106,17 @@ class _MetricsPageState extends State<MetricsPage> {
                       style: _sub(c)),
                   const SizedBox(height: 8),
                   _LevelTable(c: c, rows: _list(d['fases'])),
+                  const SizedBox(height: 22),
+                  Text('Onde mais desistem', style: h2),
+                  Text('Fases do jogo em que mais aparelhos rodaram e não venceram no período, e quantas vezes tentaram antes de parar.',
+                      style: _sub(c)),
+                  const SizedBox(height: 8),
+                  _GiveUps(c: c, rows: _list(d['desistencia'])),
+                  const SizedBox(height: 22),
+                  Text('Desafio do dia', style: h2),
+                  Text('Por dia: aparelhos que abriram o desafio, que venceram e contas que entraram no ranking do dia.', style: _sub(c)),
+                  const SizedBox(height: 8),
+                  _DailyChallenge(c: c, rows: _list(d['desafio'])),
                   const SizedBox(height: 22),
                   Text('Tutorial', style: h2),
                   const SizedBox(height: 8),
@@ -175,6 +187,55 @@ class _ReportsState extends State<_Reports> {
     _load();
   }
 
+  Future<void> _done(String? err) async {
+    if (!mounted) return;
+    if (err != null) return setState(() => _error = err);
+    _error = null;
+    _load();
+  }
+
+  /// Ocultar tira a fase da comunidade e avisa o dono; mostrar de novo só libera.
+  Future<void> _hide(Report r, bool hide) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(hide ? 'Ocultar a fase "${r.label}"?' : 'Mostrar a fase "${r.label}" de novo?'),
+        content: Text(hide
+            ? 'Ela sai da comunidade na hora e o dono não consegue publicar de novo. O dono recebe um aviso, e as denúncias desta fase ficam resolvidas.'
+            : 'O dono volta a poder publicar a fase (ela não volta sozinha para a comunidade) e recebe um aviso.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(hide ? 'Ocultar' : 'Mostrar de novo')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _done(await widget.g.account?.moderateLevel(r.targetId, hide));
+  }
+
+  /// Troca o apelido de quem foi denunciado (ou de quem criou a fase); o código fica.
+  Future<void> _rename(Report r) async {
+    final ctl = TextEditingController(text: 'Jogador');
+    final nick = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Trocar o apelido "${r.ownerNick}"'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('O código depois do # continua o mesmo. A pessoa recebe um aviso e pode escolher outro apelido depois.'),
+          const SizedBox(height: 10),
+          TextField(controller: ctl, autofocus: true, maxLength: Account.nicknameMax, decoration: const InputDecoration(labelText: 'Novo apelido')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Trocar')),
+        ],
+      ),
+    );
+    ctl.dispose();
+    if (nick == null) return;
+    await _done(await widget.g.account?.moderateNickname(r.ownerId, nick));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
@@ -193,7 +254,8 @@ class _ReportsState extends State<_Reports> {
             border: Border.all(color: r.status == 'nova' ? c.goal : c.line),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r.target == 'fase' ? 'Fase' : 'Perfil'}: ${r.label}', style: text.copyWith(fontWeight: FontWeight.w600)),
+            Text('${r.target == 'fase' ? 'Fase' : 'Perfil'}: ${r.label}${r.hidden ? ' (oculta)' : ''}', style: text.copyWith(fontWeight: FontWeight.w600)),
+            if (r.target == 'fase' && r.ownerNick.isNotEmpty) Text('Criada por ${r.ownerNick}', style: _sub(c)),
             Text('Problema ${_places[r.place] ?? r.place} · ${_reasons[r.reason] ?? r.reason}', style: text),
             if (r.note.isNotEmpty) Text('"${r.note}"', style: text.copyWith(fontStyle: FontStyle.italic)),
             Text('${r.at.toLocal().toString().substring(0, 16)} · ${r.status}', style: _sub(c)),
@@ -203,6 +265,10 @@ class _ReportsState extends State<_Reports> {
                   onPressed: () => r.target == 'fase' ? openLevelByCode(context, widget.g, r.link) : openProfile(context, widget.g, r.link),
                   child: const Text('Abrir'),
                 ),
+              if (r.target == 'fase' && r.label != '(não encontrado)')
+                TextButton(onPressed: () => _hide(r, !r.hidden), child: Text(r.hidden ? 'Mostrar fase de novo' : 'Ocultar fase')),
+              if (r.ownerId.isNotEmpty && (r.target == 'perfil' || r.place == 'apelido'))
+                TextButton(onPressed: () => _rename(r), child: const Text('Trocar apelido')),
               if (r.status != 'vista') TextButton(onPressed: () => _mark(r, 'vista'), child: const Text('Marcar como vista')),
               if (r.status != 'resolvida') TextButton(onPressed: () => _mark(r, 'resolvida'), child: const Text('Resolvida')),
             ]),
@@ -407,5 +473,93 @@ class _Errors extends StatelessWidget {
           ]),
         ),
     ]);
+  }
+}
+
+/// Nome de uma fase do jogo com o número ("08 Basquete").
+String _builtinName(String? id) {
+  final i = kBuiltin.indexWhere((l) => l.id == id);
+  return i < 0 ? (id ?? '?') : '${(i + 1).toString().padLeft(2, '0')} ${kBuiltin[i].name}';
+}
+
+/// Tabela simples com cabeçalho e colunas de números à direita.
+Widget _table(Palette c, List<String> heads, List<List<String>> rows, {double first = 220}) {
+  final head = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: .5, color: c.muted));
+  final cell = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+  Widget col(int i, String s, TextStyle st) => i == 0
+      ? SizedBox(width: first, child: Text(s, overflow: TextOverflow.ellipsis, style: st))
+      : SizedBox(width: 84, child: Text(s, textAlign: TextAlign.end, style: st));
+  return Container(
+    decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.all(10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [for (final (i, h) in heads.indexed) col(i, h, head)]),
+        const SizedBox(height: 4),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [for (final (i, v) in r.indexed) col(i, v, cell)]),
+          ),
+      ]),
+    ),
+  );
+}
+
+/// Onde mais desistem: aparelhos que rodaram a fase e não venceram no período.
+class _GiveUps extends StatelessWidget {
+  final Palette c;
+  final List<Map<String, dynamic>> rows;
+  const _GiveUps({required this.c, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return Text('Ninguém desistiu de uma fase do jogo neste período.', style: _sub(c));
+    return _table(c, [
+      'FASE',
+      'RODARAM',
+      'DESISTIRAM',
+      '%',
+      'TENTATIVAS',
+    ], [
+      for (final r in rows)
+        [
+          _builtinName(r['fase'] as String?),
+          '${_int(r['rodaram'])}',
+          '${_int(r['desistiram'])}',
+          _int(r['rodaram']) == 0 ? '—' : '${(100 * _int(r['desistiram']) / _int(r['rodaram'])).round()}%',
+          r['tentativas'] == null ? '—' : '${r['tentativas']}',
+        ],
+    ]);
+  }
+}
+
+/// Desafio do dia, um dia por linha (o mais recente primeiro).
+class _DailyChallenge extends StatelessWidget {
+  final Palette c;
+  final List<Map<String, dynamic>> rows;
+  const _DailyChallenge({required this.c, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return Text('Ninguém abriu o desafio do dia neste período.', style: _sub(c));
+    String day(String? d) => d == null || d.length < 10 ? '?' : '${d.substring(8, 10)}/${d.substring(5, 7)}';
+    return _table(c, [
+      'DIA E FASE',
+      'ABRIRAM',
+      'VENCERAM',
+      '%',
+      'RANKING',
+    ], [
+      for (final r in rows)
+        [
+          '${day(r['dia'] as String?)} · ${_builtinName(r['fase'] as String?)}',
+          '${_int(r['abriram'])}',
+          '${_int(r['venceram'])}',
+          _int(r['abriram']) == 0 ? '—' : '${(100 * _int(r['venceram']) / _int(r['abriram'])).round()}%',
+          '${_int(r['ranking'])}',
+        ],
+    ], first: 260);
   }
 }
