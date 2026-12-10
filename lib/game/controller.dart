@@ -16,6 +16,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../core/clash.dart';
+import '../core/daily.dart';
 import '../core/detmath.dart';
 import '../core/i18n.dart';
 import '../core/levels.dart';
@@ -306,10 +307,53 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
   }
 
   /// Venceu uma fase da comunidade: a engenhoca entra na lista de soluções dela.
+  /// Fase pronta ou desafio do dia: o resultado vai para o ranking.
   @override
   void _solvedCommunity(double t, List<Part> parts, Pt ball) {
     final id = communityId;
     if (id != null) unawaited(account?.sendSolution(id, t, parts, ball));
+    final key = rankingKey;
+    if (key != null) unawaited(account?.sendRanking(key, t, parts, ball));
+  }
+
+  // ---------- desafio do dia e ranking ----------
+  /// O dia de hoje em Brasília (troca à meia-noite; nos testes dá para fixar).
+  DateTime Function() now = DateTime.now;
+  String get today => dayOf(now());
+
+  /// A fase pronta do desafio de hoje.
+  Level get dailyLevel => dailyBase(today);
+
+  /// Abre o desafio do dia: a fase pronta de hoje, aberta para todos (mesmo sem
+  /// conta e mesmo que ainda esteja bloqueada), sem mexer no progresso dela.
+  String playDaily() {
+    final day = today, base = dailyBase(day);
+    final lv = Level.fromJson(base.toJson())..name = base.name;
+    final id = progress.visitLevel(dailyLocalId(day).substring(1), lv, prefix: 'd');
+    selectLevel(id);
+    track('desafio_do_dia', level: base.id);
+    return id;
+  }
+
+  /// A fase aberta é o desafio do dia (de hoje ou de outro dia ainda aberto)?
+  bool get isDaily => isDailyId(level.id);
+
+  /// Chave do ranking da fase aberta: fase pronta ("l12"), desafio do dia
+  /// ("d2026-12-10:l42") ou nula (fase própria, da comunidade ou replay).
+  String? get rankingKey {
+    final id = level.id;
+    if (isDailyId(id)) return dailyKey(id!.substring(1));
+    return isBuiltin(id) ? id : null;
+  }
+
+  /// Assiste a um resultado do ranking (só para quem já venceu a fase; a tela confere).
+  void watchRanked(Level base, Solution sol) {
+    final shown = Level.fromJson(base.toJson())
+      ..id = 'replay'
+      ..name = base.name;
+    final b = Pt.fromJson(sol.data['ball']);
+    watchReplay(shown, normalizeParts(sol.data['parts'], shown), b == null ? shown.ball.copy() : Pt(rnd(b.x), rnd(b.y)));
+    notifyListeners();
   }
 
   /// Textos das medalhas da fase atual: (ganhou, rótulo, recorde).

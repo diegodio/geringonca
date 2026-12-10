@@ -22,7 +22,10 @@ class WinPanel extends StatelessWidget {
 
   /// Fase da comunidade: ver as soluções dos outros (nulo: sem o botão).
   final VoidCallback? onSolutions;
-  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay, this.onPublish, this.onSolutions});
+
+  /// Fase pronta ou desafio do dia: abre o ranking.
+  final VoidCallback? onRanking;
+  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay, this.onPublish, this.onSolutions, this.onRanking});
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +108,7 @@ class WinPanel extends StatelessWidget {
               pressed: g.account!.liked.contains(g.communityId),
               onTap: () => g.account!.like(g.communityId!, !g.account!.liked.contains(g.communityId))),
         if (onSolutions != null && !i.replay) TB(c: c, icon: Icons.format_list_numbered, label: 'Ver soluções', onTap: onSolutions),
+        if (onRanking != null && !i.replay) TB(c: c, icon: Icons.leaderboard_outlined, label: 'Ranking', onTap: onRanking),
         if (onPublish != null && !i.replay) TB(c: c, icon: Icons.public, label: 'Publicar na comunidade', onTap: onPublish),
         if (g.watching)
           TB(c: c, icon: Icons.logout, label: 'Sair do replay', onTap: g.endWatch)

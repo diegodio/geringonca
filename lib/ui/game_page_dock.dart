@@ -11,6 +11,7 @@ extension _Dock on _GamePageState {
             onShareReplay: () => _shareReplay(g.parts, g.ball0),
             onPublish: _canPublish && !g.progress.isPublished(g.level.id!) ? _publish : null,
             onSolutions: g.communityId != null ? _solutions : null,
+            onRanking: _canRank ? _ranking : null,
           ),
         Mode.run => _runControls(c, vertical),
         _ when g.watching => _watchBar(c),

@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/levels.dart';
 import '../game/controller.dart';
 import '../game/palette.dart';
+import '../net/backend.dart';
+import 'menu_page.dart' show openLevelByCode, openProfile;
 
 class MetricsPage extends StatefulWidget {
   final GameController g;
@@ -75,6 +77,12 @@ class _MetricsPageState extends State<MetricsPage> {
                     ),
                 ]),
                 const SizedBox(height: 10),
+                const SizedBox(height: 14),
+                Text('Denúncias', style: h2),
+                Text('O que os jogadores denunciaram. Para tirar uma fase ou mudar um apelido, use o painel do Supabase.', style: _sub(c)),
+                const SizedBox(height: 8),
+                _Reports(g: widget.g, c: c),
+                const SizedBox(height: 22),
                 if (_loading) const LinearProgressIndicator(),
                 if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
                 if (d != null) ...[
@@ -125,6 +133,84 @@ class _MetricsPageState extends State<MetricsPage> {
 TextStyle _sub(Palette c) => withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
 List<Map<String, dynamic>> _list(dynamic v) => v is List ? [for (final e in v) if (e is Map) Map<String, dynamic>.from(e)] : [];
 int _int(dynamic v) => v is num ? v.toInt() : 0;
+
+/// Denúncias mais recentes: o que foi denunciado, onde, por quê e o comentário,
+/// com botões para abrir e marcar como vista ou resolvida.
+class _Reports extends StatefulWidget {
+  final GameController g;
+  final Palette c;
+  const _Reports({required this.g, required this.c});
+  @override
+  State<_Reports> createState() => _ReportsState();
+}
+
+class _ReportsState extends State<_Reports> {
+  List<Report> _list = [];
+  String? _error;
+  bool _loading = true;
+
+  static const _places = {'nome': 'no nome da fase', 'montagem': 'no que está montado na fase', 'apelido': 'no apelido', 'outro': 'outra coisa'};
+  static const _reasons = {'ofensivo': 'ofensa ou preconceito', 'sexual': 'conteúdo sexual', 'violencia': 'violência ou ameaça', 'spam': 'propaganda ou spam', 'outro': 'outro motivo'};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await widget.g.account?.reports();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _list = r?.list ?? [];
+      _error = r?.error;
+    });
+  }
+
+  Future<void> _mark(Report r, String status) async {
+    final err = await widget.g.account?.setReportStatus(r.id, status);
+    if (!mounted) return;
+    if (err != null) return setState(() => _error = err);
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink));
+    if (_loading) return const LinearProgressIndicator();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+      if (_list.isEmpty && _error == null) Text('Nenhuma denúncia.', style: _sub(c)),
+      for (final r in _list)
+        Container(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          decoration: BoxDecoration(
+            color: c.paper,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: r.status == 'nova' ? c.goal : c.line),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${r.target == 'fase' ? 'Fase' : 'Perfil'}: ${r.label}', style: text.copyWith(fontWeight: FontWeight.w600)),
+            Text('Problema ${_places[r.place] ?? r.place} · ${_reasons[r.reason] ?? r.reason}', style: text),
+            if (r.note.isNotEmpty) Text('"${r.note}"', style: text.copyWith(fontStyle: FontStyle.italic)),
+            Text('${r.at.toLocal().toString().substring(0, 16)} · ${r.status}', style: _sub(c)),
+            Wrap(spacing: 4, children: [
+              if (r.link.isNotEmpty)
+                TextButton(
+                  onPressed: () => r.target == 'fase' ? openLevelByCode(context, widget.g, r.link) : openProfile(context, widget.g, r.link),
+                  child: const Text('Abrir'),
+                ),
+              if (r.status != 'vista') TextButton(onPressed: () => _mark(r, 'vista'), child: const Text('Marcar como vista')),
+              if (r.status != 'resolvida') TextButton(onPressed: () => _mark(r, 'resolvida'), child: const Text('Resolvida')),
+            ]),
+          ]),
+        ),
+    ]);
+  }
+}
 
 /// Número grande com rótulo (os totais do período).
 class _Stat extends StatelessWidget {

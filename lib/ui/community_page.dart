@@ -8,11 +8,19 @@ part of 'menu_page.dart';
 Future<void> openProfile(BuildContext context, GameController g, String tag) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfilePage(g: g, tag: tag)));
 
-/// Link do perfil público (quem abre vê as fases publicadas da pessoa).
-String profileLink(String tag) => '${pageUrl()}#u=$tag';
+/// Endereço da pasta do jogo (sem o index.html).
+String _siteBase() {
+  final u = pageUrl();
+  return u.endsWith('index.html') ? u.substring(0, u.length - 'index.html'.length) : (u.endsWith('/') ? u : '$u/');
+}
 
-/// Link de uma fase da comunidade pelo código (abre a página da fase).
-String levelLink(String code) => '${pageUrl()}#f=$code';
+/// Link do perfil público (quem abre vê as fases publicadas da pessoa). A
+/// página `u/<código>/` tem a prévia (título e imagem) e leva a #u=código.
+String profileLink(String tag) => '${_siteBase()}u/$tag/';
+
+/// Link de uma fase da comunidade pelo código (abre a página da fase). A
+/// página `f/<código>/` tem a prévia com a miniatura da fase e leva a #f=código.
+String levelLink(String code) => '${_siteBase()}f/$code/';
 
 /// Abre a página de uma fase da comunidade pelo código (link #f=código).
 Future<void> openLevelByCode(BuildContext context, GameController g, String code) async {
@@ -354,6 +362,9 @@ class _LevelSheetState extends State<_LevelSheet> {
 
   void _close() => Navigator.of(context).pop(_changed ? lv : null);
 
+  /// Os replays das soluções só abrem para quem já venceu a fase (ou a criou).
+  bool get _canWatch => g.progress.isDone('p${lv.id}') || (lv.author.id.isNotEmpty && lv.author.id == g.account?.me?.id);
+
   void _playLevel() {
     _close();
     final outer = widget.outer;
@@ -374,6 +385,19 @@ class _LevelSheetState extends State<_LevelSheet> {
     _close();
     final outer = widget.outer;
     if (outer.mounted && p.tag.isNotEmpty) openProfile(outer, g, p.tag);
+  }
+
+  void _remix() {
+    _close();
+    final outer = widget.outer;
+    if (outer.mounted) _play(outer, g, () => g.remixCommunity(lv));
+  }
+
+  /// Remix: abre a página da fase original.
+  void _openOriginal(String code) {
+    _close();
+    final outer = widget.outer;
+    if (outer.mounted) openLevelByCode(outer, g, code);
   }
 
   Future<void> _shareLevel() async {
@@ -415,6 +439,16 @@ class _LevelSheetState extends State<_LevelSheet> {
                   label: Text(tr('por {a}', {'a': handleOf(lv.author)})),
                 ),
               ),
+              // remix: em qual fase esta se baseou (leva até ela)
+              if (Level.fromJson(lv.data).basedOnCode case final code?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _openOriginal(code),
+                    icon: const Icon(Icons.call_split, size: 18),
+                    label: Text(tr('Baseada em {f}', {'f': '${Level.fromJson(lv.data).basedOnName ?? ''} #$code'.trim()})),
+                  ),
+                ),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 if (!widget.inGame) TB(c: c, primary: true, icon: Icons.play_arrow, label: 'Jogar', onTap: _playLevel),
@@ -435,10 +469,16 @@ class _LevelSheetState extends State<_LevelSheet> {
                   },
                 ),
                 if (lv.code.isNotEmpty) TB(c: c, icon: Icons.ios_share, label: 'Compartilhar fase', onTap: _shareLevel),
+                if (!widget.inGame) TB(c: c, icon: Icons.call_split, label: 'Remixar', tooltip: tr('Abrir uma cópia no editor para criar a sua versão'), onTap: _remix),
+                if (lv.author.id != g.account?.me?.id) TB(c: c, icon: Icons.flag_outlined, label: 'Denunciar', onTap: () => showReport(context, g, target: 'fase', targetId: lv.id)),
               ]),
               const SizedBox(height: 18),
               Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
               Text(tr('As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.'), style: muted),
+              if (!_canWatch) ...[
+                const SizedBox(height: 4),
+                Text(tr('Os replays abrem depois que você vencer a fase.'), style: muted.copyWith(color: c.accent)),
+              ],
               const SizedBox(height: 8),
               if (_loading) const LinearProgressIndicator(),
               if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
@@ -448,7 +488,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                   rank: i + 1,
                   s: s,
                   mine: s.author.id == g.account?.me?.id,
-                  onWatch: () => _watch(s),
+                  onWatch: _canWatch ? () => _watch(s) : null,
                   onAuthor: s.author.tag.isEmpty ? null : () => _openAuthor(s.author),
                 ),
             ]),
@@ -465,7 +505,8 @@ class _SolutionRow extends StatelessWidget {
   final int rank;
   final Solution s;
   final bool mine;
-  final VoidCallback onWatch;
+  /// Nulo: o replay fica travado até a pessoa vencer a fase.
+  final VoidCallback? onWatch;
 
   /// Tocar no nome abre o perfil de quem fez a solução.
   final VoidCallback? onAuthor;
@@ -500,7 +541,10 @@ class _SolutionRow extends StatelessWidget {
             Text('${fmt(s.t)} s · ${trN(s.n, '1 peça', '{n} peças')} · \$${s.c}', style: mono),
           ]),
         ),
-        TB(c: c, small: true, icon: Icons.play_circle_outline, label: 'Assistir', onTap: onWatch),
+        Tooltip(
+          message: onWatch == null ? tr('Vença a fase para assistir.') : '',
+          child: TB(c: c, small: true, icon: onWatch == null ? Icons.lock_outline : Icons.play_circle_outline, label: 'Assistir', onTap: onWatch),
+        ),
       ]),
     );
   }
@@ -578,6 +622,8 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           if (p != null) IconButton(tooltip: tr('Compartilhar perfil'), icon: Icon(Icons.ios_share, color: c.muted), onPressed: () => _share(context, p)),
+          if (p != null && !mine)
+            IconButton(tooltip: tr('Denunciar perfil'), icon: Icon(Icons.flag_outlined, color: c.muted), onPressed: () => showReport(context, g, target: 'perfil', targetId: p.id)),
         ]),
         const SizedBox(height: 6),
         if (mine) ...[
@@ -694,6 +740,380 @@ class _ProfileStatsCard extends StatelessWidget {
             ]),
         ],
       ]),
+    );
+  }
+}
+
+/// Ranking de uma fase pronta ou do desafio do dia: os melhores resultados de
+/// quem venceu com a conta. Os replays só abrem para quem já venceu a fase.
+/// [inGame]: aberto da bancada (o replay abre nela mesma).
+Future<void> showRanking(BuildContext context, GameController g,
+    {required String rankKey, required Level base, required String localId, required String title, bool inGame = false}) {
+  final c = Palette.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.paper,
+    showDragHandle: true,
+    builder: (ctx) => FractionallySizedBox(
+      heightFactor: .86,
+      child: _RankingSheet(g: g, c: c, rankKey: rankKey, base: base, localId: localId, title: title, inGame: inGame, outer: context),
+    ),
+  );
+}
+
+class _RankingSheet extends StatefulWidget {
+  final GameController g;
+  final Palette c;
+  final String rankKey, localId, title;
+  final Level base;
+  final bool inGame;
+  final BuildContext outer;
+  const _RankingSheet(
+      {required this.g, required this.c, required this.rankKey, required this.base, required this.localId, required this.title, required this.inGame, required this.outer});
+  @override
+  State<_RankingSheet> createState() => _RankingSheetState();
+}
+
+class _RankingSheetState extends State<_RankingSheet> {
+  GameController get g => widget.g;
+  Palette get c => widget.c;
+  bool _loading = true;
+  List<Solution> _list = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await g.account?.ranking(widget.rankKey);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _list = r?.list ?? [];
+      _error = r?.error;
+    });
+  }
+
+  bool get _canWatch => g.progress.isDone(widget.localId);
+
+  void _watch(Solution s) {
+    Navigator.of(context).pop();
+    final outer = widget.outer;
+    if (widget.inGame) return g.watchRanked(widget.base, s);
+    if (outer.mounted) _play(outer, g, () => g.watchRanked(widget.base, s));
+  }
+
+  void _author(PublicProfile p) {
+    Navigator.of(context).pop();
+    final outer = widget.outer;
+    if (outer.mounted && p.tag.isNotEmpty) openProfile(outer, g, p.tag);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+    final signedIn = g.account?.signedIn ?? false;
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('Ranking'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+            Text(widget.title, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w600, color: c.ink))),
+            const SizedBox(height: 4),
+            Text(tr('Os melhores primeiro: menor tempo, depois menor custo e menos peças.'), style: muted),
+            Text(tr(signedIn ? 'Ao vencer a fase, o seu resultado entra aqui (fica o melhor).' : 'Entre na sua conta para o seu resultado entrar aqui.'), style: muted),
+            if (!_canWatch) ...[
+              const SizedBox(height: 4),
+              Text(tr('Os replays abrem depois que você vencer a fase.'), style: muted.copyWith(color: c.accent)),
+            ],
+            const SizedBox(height: 10),
+            if (_loading) const LinearProgressIndicator(),
+            if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+            if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém entrou no ranking ainda. Seja a primeira pessoa!'), style: muted),
+            for (final (i, s) in _list.indexed)
+              _SolutionRow(
+                c: c,
+                rank: i + 1,
+                s: s,
+                mine: s.author.id == g.account?.me?.id,
+                onWatch: _canWatch ? () => _watch(s) : null,
+                onAuthor: s.author.tag.isEmpty ? null : () => _author(s.author),
+              ),
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Avisos da conta: joinhas nas suas fases (juntos por fase) e tempos batidos.
+/// Abrir a lista marca tudo como lido.
+Future<void> showNotices(BuildContext context, GameController g) {
+  final c = Palette.of(context);
+  final a = g.account;
+  if (a == null) return Future.value();
+  unawaited(a.loadNotices().then((_) => a.readNotices()));
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.paper,
+    showDragHandle: true,
+    builder: (ctx) => FractionallySizedBox(heightFactor: .75, child: _NoticesSheet(g: g, c: c, outer: context)),
+  );
+}
+
+/// Uma linha da lista de avisos, já pronta para mostrar.
+typedef _NoticeRow = ({IconData icon, Color color, String text, String? tag, DateTime at, bool fresh, VoidCallback? open});
+
+class _NoticesSheet extends StatelessWidget {
+  final GameController g;
+  final Palette c;
+  final BuildContext outer;
+  const _NoticesSheet({required this.g, required this.c, required this.outer});
+
+  /// Nome da fase de um aviso de tempo: fase pronta, desafio do dia ou da comunidade.
+  static String _levelName(Map<String, dynamic> d) {
+    final key = d['key'] as String?;
+    if (key != null && key.startsWith('d') && key.length >= 11) {
+      return tr('Desafio do dia de {d}', {'d': '${key.substring(9, 11)}/${key.substring(6, 8)}'});
+    }
+    if (key != null) {
+      final lv = kBuiltin.where((l) => l.id == key).firstOrNull;
+      return lv == null ? key : tr(lv.name);
+    }
+    final n = (d['name'] as String?) ?? '';
+    return n.isEmpty ? tr('Sem nome') : n;
+  }
+
+  List<_NoticeRow> _rows(BuildContext context, List<Notice> list) {
+    final out = <_NoticeRow>[];
+    // joinhas: um aviso por fase, com o total
+    final likes = <String, List<Notice>>{};
+    for (final n in list.where((n) => n.kind == 'joinha')) {
+      likes.putIfAbsent((n.data['level'] as String?) ?? '', () => []).add(n);
+    }
+    for (final group in likes.values) {
+      final d = group.first.data, code = d['code'] as String?;
+      out.add((
+        icon: Icons.thumb_up,
+        color: c.accent,
+        text: trN(group.length, 'Sua fase "{f}" ganhou 1 joinha.', 'Sua fase "{f}" ganhou {n} joinhas.', {'f': _levelName(d)}),
+        tag: null,
+        at: group.first.at,
+        fresh: group.any((n) => !n.read),
+        open: code == null ? null : () => _go(context, () => openLevelByCode(outer, g, code)),
+      ));
+    }
+    for (final n in list.where((n) => n.kind == 'tempo')) {
+      final d = n.data, code = d['code'] as String?, key = d['key'] as String?;
+      final t = (d['t'] as num?)?.toDouble() ?? 0, mine = (d['mine'] as num?)?.toDouble() ?? 0;
+      out.add((
+        icon: Icons.timer_outlined,
+        color: c.cw,
+        text: tr('{p} bateu o seu tempo em "{f}": {t} s (o seu: {m} s).', {'p': (d['by'] as String?) ?? '?', 'f': _levelName(d), 't': fmt(t), 'm': fmt(mine)}),
+        tag: d['tag'] as String?,
+        at: n.at,
+        fresh: !n.read,
+        open: code != null
+            ? () => _go(context, () => openLevelByCode(outer, g, code))
+            : key != null && isBuiltin(key)
+            ? () => _go(context, () {
+                final lv = kBuiltin.firstWhere((l) => l.id == key);
+                showRanking(outer, g, rankKey: key, base: lv, localId: key, title: tr(lv.name));
+              })
+            : null,
+      ));
+    }
+    out.sort((a, b) => b.at.compareTo(a.at));
+    return out;
+  }
+
+  void _go(BuildContext context, VoidCallback f) {
+    Navigator.of(context).pop();
+    if (outer.mounted) f();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = g.account!;
+    return ListenableBuilder(
+      listenable: a,
+      builder: (context, _) {
+        final rows = _rows(context, a.notices);
+        final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+        return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(tr('Avisos'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(tr('Joinhas nas suas fases e quando alguém bate o seu tempo.'), style: muted),
+                const SizedBox(height: 10),
+                if (rows.isEmpty) Text(tr('Nenhum aviso por enquanto.'), style: muted),
+                for (final r in rows)
+                  Container(
+                    margin: const EdgeInsets.only(top: 6),
+                    decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(6), border: Border.all(color: r.fresh ? r.color : c.line)),
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(r.icon, color: r.color),
+                      title: Text(r.text, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink, fontWeight: r.fresh ? FontWeight.w600 : FontWeight.w400))),
+                      subtitle: Text(_ago(r.at), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                      onTap: r.open,
+                      trailing: r.tag == null
+                          ? null
+                          : IconButton(
+                              tooltip: tr('Ver perfil'),
+                              icon: Icon(Icons.person_outline, color: c.accent),
+                              onPressed: () => _go(context, () => openProfile(outer, g, r.tag!)),
+                            ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+
+  /// Há quanto tempo, curto: "agora", "5 min", "3 h", "2 dias".
+  static String _ago(DateTime at) {
+    final d = DateTime.now().difference(at.toLocal());
+    if (d.inMinutes < 1) return tr('agora');
+    if (d.inHours < 1) return tr('{n} min', {'n': d.inMinutes});
+    if (d.inDays < 1) return tr('{n} h', {'n': d.inHours});
+    return trN(d.inDays, '1 dia', '{n} dias');
+  }
+}
+
+/// Denuncia uma fase da comunidade ([target] "fase") ou um perfil ("perfil"),
+/// com perguntas de alternativa para entender o que é impróprio: onde está o
+/// problema e o que ele é, e um comentário opcional. Pede para entrar na conta.
+Future<void> showReport(BuildContext context, GameController g, {required String target, required String targetId}) async {
+  final a = g.account;
+  if (a == null) return;
+  if (!a.signedIn) return showAccountSheet(context, g);
+  final c = Palette.of(context);
+  final sent = await showDialog<bool>(context: context, builder: (_) => _ReportDialog(g: g, c: c, target: target, targetId: targetId));
+  if (sent == true && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Denúncia enviada. Obrigado por ajudar a cuidar da comunidade!'))));
+  }
+}
+
+class _ReportDialog extends StatefulWidget {
+  final GameController g;
+  final Palette c;
+  final String target, targetId;
+  const _ReportDialog({required this.g, required this.c, required this.target, required this.targetId});
+  @override
+  State<_ReportDialog> createState() => _ReportDialogState();
+}
+
+class _ReportDialogState extends State<_ReportDialog> {
+  String? _place, _reason, _error;
+  bool _busy = false;
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  List<(String, String)> get _places => widget.target == 'fase'
+      ? const [
+          ('nome', 'No nome da fase'),
+          ('montagem', 'No que está montado ou escrito na fase (blocos, peças, desenhos)'),
+          ('apelido', 'No apelido de quem criou'),
+          ('outro', 'Outra coisa'),
+        ]
+      : const [
+          ('apelido', 'No apelido'),
+          ('nome', 'No nome de uma fase publicada'),
+          ('montagem', 'No que está montado ou escrito numa fase publicada'),
+          ('outro', 'Outra coisa'),
+        ];
+
+  static const _reasons = [
+    ('ofensivo', 'Ofensa, xingamento ou preconceito'),
+    ('sexual', 'Conteúdo sexual'),
+    ('violencia', 'Violência ou ameaça'),
+    ('spam', 'Propaganda ou spam'),
+    ('outro', 'Outra coisa'),
+  ];
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final err = await widget.g.account!.report(widget.target, widget.targetId, _place!, _reason!, _note.text);
+    if (!mounted) return;
+    if (err == null) return Navigator.of(context).pop(true);
+    setState(() {
+      _busy = false;
+      _error = tr(err);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final q = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink));
+    final opt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink));
+    Widget choices(List<(String, String)> list, String? value, ValueChanged<String?> on) => RadioGroup<String>(
+          groupValue: value,
+          onChanged: on,
+          child: Column(children: [
+            for (final (id, label) in list)
+              RadioListTile<String>(value: id, dense: true, contentPadding: EdgeInsets.zero, title: Text(tr(label), style: opt)),
+          ]),
+        );
+    return AlertDialog(
+      backgroundColor: c.paper,
+      title: Text(tr(widget.target == 'fase' ? 'Denunciar fase' : 'Denunciar perfil'),
+          style: withSymbols(GoogleFonts.chakraPetch(fontSize: 21, fontWeight: FontWeight.w700, color: c.ink))),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('Algumas perguntas rápidas para entendermos o problema. Ninguém vê quem denunciou.'),
+                style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+            const SizedBox(height: 12),
+            Text(tr('1. Onde está o problema?'), style: q),
+            choices(_places, _place, (v) => setState(() => _place = v)),
+            const SizedBox(height: 8),
+            Text(tr('2. O que tem de impróprio?'), style: q),
+            choices(_reasons, _reason, (v) => setState(() => _reason = v)),
+            const SizedBox(height: 8),
+            Text(tr('3. Quer contar mais? (opcional)'), style: q),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _note,
+              maxLength: 300,
+              maxLines: 3,
+              minLines: 2,
+              style: opt,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: tr('Ex.: as barras formam uma palavra ofensiva'),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+            if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goal))),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: Text(tr('Cancelar'))),
+        FilledButton(onPressed: _busy || _place == null || _reason == null ? null : _send, child: Text(tr('Enviar denúncia'))),
+      ],
     );
   }
 }

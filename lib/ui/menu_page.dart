@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../core/daily.dart';
 import '../core/i18n.dart';
 import '../core/levels.dart';
 import '../core/model.dart';
@@ -131,6 +132,17 @@ class MenuPage extends StatelessWidget {
                             child: FittedBox(fit: BoxFit.scaleDown, child: LogoWord(height: low ? 64 : 112)),
                           ),
                         ),
+                        // avisos da conta: joinhas e tempos batidos, com quantos faltam ler
+                        if (g.account?.signedIn ?? false)
+                          IconButton(
+                            tooltip: tr('Avisos'),
+                            icon: Badge(
+                              isLabelVisible: g.account!.unread > 0,
+                              label: Text('${math.min(g.account!.unread, 99)}'),
+                              child: Icon(g.account!.unread > 0 ? Icons.notifications : Icons.notifications_none, color: g.account!.unread > 0 ? c.cw : c.muted, size: 24),
+                            ),
+                            onPressed: () => showNotices(context, g),
+                          ),
                         // conta: entrar, criar conta e sincronização (só quando o jogo tem servidor)
                         if (g.account?.enabled ?? false)
                           IconButton(
@@ -167,6 +179,8 @@ class MenuPage extends StatelessWidget {
                         // na primeira visita, Começar abre o tutorial guiado
                         onTap: () => _play(context, g, () => !started && !g.tutSeen ? g.startTutorial() : g.chooseLevel(g.level.id!)),
                       ),
+                      const SizedBox(height: 12),
+                      _DailyCard(c: c, g: g),
                       const SizedBox(height: 12),
                       _grid(minW: 150, maxCols: 4, [
                         (w) => _HomeCard(c: c, width: w, icon: Icons.grid_view_rounded, title: tr('Fases'), sub: tr('{d} de {n} concluídas', {'d': done, 'n': kBuiltin.length}),
@@ -333,6 +347,55 @@ class _LevelsPageState extends State<LevelsPage> {
         if (shown == 0) Text(tr('Nenhuma fase encontrada.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.muted))),
       ];
     });
+  }
+}
+
+/// Desafio do dia: a mesma fase para todo mundo, aberta mesmo sem conta.
+/// Com conta, vencer põe o resultado no ranking do dia.
+class _DailyCard extends StatelessWidget {
+  final Palette c;
+  final GameController g;
+  const _DailyCard({required this.c, required this.g});
+
+  @override
+  Widget build(BuildContext context) {
+    final day = g.today, base = g.dailyLevel, localId = dailyLocalId(day);
+    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+    final done = g.progress.isDone(localId);
+    final rec = g.progress.recordOf(localId);
+    final small = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+    final date = '${day.substring(8, 10)}/${day.substring(5, 7)}';
+    final online = g.account?.enabled ?? false;
+    void ranking() => showRanking(context, g, rankKey: dailyKey(day), base: base, localId: localId, title: tr('Desafio do dia: {lv}', {'lv': tr(base.name)}));
+    return Container(
+      decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.ball, width: 2)),
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(builder: (context, box) {
+        final thumb = SizedBox(width: box.maxWidth < 520 ? 120 : 170, child: LevelThumb(lv: base, ink: ink));
+        final info = Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('DESAFIO DO DIA · {d}', {'d': date}), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, letterSpacing: 1, color: c.cw))),
+              Text(tr(base.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 19, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(
+                done
+                    ? tr('Vencido hoje: {t} s.', {'t': fmt(((rec['t'] as num?) ?? 0).toDouble())})
+                    : tr(online ? 'A mesma fase para todos. Com a conta, o seu resultado entra no ranking do dia.' : 'A mesma fase para todos, um desafio novo por dia.'),
+                maxLines: 2,
+                style: small,
+              ),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                TB(c: c, small: true, primary: !done, icon: Icons.play_arrow, label: done ? 'Jogar de novo' : 'Jogar', onTap: () => _play(context, g, g.playDaily)),
+                if (online) TB(c: c, small: true, icon: Icons.leaderboard_outlined, label: 'Ranking do dia', onTap: ranking),
+              ]),
+            ]),
+          ),
+        );
+        return InkWell(onTap: () => _play(context, g, g.playDaily), child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [thumb, info]));
+      }),
+    );
   }
 }
 
