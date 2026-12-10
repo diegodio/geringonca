@@ -284,7 +284,9 @@ class Level {
   bool verified;
 
   /// Remix: a fase da comunidade em que esta se baseou (código sem o # e nome).
-  String? basedOnCode, basedOnName;
+  /// Remix: a fase de origem (código e nome) e quem a criou ([basedOnAuthor] é
+  /// o apelido#código do autor, [basedOnTag] o código do perfil, para o link).
+  String? basedOnCode, basedOnName, basedOnAuthor, basedOnTag;
 
   Level({
     this.id,
@@ -310,6 +312,8 @@ class Level {
     this.verified = false,
     this.basedOnCode,
     this.basedOnName,
+    this.basedOnAuthor,
+    this.basedOnTag,
   })  : blocks = blocks ?? [],
         hills = hills ?? [],
         crates = crates ?? [],
@@ -345,7 +349,12 @@ class Level {
         if (looseBall) 'looseBall': true,
         if (budget != null) 'budget': budget,
         if (verified) 'verified': true,
-        if (basedOnCode != null) 'basedOn': {'code': basedOnCode, 'name': basedOnName ?? ''},
+        if (basedOnCode != null) 'basedOn': {
+            'code': basedOnCode,
+            'name': basedOnName ?? '',
+            if (basedOnAuthor != null) 'author': basedOnAuthor,
+            if (basedOnTag != null) 'tag': basedOnTag,
+          },
       };
 
   static String? _basedOn(Map m, String k) => m['basedOn'] is Map && (m['basedOn'] as Map)[k] is String ? (m['basedOn'] as Map)[k] as String : null;
@@ -388,6 +397,8 @@ class Level {
       verified: m['verified'] == true,
       basedOnCode: _cut(_basedOn(m, 'code')?.replaceAll(RegExp(r'[^a-z0-9]'), ''), 12),
       basedOnName: _cut(_basedOn(m, 'name'), 40),
+      basedOnAuthor: _cut(_basedOn(m, 'author'), 40),
+      basedOnTag: _cut(_basedOn(m, 'tag')?.replaceAll(RegExp(r'[^a-z0-9]'), ''), 12),
     );
   }
 

@@ -271,6 +271,7 @@ extension _Editor on _GamePageState {
     final armed = DateTime.now().difference(_delArmed).inMilliseconds < 3000;
     final ok = lv.verified;
     return [
+      if (lv.basedOnCode != null) RemixCredit(c: c, lv: lv),
       TextField(
         controller: _name,
         maxLength: 40,

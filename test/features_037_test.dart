@@ -133,6 +133,15 @@ void main() {
       final back = Level.fromJson(lv.toJson());
       expect(back.basedOnCode, 'hy8fr5');
       expect(back.basedOnName, 'Rampa da Ana');
+      // e quem criou a original, para o crédito «Remixada de ... por Ana#k0xxxx»
+      expect(lv.basedOnAuthor, 'Ana#k0xxxx');
+      expect(back.basedOnAuthor, 'Ana#k0xxxx');
+      expect(back.basedOnTag, 'k0xxxx');
+      // remixes antigos, sem autor guardado, continuam lendo só a fase de origem
+      final old = Level.fromJson({...lv.toJson(), 'basedOn': {'code': 'hy8fr5', 'name': 'Rampa da Ana'}});
+      expect(old.basedOnCode, 'hy8fr5');
+      expect(old.basedOnAuthor, isNull);
+      expect(old.basedOnTag, isNull);
       expect(Level.fromJson({...lv.toJson(), 'basedOn': {'code': '<B>!', 'name': 'x'}}).basedOnCode, isNull);
     });
 

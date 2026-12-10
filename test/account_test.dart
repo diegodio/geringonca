@@ -717,6 +717,49 @@ void main() {
     g.endWatch();
   });
 
+  testWidgets('remix: a página da fase mostra «Remixada de "original" por autor», com links', (t) async {
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    await t.runAsync(() async {
+      await g.account!.signIn('ana@x.com', 'segredo');
+      await settle();
+      await g.account!.setNickname('Ana');
+      final id = g.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g.progress.markVerified(id);
+      await g.account!.publish(id, true);
+      final orig = (await g.account!.community()).levels.single;
+      g.remixCommunity(orig);
+      final rid = g.progress.saveLevel(g.editLevel!..name = 'Meu remix');
+      g.progress.markVerified(rid);
+      await g.account!.publish(rid, true);
+    });
+    t.view
+      ..physicalSize = const Size(900, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await t.pumpWidget(MaterialApp(home: CommunityPage(g: g)));
+    await frames();
+    // o cartão do remix tem a etiqueta; o da original, não
+    expect(find.text('Remix'), findsOneWidget);
+    await t.tap(find.text('Meu remix'));
+    await frames();
+    expect(find.text('Remixada de'), findsOneWidget);
+    expect(find.text('"Rampa da Ana"'), findsOneWidget);
+    expect(find.text('Ana#k0xxxx'), findsOneWidget);
+    // o autor leva ao perfil
+    await t.tap(find.text('Ana#k0xxxx'));
+    await frames();
+    expect(find.byType(ProfilePage), findsOneWidget);
+  });
+
   group('apelido e soluções', () {
     test('primeira vez com o Google: pede o apelido (até 15 letras); o código é do perfil', () async {
       final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');
