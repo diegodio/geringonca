@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Ink;
@@ -11,6 +12,7 @@ import '../core/version.dart';
 import '../game/controller.dart';
 import '../game/ink.dart';
 import '../game/palette.dart';
+import '../game/profile_stats.dart';
 import '../game/progress.dart';
 import '../net/backend.dart';
 import 'game_page.dart';
@@ -25,6 +27,7 @@ import 'platform/link.dart';
 import 'widgets.dart';
 
 part 'community_page.dart';
+part 'search_bar.dart';
 
 /// Abre a bancada; [prepare] escolhe a fase ou abre o editor antes.
 Future<void> _play(BuildContext context, GameController g, [VoidCallback? prepare]) async {
@@ -229,9 +232,39 @@ class MenuPage extends StatelessWidget {
 }
 
 /// As fases: uma prancha por capítulo, em ordem de dificuldade, e as fases próprias.
-class LevelsPage extends StatelessWidget {
+/// Filtros da tela de Fases.
+enum _LevelFilter { all, todo, done, medals }
+
+class LevelsPage extends StatefulWidget {
   final GameController g;
   const LevelsPage({super.key, required this.g});
+  @override
+  State<LevelsPage> createState() => _LevelsPageState();
+}
+
+class _LevelsPageState extends State<LevelsPage> {
+  GameController get g => widget.g;
+  final _search = TextEditingController();
+  String _q = '';
+  _LevelFilter _filter = _LevelFilter.all;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// A fase aparece com a busca e o filtro atuais?
+  bool _shows(Level lv) {
+    final pr = g.progress, id = lv.id!;
+    if (!nameMatches(_q, [tr(lv.name), lv.name])) return false;
+    return switch (_filter) {
+      _LevelFilter.all => true,
+      _LevelFilter.todo => !pr.isDone(id),
+      _LevelFilter.done => pr.isDone(id),
+      _LevelFilter.medals => pr.isDone(id) && pr.starsOf(id) < _targetCount(lv),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -239,45 +272,65 @@ class LevelsPage extends StatelessWidget {
     final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
     return _menuList(c, g, (context) {
       final pr = g.progress;
+      final custom = pr.custom.where(_shows).toList();
+      var shown = custom.length;
+      final chapters = <Widget>[];
+      for (final (ci, (title, sub, count)) in kChapters.indexed) {
+        final first = kChapters.take(ci).fold(0, (a, ch) => a + ch.$3);
+        final levels = kBuiltin.skip(first).take(count).toList();
+        // o número da fase continua o da ordem do jogo, mesmo filtrando
+        final visible = [for (final (i, lv) in levels.indexed) if (_shows(lv)) (first + i + 1, lv)];
+        if (visible.isEmpty) continue;
+        shown += visible.length;
+        if (chapters.isNotEmpty) chapters.add(const SizedBox(height: 22));
+        // uma prancha por capítulo, em ordem de dificuldade
+        chapters.add(_Sheet(
+          c: c,
+          number: ci + 1,
+          title: tr(title),
+          sub: tr(sub),
+          done: levels.where((l) => pr.isDone(l.id!)).length,
+          count: count,
+          child: _grid([
+            for (final (n, lv) in visible) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, number: n, width: w, onTap: () => _openLevel(context, g, lv)),
+          ]),
+        ));
+      }
       return [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 4),
           Text(tr('Fases'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink))),
         ]),
-                      const SizedBox(height: 26),
-                      // uma prancha por capítulo, em ordem de dificuldade
-                      for (final (ci, (title, sub, count)) in kChapters.indexed) ...[
-                        if (ci > 0) const SizedBox(height: 22),
-                        Builder(builder: (context) {
-                          final first = kChapters.take(ci).fold(0, (a, ch) => a + ch.$3);
-                          final levels = kBuiltin.skip(first).take(count).toList();
-                          final doneHere = levels.where((l) => pr.isDone(l.id!)).length;
-                          return _Sheet(
-                            c: c,
-                            number: ci + 1,
-                            title: tr(title),
-                            sub: tr(sub),
-                            done: doneHere,
-                            count: count,
-                            child: _grid([
-                              for (final (i, lv) in levels.indexed)
-                                (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, number: first + i + 1, width: w, onTap: () => _openLevel(context, g, lv)),
-                            ]),
-                          );
-                        }),
-                      ],
-                      if (pr.custom.isNotEmpty) ...[
-                        const SizedBox(height: 22),
-                        _Sheet(
-                          c: c,
-                          title: tr('Minhas fases'),
-                          sub: tr('Criadas no editor ou recebidas por código. Estão sempre liberadas.'),
-                          child: _grid([
-                            for (final lv in pr.custom) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, width: w, onTap: () => _openLevel(context, g, lv)),
-                          ]),
-                        ),
-                      ],
+        const SizedBox(height: 12),
+        _SearchFilters<_LevelFilter>(
+          c: c,
+          ctl: _search,
+          hint: 'Procurar fase pelo nome',
+          onSearch: (v) => setState(() => _q = v),
+          filters: const [
+            (_LevelFilter.all, 'Todas'),
+            (_LevelFilter.todo, 'A vencer'),
+            (_LevelFilter.done, 'Vencidas'),
+            (_LevelFilter.medals, 'Faltam medalhas'),
+          ],
+          filter: _filter,
+          onFilter: (f) => setState(() => _filter = f),
+        ),
+        const SizedBox(height: 22),
+        ...chapters,
+        if (custom.isNotEmpty) ...[
+          if (chapters.isNotEmpty) const SizedBox(height: 22),
+          _Sheet(
+            c: c,
+            title: tr('Minhas fases'),
+            sub: tr('Criadas no editor ou recebidas por código. Estão sempre liberadas.'),
+            child: _grid([
+              for (final lv in custom) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, width: w, onTap: () => _openLevel(context, g, lv)),
+            ]),
+          ),
+        ],
+        if (shown == 0) Text(tr('Nenhuma fase encontrada.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.muted))),
       ];
     });
   }
