@@ -394,7 +394,12 @@ class _LevelSheetState extends State<_LevelSheet> {
   void _remix() {
     _close();
     final outer = widget.outer;
-    if (outer.mounted) _play(outer, g, () => g.remixCommunity(lv));
+    if (outer.mounted) {
+      _play(outer, g, () {
+        g.remixCommunity(lv);
+        g.editFromMenu = true;
+      });
+    }
   }
 
   /// Remix: abre a página da fase original.

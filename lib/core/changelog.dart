@@ -14,6 +14,11 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.38.01',
+    date: '2026-12-10',
+    items: ['Editor: a seta de voltar funciona, e Cancelar volta para o início quando a fase foi criada pelo menu (antes ia para a fase 1). Com mudança sem salvar, o jogo pergunta antes de sair.'],
+  ),
+  (
     version: '0.38.00',
     date: '2026-12-10',
     items: [

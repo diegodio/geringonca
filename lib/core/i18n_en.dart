@@ -1840,4 +1840,14 @@ const kEn = <String, String>{
       'Type a nickname.',
   'Esta fase foi ocultada pela moderação e não pode ser publicada.':
       'This level was hidden by moderation and can\'t be published.',
+  'Sair sem salvar?':
+      'Leave without saving?',
+  'As mudanças nesta fase vão se perder.':
+      'Your changes to this level will be lost.',
+  'Continuar editando':
+      'Keep editing',
+  'Sair sem salvar':
+      'Leave without saving',
+  'Editor: a seta de voltar funciona, e Cancelar volta para o início quando a fase foi criada pelo menu (antes ia para a fase 1). Com mudança sem salvar, o jogo pergunta antes de sair.':
+      'Editor: the back arrow works, and Cancel goes back to the start when the level was created from the menu (it used to go to level 1). With unsaved changes, the game asks before leaving.',
 };

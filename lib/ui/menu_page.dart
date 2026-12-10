@@ -188,7 +188,10 @@ class MenuPage extends StatelessWidget {
                         if (g.account?.enabled ?? false)
                           (w) => _HomeCard(c: c, width: w, icon: Icons.public, title: tr('Comunidade'), sub: tr('Fases criadas pelos jogadores'),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CommunityPage(g: g)))),
-                        (w) => _HomeCard(c: c, width: w, icon: Icons.architecture, title: tr('Criar fase'), sub: tr('Monte a sua no editor'), onTap: () => _play(context, g, g.newLevel)),
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.architecture, title: tr('Criar fase'), sub: tr('Monte a sua no editor'), onTap: () => _play(context, g, () {
+                          g.newLevel();
+                          g.editFromMenu = true;
+                        })),
                         (w) => _HomeCard(c: c, width: w, icon: Icons.school_outlined, title: tr('Tutorial'), sub: tr('O básico, passo a passo'), onTap: () => _play(context, g, g.startTutorial)),
                         (w) => _HomeCard(c: c, width: w, icon: Icons.menu_book_outlined, title: tr('Como jogar'), sub: tr('Peças, regras e medalhas'), onTap: () => _howTo(context, c)),
                       ]),
