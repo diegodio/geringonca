@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../core/daily.dart';
 import '../core/i18n.dart';
 import '../core/levels.dart';
 import '../core/model.dart';
@@ -25,7 +26,7 @@ import '../game/palette.dart';
 import '../game/progress.dart';
 import 'account_sheet.dart';
 import 'how_to_play.dart';
-import 'menu_page.dart' show showCommunityLevel;
+import 'menu_page.dart' show showCommunityLevel, showRanking;
 import 'options.dart';
 import 'platform/link.dart';
 import 'widgets.dart';
@@ -136,6 +137,23 @@ class _GamePageState extends State<GamePage> {
     if (n != null) g.community = n;
   }
 
+  /// A fase aberta tem ranking (fase pronta ou desafio do dia, com servidor)?
+  bool get _canRank => g.rankingKey != null && (g.account?.enabled ?? false) && !g.testing;
+
+  /// Ranking da fase pronta ou do desafio do dia aberto.
+  Future<void> _ranking() async {
+    final key = g.rankingKey;
+    if (key == null) return;
+    final daily = g.isDaily;
+    final base = daily ? dailyBase(g.level.id!.substring(1)) : g.level;
+    await showRanking(context, g,
+        rankKey: key,
+        base: base,
+        localId: g.level.id!,
+        title: daily ? tr('Desafio do dia: {lv}', {'lv': tr(base.name)}) : tr(base.name),
+        inGame: true);
+  }
+
   /// Dá (ou tira) o joinha na fase da comunidade aberta.
   Future<void> _like() async {
     final a = g.account, id = g.communityId;
@@ -235,7 +253,16 @@ class _GamePageState extends State<GamePage> {
                     style: withSymbols(GoogleFonts.chakraPetch(fontSize: narrow ? 16 : (compact ? 19 : 22), fontWeight: FontWeight.w700, color: c.ink))),
                 if (g.mode != Mode.edit)
                   Row(children: [
-                    Text(g.testing ? tr('Fase de teste') : idx >= 0 ? tr('Fase {n}', {'n': (idx + 1).toString().padLeft(2, '0')}) : tr('Minha fase'),
+                    Text(
+                        g.testing
+                            ? tr('Fase de teste')
+                            : idx >= 0
+                            ? tr('Fase {n}', {'n': (idx + 1).toString().padLeft(2, '0')})
+                            : g.isDaily
+                            ? tr('Desafio do dia')
+                            : g.communityId != null
+                            ? tr('Comunidade')
+                            : tr('Minha fase'),
                         style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
                     if (!g.testing) Icon(Icons.expand_more, size: 16, color: c.muted),
                   ]),
@@ -294,6 +321,8 @@ class _GamePageState extends State<GamePage> {
         'publish' => _publish(),
         'like' => _like(),
         'solutions' => _solutions(),
+        'ranking' => _ranking(),
+        'remix' => g.community == null ? null : g.remixCommunity(g.community!),
         'new' => _newLevel(c),
         'help' => _howTo(c),
         'tutorial' => g.startTutorial(),
@@ -306,6 +335,7 @@ class _GamePageState extends State<GamePage> {
       itemBuilder: (_) => [
         item('info', Icons.emoji_events_outlined, 'Metas e desafios', enabled: !edit),
         item('best', Icons.slow_motion_video, 'Ver a melhor solução', enabled: build && g.best != null),
+        if (_canRank) item('ranking', Icons.leaderboard_outlined, 'Ranking da fase'),
         const PopupMenuDivider(),
         item('sample', Icons.auto_fix_high, 'Carregar exemplo', enabled: build && g.hasSample),
         item('clear', Icons.layers_clear_outlined, 'Limpar bancada', enabled: build && g.parts.isNotEmpty),
@@ -325,6 +355,7 @@ class _GamePageState extends State<GamePage> {
         if (_canPublish)
           item('publish', Icons.public, g.progress.isPublished(g.level.id!) ? 'Tirar da comunidade' : 'Publicar na comunidade', enabled: build),
         if (g.communityId != null) item('solutions', Icons.format_list_numbered, 'Autor e soluções'),
+        if (g.communityId != null && g.community?.id == g.communityId) item('remix', Icons.call_split, 'Remixar esta fase', enabled: build),
         if (g.communityId != null)
           item('like', g.account!.liked.contains(g.communityId) ? Icons.thumb_up : Icons.thumb_up_outlined,
               g.account!.liked.contains(g.communityId) ? 'Tirar o joinha' : 'Dar joinha'),

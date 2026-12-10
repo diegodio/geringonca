@@ -61,6 +61,22 @@ mixin _LevelEditor on GameState {
     _enterEdit(lv);
   }
 
+  /// Remix de uma fase da comunidade: abre uma cópia no editor ("Remix de …"),
+  /// que guarda em qual fase se baseou (o código e o nome aparecem quando ela
+  /// for publicada). A original não muda.
+  void remixCommunity(CommunityLevel c) {
+    if (mode == Mode.run) stop(quiet: true);
+    final lv = Level.fromJson(c.data)
+      ..id = null
+      ..name = tr('Remix de {n}', {'n': c.name.isEmpty ? tr('Sem nome') : c.name})
+      ..verified = false
+      ..basedOnCode = c.code.isEmpty ? null : c.code
+      ..basedOnName = c.name;
+    if (lv.name.length > 40) lv.name = lv.name.substring(0, 40);
+    _enterEdit(lv);
+    track('remix');
+  }
+
   /// Fase nova: sempre em branco, com chão, área de construção, meta e bola.
   void newLevel() => _enterEdit(blankLevel()..name = tr('Fase nova'));
 

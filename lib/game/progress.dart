@@ -68,9 +68,10 @@ class Progress {
 
   bool isCommunity(String? id) => id != null && id.startsWith('p') && visiting.any((l) => l.id == id);
 
-  /// Abre uma fase da comunidade para jogar; devolve o id local dela.
-  String visitLevel(String remoteId, Level lv) {
-    final id = 'p$remoteId';
+  /// Abre uma fase da comunidade (ou o desafio do dia, com [prefix] "d") para
+  /// jogar; devolve o id local dela.
+  String visitLevel(String remoteId, Level lv, {String prefix = 'p'}) {
+    final id = '$prefix$remoteId';
     lv.id = id;
     visiting.removeWhere((l) => l.id == id);
     visiting.add(lv);

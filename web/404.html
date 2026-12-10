@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geringonça</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Geringonça">
+<meta property="og:title" content="Geringonça">
+<meta property="og:description" content="Monte engenhocas com barras, rodas e ímãs e leve a bola até a meta. Jogo de física grátis no navegador.">
+<meta property="og:image" content="https://diegodio.github.io/geringonca/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Links de fase ou perfil que ainda não têm página de prévia (publicados
+  // depois da última publicação do jogo): .../f/<código> leva a ...#f=<código>.
+  // Qualquer outro endereço que não existe volta para o jogo.
+  (function () {
+    var p = location.pathname;
+    var m = p.match(/^(.*?\/)(f|u)\/([a-z0-9]{3,12})\/?$/);
+    var base = m ? m[1] : (p.match(/^\/[^\/]+\//) || ['/'])[0];
+    location.replace(base + (m ? '#' + m[2] + '=' + m[3] : ''));
+  })();
+</script>
+</head>
+<body style="font-family:sans-serif;background:#f3f6f7;color:#1c2a33;padding:24px">
+<p><a href="/geringonca/">Abrir o Geringonça</a></p>
+</body>
+</html>

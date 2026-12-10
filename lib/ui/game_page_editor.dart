@@ -22,15 +22,23 @@ extension _Editor on _GamePageState {
   /// Fase nova: sempre em branco, com chão (o chão liga e desliga no editor).
   void _newLevel(Palette c) => g.newLevel();
 
-  /// Editor em três abas (Desenhar, Regras e Fase), com Testar, Cancelar e Salvar
+  /// Editor em três abas (Desenhar, Regras e Fase), com os passos da fase
+  /// (desenhar, testar e vencer, salvar) no topo e Testar, Cancelar e Salvar
   /// sempre à vista.
   Widget _editorPanel(Palette c) {
     final lv = g.editLevel!;
     const tabs = ['Desenhar', 'Regras', 'Fase'];
     return Panel(c: c, accent: true, children: [
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        for (final (i, t) in tabs.indexed) TB(c: c, small: true, label: t, pressed: _edTab == i, onTap: () => _rebuild(() => _edTab = i)),
-      ]),
+      _edSteps(c, lv),
+      SegmentedButton<int>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: const EdgeInsets.symmetric(horizontal: 6)),
+        segments: [
+          for (final (i, t) in tabs.indexed) ButtonSegment(value: i, tooltip: tr(t), label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(t), maxLines: 1))),
+        ],
+        selected: {_edTab},
+        onSelectionChanged: (v) => _rebuild(() => _edTab = v.first),
+      ),
       ...switch (_edTab) {
         0 => _edDraw(c, lv),
         1 => _edRules(c, lv),
@@ -39,41 +47,100 @@ extension _Editor on _GamePageState {
     ]);
   }
 
+  /// Os três passos de uma fase nova, marcados conforme a pessoa avança:
+  /// desenhar o cenário, testar e vencer (a fase fica verificada) e salvar.
+  Widget _edSteps(Palette c, Level lv) {
+    final drawn = lv.blocks.isNotEmpty ||
+        lv.plats.isNotEmpty ||
+        lv.hills.isNotEmpty ||
+        lv.crates.isNotEmpty ||
+        lv.lifts.isNotEmpty ||
+        lv.seesaws.isNotEmpty ||
+        lv.doors.isNotEmpty ||
+        lv.magnets.isNotEmpty ||
+        g.canEditUndo;
+    final steps = [('Desenhar', drawn), ('Vencer', lv.verified), ('Salvar', false)];
+    final next = steps.indexWhere((s) => !s.$2);
+    return FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final (i, (name, done)) in steps.indexed) ...[
+        if (i > 0) Icon(Icons.chevron_right, size: 16, color: c.muted),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(done ? Icons.check_circle : (i == next ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+              size: 16, color: done ? c.zone : (i == next ? c.accent : c.muted)),
+          const SizedBox(width: 4),
+          Text(tr(name),
+              style: withSymbols(GoogleFonts.ibmPlexSans(
+                  fontSize: 12.5, fontWeight: i == next ? FontWeight.w700 : FontWeight.w400, color: done ? c.zone : (i == next ? c.ink : c.muted)))),
+        ]),
+      ],
+    ]));
+  }
+
   /// Testar, Cancelar e Salvar: fora da rolagem, sempre à vista.
   Widget _editorActions(Palette c) => Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-        TB(c: c, small: true, icon: Icons.play_arrow_rounded, label: 'Testar', tooltip: 'Jogar a fase como está, sem sair do editor', onTap: g.testEdit),
         TB(c: c, small: true, label: 'Cancelar', onTap: g.cancelEdit),
-        TB(c: c, small: true, primary: true, label: 'Salvar fase', onTap: g.saveEdit),
+        TB(c: c, small: true, icon: Icons.play_arrow_rounded, label: 'Testar', tooltip: 'Jogar a fase como está, sem sair do editor', onTap: g.testEdit),
+        TB(c: c, small: true, primary: true, icon: Icons.save_outlined, label: 'Salvar fase', onTap: g.saveEdit),
       ]);
 
   List<Widget> _edDraw(Palette c, Level lv) {
     Widget et(String id, String text, Widget sw) => TB(c: c, small: true, label: text, leading: sw, pressed: g.etool == id, onTap: () => g.setETool(id));
+    Widget group(String title, List<Widget> tools) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          label(c, title),
+          const SizedBox(height: 4),
+          Wrap(spacing: 6, runSpacing: 6, children: tools),
+        ]);
+    final hint = kEHints[g.etool];
     return [
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        TB(c: c, small: true, icon: Icons.ads_click, label: 'Ajustar', pressed: g.etool == 'eselect', onTap: () => g.setETool('eselect')),
-        et('block', 'Bloco', Sw.sq(c.ground)),
-        et('crate', 'Caixa solta', Sw.sq(c.crate)),
-        et('hill', 'Morro', const Icon(Icons.landscape_outlined, size: 18)),
-        et('plat', 'Plataforma', Sw.bar(c.ground)),
-        et('lift', 'Elevador', Sw.bar(c.lift)),
-        et('seesaw', 'Gangorra', Transform.rotate(angle: -.35, child: Sw.bar(c.lift))),
-        et('door', 'Porta', Sw.sq(c.door)),
-        et('button', 'Botão', Sw.bar(c.door)),
+      // ferramentas de mexer no que já existe, sempre no topo
+      LayoutBuilder(builder: (context, box) {
+        final wide = box.maxWidth >= 250; // no celular deitado, sem os ícones
+        return Row(children: [
+        Expanded(child: TB(c: c, small: true, icon: wide ? Icons.ads_click : null, label: 'Ajustar', tooltip: 'Selecionar, mover e mudar o tamanho', pressed: g.etool == 'eselect', onTap: () => g.setETool('eselect'))),
+        const SizedBox(width: 6),
+        Expanded(child: TB(c: c, small: true, icon: wide ? Icons.delete_outline : null, label: 'Apagar', pressed: g.etool == 'edel', onTap: () => g.setETool('edel'))),
+        IconBtn(c: c, icon: Icons.undo, tooltip: 'Desfazer', size: 32, onTap: g.canEditUndo ? g.editUndo : null),
+        IconBtn(c: c, icon: Icons.redo, tooltip: 'Refazer', size: 32, onTap: g.canEditRedo ? g.editRedo : null),
+      ]);
+      }),
+      // o que a ferramenta escolhida faz, inteiro (na barra de baixo ele pode ser cortado)
+      if (hint != null)
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+          decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.lightbulb_outline, size: 16, color: c.accent),
+            const SizedBox(width: 6),
+            Expanded(child: Text(tr(hint), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.ink)))),
+          ]),
+        ),
+      if (g.selected != null) _selPanel(c),
+      group('O essencial', [
         et('zone', 'Área de construção', Sw.sq(c.zone.withValues(alpha: .5))),
         et('goal', 'Meta', Sw.sq(c.goal.withValues(alpha: .5))),
         et('ball', 'Bola', Sw.dot(c.ball, c.ink)),
+      ]),
+      group('Terreno', [
+        et('block', 'Bloco', Sw.sq(c.ground)),
+        et('plat', 'Plataforma', Sw.bar(c.ground)),
+        et('hill', 'Morro', const Icon(Icons.landscape_outlined, size: 18)),
+      ]),
+      group('Coisas que se mexem', [
+        et('crate', 'Caixa solta', Sw.sq(c.crate)),
+        et('lift', 'Elevador', Sw.bar(c.lift)),
+        et('seesaw', 'Gangorra', Transform.rotate(angle: -.35, child: Sw.bar(c.lift))),
+      ]),
+      group('Portas e ímãs', [
+        et('door', 'Porta', Sw.sq(c.door)),
+        et('button', 'Botão', Sw.bar(c.door)),
         et('magN', 'Ímã fixo N', Sw.mag(c.mN, c.ink, 'N')),
         et('magS', 'Ímã fixo S', Sw.mag(c.mS, c.ink, 'S')),
-        TB(c: c, small: true, icon: Icons.delete_outline, label: 'Apagar', pressed: g.etool == 'edel', onTap: () => g.setETool('edel')),
       ]),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      group('Bancada', [
         TB(c: c, small: true, icon: Icons.grid_4x4, label: 'Grade', tooltip: 'Encaixar de 20 em 20 cm (desligada: de 5 em 5)', pressed: g.egrid, onTap: g.toggleGrid),
-        TB(c: c, small: true, label: 'Chão', pressed: lv.ground, onTap: g.toggleGround),
+        TB(c: c, small: true, icon: Icons.horizontal_rule, label: 'Chão', tooltip: 'Ligar ou desligar o chão', pressed: lv.ground, onTap: g.toggleGround),
         TB(c: c, small: true, icon: Icons.flip, label: 'Espelhar', tooltip: 'Inverter a fase da esquerda para a direita', onTap: g.mirrorLevel),
-        TB(c: c, small: true, icon: Icons.undo, label: 'Desfazer', onTap: g.canEditUndo ? g.editUndo : null),
-        TB(c: c, small: true, icon: Icons.redo, label: 'Refazer', onTap: g.canEditRedo ? g.editRedo : null),
       ]),
-      if (g.selected != null) _selPanel(c),
     ];
   }
 

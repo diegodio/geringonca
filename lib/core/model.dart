@@ -283,6 +283,9 @@ class Level {
   /// no link de compartilhamento). Qualquer mudança no cenário ou nas regras desfaz.
   bool verified;
 
+  /// Remix: a fase da comunidade em que esta se baseou (código sem o # e nome).
+  String? basedOnCode, basedOnName;
+
   Level({
     this.id,
     required this.name,
@@ -305,6 +308,8 @@ class Level {
     this.looseBall = false,
     this.budget,
     this.verified = false,
+    this.basedOnCode,
+    this.basedOnName,
   })  : blocks = blocks ?? [],
         hills = hills ?? [],
         crates = crates ?? [],
@@ -340,7 +345,11 @@ class Level {
         if (looseBall) 'looseBall': true,
         if (budget != null) 'budget': budget,
         if (verified) 'verified': true,
+        if (basedOnCode != null) 'basedOn': {'code': basedOnCode, 'name': basedOnName ?? ''},
       };
+
+  static String? _basedOn(Map m, String k) => m['basedOn'] is Map && (m['basedOn'] as Map)[k] is String ? (m['basedOn'] as Map)[k] as String : null;
+  static String? _cut(String? s, int max) => s == null || s.isEmpty ? null : s.substring(0, math.min(max, s.length));
 
   /// Lê uma fase com limites de tamanho, como a versão HTML (também serve para códigos importados).
   static Level fromJson(dynamic o) {
@@ -377,6 +386,8 @@ class Level {
       looseBall: m['looseBall'] == true,
       budget: numOrNull(m['budget'])?.round(),
       verified: m['verified'] == true,
+      basedOnCode: _cut(_basedOn(m, 'code')?.replaceAll(RegExp(r'[^a-z0-9]'), ''), 12),
+      basedOnName: _cut(_basedOn(m, 'name'), 40),
     );
   }
 

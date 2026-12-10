@@ -14,8 +14,9 @@ import sys
 
 web = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__))
-skip_dirs = {'canvaskit'}
-skip_files = {'sw.js', 'flutter_service_worker.js', '.last_build_id', 'version.json'}
+# f/ e u/: as prévias de link (tool/gen_previews.py), fora do cache e da versão
+skip_dirs = {'canvaskit', 'f', 'u'}
+skip_files = {'sw.js', 'flutter_service_worker.js', '.last_build_id', 'version.json', '404.html', 'og.png', 'previews.json'}
 # o jogo vem em duas versões (WebAssembly e JS) e o navegador usa uma só:
 # o service worker guarda apenas a que este aparelho usa (veja sw_template.js)
 entry_files = {'main.dart.wasm', 'main.dart.mjs', 'main.dart.js'}
