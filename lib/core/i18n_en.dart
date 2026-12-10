@@ -1808,4 +1808,20 @@ const kEn = <String, String>{
       'violence or threats',
   '{p} bateu o seu tempo em "{f}": {t} s (o seu: {m} s).':
       '{p} beat your time on "{f}": {t} s (yours: {m} s).',
+  'Esta vitória não entrou na lista de soluções: a sua solução guardada é melhor.':
+      'This win did not go on the solutions list: your saved solution is better.',
+  'A sua solução guardada: {t} s, custo \${c}, 1 peça.':
+      'Your saved solution: {t} s, cost \${c}, 1 piece.',
+  'A sua solução guardada: {t} s, custo \${c}, {n} peças.':
+      'Your saved solution: {t} s, cost \${c}, {n} pieces.',
+  'Usar como minha solução':
+      'Use as my solution',
+  'Trocar a solução guardada por esta, mesmo que fique mais abaixo na lista':
+      'Replace your saved solution with this one, even if it ranks lower',
+  'Pronto: esta é agora a sua solução nesta fase.':
+      'Done: this is now your solution for this level.',
+  'Entre na sua conta para guardar a solução.':
+      'Sign in to save the solution.',
+  'Fases da comunidade: quando uma vitória nova não entra na lista porque a sua solução guardada é melhor, o botão "Usar como minha solução" troca pela nova mesmo assim.':
+      'Community levels: when a new win doesn\'t go on the list because your saved solution is better, the "Use as my solution" button swaps it in anyway.',
 };
