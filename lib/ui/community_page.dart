@@ -57,11 +57,18 @@ class CommunityPage extends StatefulWidget {
   State<CommunityPage> createState() => _CommunityPageState();
 }
 
+/// Filtros da comunidade (sobre a lista que veio do servidor).
+enum _CommunityFilter { all, todo, done, unsolved }
+
 class _CommunityPageState extends State<CommunityPage> {
   GameController get g => widget.g;
   bool _recent = false, _loading = false;
   List<CommunityLevel> _levels = [];
   String? _error;
+  final _search = TextEditingController();
+  Timer? _typing;
+  _CommunityFilter _filter = _CommunityFilter.all;
+  int _ask = 0; // só a última busca conta (as respostas podem chegar fora de ordem)
 
   @override
   void initState() {
@@ -69,12 +76,36 @@ class _CommunityPageState extends State<CommunityPage> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _typing?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Busca pelo nome no servidor, esperando a pessoa parar de digitar.
+  void _searchChanged(String _) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 400), _load);
+  }
+
+  bool _shows(CommunityLevel lv) {
+    final done = g.progress.isDone('p${lv.id}');
+    return switch (_filter) {
+      _CommunityFilter.all => true,
+      _CommunityFilter.todo => !done,
+      _CommunityFilter.done => done,
+      _CommunityFilter.unsolved => lv.solutions == 0,
+    };
+  }
+
   Future<void> _load() async {
     final a = g.account;
     if (a == null) return;
+    final ask = ++_ask;
     setState(() => _loading = true);
-    final r = await a.community(recent: _recent);
-    if (!mounted) return;
+    final r = await a.community(recent: _recent, search: _search.text);
+    if (!mounted || ask != _ask) return;
     setState(() {
       _loading = false;
       _levels = r.levels;
@@ -91,6 +122,7 @@ class _CommunityPageState extends State<CommunityPage> {
     final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.ink));
     return _menuScaffold(c, g, (context) {
       final me = g.account?.me;
+      final shown = _levels.where(_shows).toList();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
@@ -118,10 +150,29 @@ class _CommunityPageState extends State<CommunityPage> {
                 },
         ),
         const SizedBox(height: 12),
+        _SearchFilters<_CommunityFilter>(
+          c: c,
+          ctl: _search,
+          hint: 'Procurar fase pelo nome',
+          onSearch: _searchChanged,
+          filters: const [
+            (_CommunityFilter.all, 'Todas'),
+            (_CommunityFilter.todo, 'A vencer'),
+            (_CommunityFilter.done, 'Vencidas'),
+            (_CommunityFilter.unsolved, 'Sem soluções ainda'),
+          ],
+          filter: _filter,
+          onFilter: (f) => setState(() => _filter = f),
+        ),
+        const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
-        if (!_loading && _error == null && _levels.isEmpty) Text(tr('Ainda não há fases publicadas. Seja a primeira pessoa a publicar!'), style: text),
-        _CommunityGrid(g: g, c: c, ink: ink, levels: _levels, onChanged: _replace),
+        if (!_loading && _error == null && shown.isEmpty)
+          Text(
+            tr(_levels.isEmpty && _search.text.trim().isEmpty ? 'Ainda não há fases publicadas. Seja a primeira pessoa a publicar!' : 'Nenhuma fase encontrada.'),
+            style: text,
+          ),
+        _CommunityGrid(g: g, c: c, ink: ink, levels: shown, onChanged: _replace),
       ]);
     });
   }
@@ -316,10 +367,13 @@ class _LevelSheetState extends State<_LevelSheet> {
     if (outer.mounted) _play(outer, g, () => g.watchSolution(lv, s));
   }
 
-  void _author() {
+  void _author() => _openAuthor(lv.author);
+
+  /// Fecha a folha e abre o perfil de alguém (quem criou a fase ou fez uma solução).
+  void _openAuthor(PublicProfile p) {
     _close();
     final outer = widget.outer;
-    if (outer.mounted && lv.author.tag.isNotEmpty) openProfile(outer, g, lv.author.tag);
+    if (outer.mounted && p.tag.isNotEmpty) openProfile(outer, g, p.tag);
   }
 
   Future<void> _shareLevel() async {
@@ -389,7 +443,14 @@ class _LevelSheetState extends State<_LevelSheet> {
               if (_loading) const LinearProgressIndicator(),
               if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
               if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém venceu esta fase ainda.'), style: muted),
-              for (final (i, s) in _list.indexed) _SolutionRow(c: c, rank: i + 1, s: s, mine: s.author.id == g.account?.me?.id, onWatch: () => _watch(s)),
+              for (final (i, s) in _list.indexed) _SolutionRow(
+                  c: c,
+                  rank: i + 1,
+                  s: s,
+                  mine: s.author.id == g.account?.me?.id,
+                  onWatch: () => _watch(s),
+                  onAuthor: s.author.tag.isEmpty ? null : () => _openAuthor(s.author),
+                ),
             ]),
           ),
         ),
@@ -405,7 +466,10 @@ class _SolutionRow extends StatelessWidget {
   final Solution s;
   final bool mine;
   final VoidCallback onWatch;
-  const _SolutionRow({required this.c, required this.rank, required this.s, required this.mine, required this.onWatch});
+
+  /// Tocar no nome abre o perfil de quem fez a solução.
+  final VoidCallback? onAuthor;
+  const _SolutionRow({required this.c, required this.rank, required this.s, required this.mine, required this.onWatch, this.onAuthor});
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +489,14 @@ class _SolutionRow extends StatelessWidget {
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(handleOf(s.author), maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+            InkWell(
+              onTap: onAuthor,
+              child: Text(handleOf(s.author),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: withSymbols(GoogleFonts.ibmPlexSans(
+                      fontSize: 14, fontWeight: FontWeight.w600, color: onAuthor == null ? c.ink : c.accent, decoration: onAuthor == null ? null : TextDecoration.underline, decorationColor: c.accent))),
+            ),
             Text('${fmt(s.t)} s · ${trN(s.n, '1 peça', '{n} peças')} · \$${s.c}', style: mono),
           ]),
         ),
@@ -451,6 +522,7 @@ class _ProfilePageState extends State<ProfilePage> {
   PublicProfile? _p;
   List<CommunityLevel> _levels = [];
   String? _error;
+  ProfileStats? _stats;
 
   @override
   void initState() {
@@ -463,12 +535,15 @@ class _ProfilePageState extends State<ProfilePage> {
     if (a == null) return setState(() => _loading = false);
     setState(() => _loading = true);
     final r = await a.profile(widget.tag);
+    final p = r.data?.profile;
+    final stats = p == null ? null : await a.achievements(p.id);
     if (!mounted) return;
     setState(() {
       _loading = false;
-      _p = r.data?.profile;
+      _p = p;
       _levels = r.data?.levels ?? [];
       _error = r.error;
+      _stats = stats;
     });
   }
 
@@ -505,7 +580,6 @@ class _ProfilePageState extends State<ProfilePage> {
           if (p != null) IconButton(tooltip: tr('Compartilhar perfil'), icon: Icon(Icons.ios_share, color: c.muted), onPressed: () => _share(context, p)),
         ]),
         const SizedBox(height: 6),
-        if (p != null) Text(trN(_levels.length, '1 fase publicada', '{n} fases publicadas'), style: muted),
         if (mine) ...[
           const SizedBox(height: 8),
           Align(
@@ -519,8 +593,20 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
-        if (p != null && !_loading && _levels.isEmpty)
-          Text(tr(mine ? 'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".' : 'Nenhuma fase publicada ainda.'), style: muted),
+        if (p != null && !_loading) ...[
+          // no próprio perfil, o progresso deste aparelho (sempre o mais atual)
+          _ProfileStatsCard(c: c, stats: mine ? ProfileStats.from(g.progress.syncData()) : _stats),
+          const SizedBox(height: 22),
+          Text(tr('Fases publicadas na comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink))),
+          const SizedBox(height: 2),
+          Text(
+            _levels.isEmpty
+                ? tr(mine ? 'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".' : 'Nenhuma fase publicada ainda.')
+                : trN(_levels.length, '1 fase publicada', '{n} fases publicadas'),
+            style: muted,
+          ),
+          const SizedBox(height: 10),
+        ],
         _CommunityGrid(
           g: g,
           c: c,
@@ -531,5 +617,83 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
       ]);
     });
+  }
+}
+
+/// Conquistas e medalhas no perfil: fases vencidas, medalhas por tipo, desafios
+/// extras e capítulos completos (com todas as medalhas, uma estrela).
+class _ProfileStatsCard extends StatelessWidget {
+  final Palette c;
+  final ProfileStats? stats;
+  const _ProfileStatsCard({required this.c, required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = stats;
+    final title = withSymbols(GoogleFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink));
+    final small = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+    Widget big(IconData icon, Color color, String value, String label) => Padding(
+          padding: const EdgeInsets.only(right: 22, bottom: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Icon(icon, size: 24, color: color),
+            const SizedBox(width: 6),
+            Text(value, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 24, fontWeight: FontWeight.w700, color: c.ink))),
+            const SizedBox(width: 6),
+            Text(tr(label), style: small),
+          ]),
+        );
+    return Container(
+      decoration: BoxDecoration(color: c.paper.withValues(alpha: .93), borderRadius: BorderRadius.circular(10), border: Border.all(color: c.line)),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Conquistas e medalhas'), style: title),
+        const SizedBox(height: 8),
+        if (s == null)
+          Text(tr('Ainda sem conquistas para mostrar.'), style: small)
+        else ...[
+          Wrap(children: [
+            big(Icons.flag_outlined, c.zone, '${s.done}/${s.levels}', 'fases vencidas'),
+            big(Icons.star, c.medal, '${s.medalsTotal}/${s.medalsTotalMax}', 'medalhas'),
+            big(Icons.verified, c.zone, '${s.badges.values.fold(0, (a, b) => a + b)}', 'desafios extras'),
+          ]),
+          const SizedBox(height: 4),
+          // medalhas por tipo
+          Wrap(spacing: 16, runSpacing: 4, children: [
+            for (final (k, label) in [('t', 'Tempo'), ('n', 'Peças'), ('c', 'Custo')])
+              Text('${tr(label)}: ${s.medals[k]}/${s.medalsMax[k]}', style: mono),
+          ]),
+          const SizedBox(height: 12),
+          Text(tr('Desafios extras'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+          const SizedBox(height: 4),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (id, name, desc) in kChallenges)
+              Tooltip(
+                message: tr(desc),
+                child: Chip(
+                  avatar: Icon(s.badges[id]! > 0 ? Icons.verified : Icons.verified_outlined, size: 18, color: s.badges[id]! > 0 ? c.zone : c.muted),
+                  label: Text('${tr(name)} · ${trN(s.badges[id]!, '1 fase', '{n} fases')}'),
+                ),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          Text(tr('Capítulos completos'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+          const SizedBox(height: 4),
+          if (s.chapters.isEmpty)
+            Text(tr('Nenhum capítulo completo ainda.'), style: small)
+          else
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final i in s.chapters)
+                Tooltip(
+                  message: tr(s.chaptersGold.contains(i) ? 'Todas as fases e todas as medalhas' : 'Todas as fases vencidas'),
+                  child: Chip(
+                    avatar: Icon(s.chaptersGold.contains(i) ? Icons.star : Icons.check_circle_outline, size: 18, color: s.chaptersGold.contains(i) ? c.medal : c.zone),
+                    label: Text('${i + 1}. ${tr(kChapters[i].$1)}'),
+                  ),
+                ),
+            ]),
+        ],
+      ]),
+    );
   }
 }

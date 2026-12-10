@@ -277,6 +277,12 @@ class _AccountPanelState extends State<AccountPanel> {
     ],
   );
 
+  void _myProfile(String tag) {
+    Navigator.of(context)
+      ..pop()
+      ..push(MaterialPageRoute<void>(builder: (_) => ProfilePage(g: widget.g, tag: tag)));
+  }
+
   Widget _title(String s) => Padding(
     padding: const EdgeInsets.only(bottom: 4),
     child: Text(
@@ -322,7 +328,14 @@ class _AccountPanelState extends State<AccountPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _title(a.me == null || a.me!.nickname.isEmpty ? (u.name.isEmpty ? 'Sua conta' : u.name) : handleOf(a.me!)),
+          // o apelido leva ao próprio perfil público
+          if (a.me != null && a.me!.nickname.isNotEmpty && a.me!.tag.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: InkWell(onTap: () => _myProfile(a.me!.tag), child: _title(handleOf(a.me!))),
+            )
+          else
+            _title(a.me == null || a.me!.nickname.isEmpty ? (u.name.isEmpty ? 'Sua conta' : u.name) : handleOf(a.me!)),
           _sub(u.email),
           Row(
             children: [
@@ -345,12 +358,7 @@ class _AccountPanelState extends State<AccountPanel> {
             children: [
               TB(c: c, icon: Icons.sync, label: 'Sincronizar agora', onTap: a.syncing ? null : () => a.sync()),
               if (a.me != null && a.me!.tag.isNotEmpty) ...[
-                TB(c: c, icon: Icons.person_outline, label: 'Meu perfil', onTap: () {
-                  final nav = Navigator.of(context), tag = a.me!.tag;
-                  nav
-                    ..pop()
-                    ..push(MaterialPageRoute<void>(builder: (_) => ProfilePage(g: widget.g, tag: tag)));
-                }),
+                TB(c: c, icon: Icons.person_outline, label: 'Meu perfil', onTap: () => _myProfile(a.me!.tag)),
                 TB(c: c, icon: Icons.edit_outlined, label: 'Mudar apelido', onTap: () => askNickname(context, a)),
               ],
               TB(
