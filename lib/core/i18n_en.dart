@@ -1824,4 +1824,20 @@ const kEn = <String, String>{
       'Sign in to save the solution.',
   'Fases da comunidade: quando uma vitória nova não entra na lista porque a sua solução guardada é melhor, o botão "Usar como minha solução" troca pela nova mesmo assim.':
       'Community levels: when a new win doesn\'t go on the list because your saved solution is better, the "Use as my solution" button swaps it in anyway.',
+  'Soluções e rankings na ordem certa: o melhor primeiro (menor tempo, depois menor custo e menos peças), com medalhas para os três primeiros.':
+      'Solutions and rankings in the right order: best first (shortest time, then lowest cost and fewest pieces), with medals for the top three.',
+  'Ao sair de um replay aberto pela página da fase, você volta para a página da fase, com as soluções.':
+      'Leaving a replay opened from a level\'s page takes you back to that page, with its solutions.',
+  'Moderação: fases com conteúdo impróprio podem ser tiradas da comunidade e apelidos impróprios trocados. Quem for moderado recebe um aviso.':
+      'Moderation: levels with inappropriate content can be taken out of the community and inappropriate nicknames changed. Whoever is moderated gets a notice.',
+  'Sua fase "{f}" foi tirada da comunidade pela moderação, por conteúdo impróprio.':
+      'Your level "{f}" was taken out of the community by moderation for inappropriate content.',
+  'Sua fase "{f}" foi liberada pela moderação: você pode publicar de novo.':
+      'Your level "{f}" was cleared by moderation: you can publish it again.',
+  'Seu apelido foi trocado pela moderação para "{n}". Você pode escolher outro na sua conta.':
+      'Your nickname was changed by moderation to "{n}". You can choose another one in your account.',
+  'Escreva um apelido.':
+      'Type a nickname.',
+  'Esta fase foi ocultada pela moderação e não pode ser publicada.':
+      'This level was hidden by moderation and can\'t be published.',
 };
