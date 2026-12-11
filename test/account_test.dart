@@ -714,6 +714,12 @@ void main() {
     await t.pump();
     expect(g.watching, isTrue);
     expect(g.parts, hasLength(1));
+    // o replay abre parado, com a engenhoca montada; o play solta
+    await frames();
+    expect(g.mode, Mode.build);
+    await t.tap(find.text('SOLTAR'));
+    await t.pump();
+    expect(g.mode, Mode.run);
     g.endWatch();
   });
 
