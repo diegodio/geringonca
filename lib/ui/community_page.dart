@@ -141,7 +141,7 @@ class _CommunityPageState extends State<CommunityPage> {
           IconButton(tooltip: tr('Atualizar'), icon: Icon(Icons.refresh, color: c.muted), onPressed: _loading ? null : _load),
         ]),
         const SizedBox(height: 6),
-        Text(tr('Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use o menu ⋮ dela: "Publicar na comunidade".'),
+        Text(tr('Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use Publicar na Oficina.'),
             style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
         const SizedBox(height: 14),
         SegmentedButton<bool>(
@@ -696,12 +696,14 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 22),
           Text(tr('Fases publicadas na comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink))),
           const SizedBox(height: 2),
-          Text(
-            _levels.isEmpty
-                ? tr(mine ? 'Você ainda não publicou fases. Vença uma fase sua e use o menu ⋮ dela: "Publicar na comunidade".' : 'Nenhuma fase publicada ainda.')
-                : trN(_levels.length, '1 fase publicada', '{n} fases publicadas'),
-            style: muted,
-          ),
+          // as que a pessoa acabou de tirar da comunidade já não contam
+          if ([for (final l in _levels) if (!(g.account?.removedFromCommunity.contains(l.id) ?? false)) l].length case final n)
+            Text(
+              n == 0
+                  ? tr(mine ? 'Você ainda não publicou fases. Vença uma fase sua e publique pela Oficina.' : 'Nenhuma fase publicada ainda.')
+                  : trN(n, '1 fase publicada', '{n} fases publicadas'),
+              style: muted,
+            ),
           const SizedBox(height: 10),
         ],
         _CommunityGrid(

@@ -811,6 +811,56 @@ void main() {
     await t.runAsync(() async => expect((await g.account!.community()).levels, isEmpty));
   });
 
+  testWidgets('excluir uma fase aberta pela Oficina volta para a Oficina e tira da comunidade', (t) async {
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    late String id;
+    await t.runAsync(() async {
+      await g.account!.signIn('ana@x.com', 'segredo');
+      await settle();
+      await g.account!.setNickname('Ana');
+      id = g.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g.progress.markVerified(id);
+      await g.account!.publish(id, true);
+    });
+    final saved = FlutterError.onError;
+    FlutterError.onError = (d) => d.toString().contains('overflowed') ? null : saved?.call(d);
+    addTearDown(() => FlutterError.onError = saved);
+    t.view
+      ..physicalSize = const Size(900, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await t.pumpWidget(MaterialApp(home: OficinaPage(g: g)));
+    await frames();
+    await t.tap(find.text('Editar'));
+    await frames();
+    expect(g.mode, Mode.edit);
+    await t.tap(find.text('Fase').first);
+    await frames();
+    await t.ensureVisible(find.text('Excluir fase'));
+    await t.tap(find.text('Excluir fase'));
+    await frames();
+    expect(find.text('Toque de novo: sai também da comunidade'), findsOneWidget);
+    await t.tap(find.text('Toque de novo: sai também da comunidade'));
+    await frames();
+    expect(find.byType(OficinaPage), findsOneWidget);
+    expect(find.text('Nenhuma fase ainda. Crie a primeira no editor.'), findsOneWidget);
+    expect(g.progress.isPublished(id), isFalse);
+    await t.runAsync(() async {
+      await g.account!.push();
+      expect((await g.account!.community()).levels, isEmpty);
+    });
+    await t.pump(const Duration(seconds: 4)); // o "toque de novo" desarma sozinho
+  });
+
   testWidgets('quem criou tira a fase da comunidade pela página da fase', (t) async {
     final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
     final g = GameController(Store(null));

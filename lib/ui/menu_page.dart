@@ -377,7 +377,8 @@ class _DailyCard extends StatelessWidget {
                 done
                     ? tr('Vencido hoje: {t} s.', {'t': fmt(((rec['t'] as num?) ?? 0).toDouble())})
                     : tr(online ? 'A mesma fase para todos. Com a conta, o seu resultado entra no ranking do dia.' : 'A mesma fase para todos, um desafio novo por dia.'),
-                maxLines: 2,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: small,
               ),
               const SizedBox(height: 8),

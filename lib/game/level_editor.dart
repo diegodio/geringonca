@@ -252,7 +252,9 @@ mixin _LevelEditor on GameState {
   }
 
   void deleteEdited() {
-    progress.deleteLevel(editLevel!.id!);
+    final id = editLevel!.id!;
+    progress.deleteLevel(id);
+    progress.setPublished(id, false); // apagada daqui, sai da nuvem e da comunidade
     _exitEdit();
     selectLevel('l1');
     say(tr('Fase excluída.'));
