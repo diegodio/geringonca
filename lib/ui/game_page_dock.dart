@@ -19,12 +19,14 @@ extension _Dock on _GamePageState {
         _ => _buildControls(c, vertical),
       };
 
-  /// Assistindo a um replay recebido, parado: ver de novo ou sair (nada se constrói).
+  /// Assistindo a um replay, parado: soltar (ou ver de novo) ou sair (nada se constrói).
+  /// O replay abre parado, com a engenhoca montada, até tocar em Soltar.
   Widget _watchBar(Palette c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(tr('Replay recebido: só para assistir.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+        Text(tr(g.watchStarted ? 'Replay recebido: só para assistir.' : 'Replay pronto: toque em Soltar para ver a engenhoca funcionando.'),
+            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          TB(c: c, primary: true, icon: Icons.play_arrow_rounded, label: 'Ver de novo', onTap: g.retry),
+          TB(c: c, primary: true, icon: Icons.play_arrow_rounded, label: g.watchStarted ? 'Ver de novo' : 'Soltar', onTap: g.retry),
           TB(c: c, icon: Icons.logout, label: 'Sair do replay', onTap: g.endWatch),
         ]),
       ]);

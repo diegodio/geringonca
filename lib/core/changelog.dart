@@ -14,6 +14,13 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.38.03',
+    date: '2026-12-11',
+    items: [
+      'Replays abrem parados, com a engenhoca montada: toque em Soltar para começar.',
+    ],
+  ),
+  (
     version: '0.38.02',
     date: '2026-12-10',
     items: [

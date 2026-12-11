@@ -94,8 +94,13 @@ void main() {
       expect(g.progress.isUnlocked(lv.id!), isFalse);
       expect(g.importCode(link), isTrue);
       expect(g.watching, isTrue);
-      expect(g.mode, Mode.run);
+      // abre parado, com a engenhoca montada; só anda ao soltar
+      expect(g.mode, Mode.build);
+      expect(g.watchStarted, isFalse);
       expect(g.level.id, lv.id);
+      g.retry();
+      expect(g.mode, Mode.run);
+      expect(g.watchStarted, isTrue);
       for (var i = 0; i < 15 * 60 && !g.won; i++) {
         g.tick(1 / 60);
       }

@@ -25,7 +25,11 @@ mixin _RunControl on GameState {
   @override
   bool get watching => watch != null;
 
+  /// Assistindo: se o replay já foi solto ao menos uma vez (antes, o botão é "Soltar").
+  bool watchStarted = false;
+
   /// Assiste a uma engenhoca de outra pessoa (fase pronta ou não; não precisa de conta).
+  /// Abre parado, com a engenhoca montada: quem assiste solta com o play.
   void watchReplay(Level lv, List<Part> ps, Pt b) {
     if (mode == Mode.run) stop(quiet: true);
     final back = watch?.backTo ?? level.id ?? 'l1';
@@ -34,7 +38,9 @@ mixin _RunControl on GameState {
     parts = ps.map((q) => q.copy()).toList();
     ball0 = b.copy();
     _clearSel();
-    start(parts, ball0, true);
+    if (mode == Mode.edit) mode = Mode.build;
+    watchStarted = false;
+    notifyListeners();
   }
 
   /// Sai do replay e volta à fase em que estava, com a engenhoca dela.
@@ -42,6 +48,7 @@ mixin _RunControl on GameState {
     final w = watch;
     if (w == null) return;
     watch = null;
+    watchStarted = false;
     if (mode == Mode.run) stop(quiet: true);
     selectLevel(w.backTo);
   }
@@ -89,6 +96,7 @@ mixin _RunControl on GameState {
     if (!isReplay) track(testing ? 'teste_rodar' : 'rodar', level: level.id, props: {'n': ps.length, 'c': costOf(ps), 'tent': progress.triesOf(level.id!)});
     sim?.dispose();
     sim = Sim(level, ps.map((q) => q.copy()).toList(), b.copy());
+    if (watching) watchStarted = true;
     mode = Mode.run;
     replaying = isReplay;
     won = false;
