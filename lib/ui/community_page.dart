@@ -200,7 +200,9 @@ class _CommunityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _grid([
+        // as que a pessoa acabou de tirar da comunidade somem na hora
         for (final lv in levels)
+          if (!(g.account?.removedFromCommunity.contains(lv.id) ?? false))
           (w) => _CommunityCard(
                 c: c,
                 ink: ink,
@@ -418,6 +420,24 @@ class _LevelSheetState extends State<_LevelSheet> {
     }
   }
 
+  bool get _mine => lv.author.id.isNotEmpty && g.account?.signedIn == true && lv.author.id == g.account?.me?.id;
+
+  /// Tira a fase própria da comunidade, depois de confirmar.
+  Future<void> _unpublish() async {
+    final ok = await confirmUnpublish(context, c);
+    if (!ok || !mounted) return;
+    final err = await g.account!.unpublishRemote(lv.id);
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
+      return;
+    }
+    g.track('despublicar');
+    final outer = widget.outer;
+    _close();
+    if (outer.mounted) ScaffoldMessenger.of(outer).showSnackBar(SnackBar(content: Text(tr('A fase saiu da comunidade.'))));
+  }
+
   /// Remix: abre a página da fase original.
   void _openOriginal(String code) {
     _close();
@@ -497,6 +517,8 @@ class _LevelSheetState extends State<_LevelSheet> {
                 if (lv.code.isNotEmpty) TB(c: c, icon: Icons.ios_share, label: 'Compartilhar fase', onTap: _shareLevel),
                 if (!widget.inGame) TB(c: c, icon: Icons.call_split, label: 'Remixar', tooltip: tr('Abrir uma cópia no editor para criar a sua versão'), onTap: _remix),
                 if (lv.author.id != g.account?.me?.id) TB(c: c, icon: Icons.flag_outlined, label: 'Denunciar', onTap: () => showReport(context, g, target: 'fase', targetId: lv.id)),
+                // quem criou pode tirar a fase da comunidade (ela continua na Oficina)
+                if (_mine) TB(c: c, icon: Icons.public_off_outlined, label: 'Tirar da comunidade', onTap: _unpublish),
               ]),
               const SizedBox(height: 18),
               Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),

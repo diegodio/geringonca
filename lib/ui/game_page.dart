@@ -406,7 +406,7 @@ class _GamePageState extends State<GamePage> {
         // só as fases próprias (criadas ou importadas) se editam; as prontas, não
         if (g.progress.isCustom(g.level.id)) item('edit', Icons.edit_outlined, 'Editar esta fase', enabled: build),
         // fase pronta: uma cópia para mexer à vontade (a original não muda)
-        if (isBuiltin(g.level.id)) item('copy', Icons.copy_all_outlined, 'Copiar para Minhas fases', enabled: build),
+        if (isBuiltin(g.level.id)) item('copy', Icons.copy_all_outlined, 'Copiar para a Oficina', enabled: build),
         // comunidade: publicar as próprias; dar joinha nas dos outros
         if (_canPublish)
           item('publish', Icons.public, g.progress.isPublished(g.level.id!) ? 'Tirar da comunidade' : 'Publicar na comunidade', enabled: build),
