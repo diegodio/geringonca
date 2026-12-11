@@ -212,6 +212,8 @@ const kEn = <String, String>{
       'Replay received: just for watching.',
   'Replays abrem parados, com a engenhoca montada: toque em Soltar para começar.':
       'Replays open paused, with the contraption built: tap Release to start.',
+  'Com o celular deitado, Rodar e Parar saem de cima da bancada e ficam no pé do painel lateral: o canto da bancada fica livre para construir.':
+      'With the phone sideways, Run and Stop leave the workbench and sit at the bottom of the side panel: the workbench corner is free to build.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':

@@ -469,7 +469,7 @@ class _GamePageState extends State<GamePage> {
   /// Tela deitada: a bancada usa a altura toda; o painel lateral reúne a barra
   /// (voltar, fase, medalhas, menu), as peças ou os controles e a dica.
   Widget _sideLayout(Palette c, BoxConstraints box) => Row(children: [
-        Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 6), child: _benchArea(c, floatAction: true))),
+        Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(6, 6, 6, 6), child: _benchArea(c))),
         Container(
           width: box.maxWidth < 720 ? 240 : (box.maxWidth < 1100 ? 260 : 300),
           decoration: BoxDecoration(color: c.paper, border: Border(left: BorderSide(color: c.line))),
@@ -491,6 +491,19 @@ class _GamePageState extends State<GamePage> {
               Divider(height: 1, color: c.line),
               Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 8), child: _editorActions(c)),
             ],
+            // Rodar e Parar: fixos no pé do painel (sempre à mão, sem cobrir a bancada)
+            if (g.mode != Mode.edit && g.winInfo == null && (g.mode == Mode.run || !g.watching)) ...[
+              Divider(height: 1, color: c.line),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: g.mode == Mode.run
+                      ? RoundAction(c: c, icon: Icons.stop_rounded, tooltip: 'Parar e voltar a construir', danger: true, onTap: g.togglePlay)
+                      : Pulse(c: c, on: g.tutTarget == 'play', round: true, child: RoundAction(c: c, icon: Icons.play_arrow_rounded, tooltip: 'Rodar', onTap: g.togglePlay)),
+                ),
+              ),
+            ],
             if (g.winInfo == null && g.hint.isNotEmpty && !g.tutOn) ...[
               Divider(height: 1, color: c.line),
               Padding(
@@ -508,9 +521,8 @@ class _GamePageState extends State<GamePage> {
 
   // ---------- bancada ----------
   /// A bancada (jogo Flame) no maior tamanho que cabe, com a barra de seleção por cima.
-  /// [floatAction]: Rodar e Parar flutuam no canto da bancada (celular deitado),
-  /// para ficarem sempre à mão mesmo com o painel lateral cheio.
-  Widget _benchArea(Palette c, {bool floatAction = false}) => LayoutBuilder(builder: (context, box) {
+  /// Nada de botão flutuante sobre ela: Rodar e Parar ficam no painel.
+  Widget _benchArea(Palette c) => LayoutBuilder(builder: (context, box) {
         final w = box.maxWidth < box.maxHeight * kW / kH ? box.maxWidth : box.maxHeight * kW / kH;
         return Center(
           child: SizedBox(
@@ -529,15 +541,7 @@ class _GamePageState extends State<GamePage> {
                     child: Listener(onPointerDown: (_) => _game.wake(), child: GameWidget(key: _benchKey, game: _game)),
                   ),
                 ),
-                if (g.showSelBar) Positioned(left: 6, right: floatAction ? 76 : 6, bottom: 6, child: _selectionBar(c)),
-                if (floatAction && g.mode != Mode.edit && g.winInfo == null)
-                  Positioned(
-                    right: 8,
-                    bottom: 8,
-                    child: g.mode == Mode.run
-                        ? RoundAction(c: c, icon: Icons.stop_rounded, tooltip: 'Parar e voltar a construir', danger: true, onTap: g.togglePlay)
-                        : Pulse(c: c, on: g.tutTarget == 'play', round: true, child: RoundAction(c: c, icon: Icons.play_arrow_rounded, tooltip: 'Rodar', onTap: g.togglePlay)),
-                  ),
+                if (g.showSelBar) Positioned(left: 6, right: 6, bottom: 6, child: _selectionBar(c)),
                 if (g.cam.z > 1.01 || g.panMode)
                   Positioned(
                     right: 6,
