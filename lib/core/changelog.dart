@@ -14,6 +14,15 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.39.01',
+    date: '2026-12-11',
+    items: [
+      'Excluir uma fase aberta pela Oficina volta para a Oficina (antes ia para a fase 1); se ela estava na comunidade, o botão avisa que sai de lá também.',
+      'O perfil desconta na hora a fase tirada da comunidade, e os textos de ajuda apontam para a Oficina para publicar.',
+      'Editor: a dica da ferramenta não aparece mais repetida embaixo da bancada. Desafio do dia: o texto não fica cortado no celular.',
+    ],
+  ),
+  (
     version: '0.39.00',
     date: '2026-12-11',
     items: [

@@ -317,7 +317,7 @@ extension _Editor on _GamePageState {
               c: c,
               small: true,
               icon: Icons.delete_forever_outlined,
-              label: armed ? 'Toque de novo para excluir' : 'Excluir fase',
+              label: armed ? (lv.id != null && g.progress.isPublished(lv.id!) ? 'Toque de novo: sai também da comunidade' : 'Toque de novo para excluir') : 'Excluir fase',
               onTap: () {
                 if (!armed) {
                   _rebuild(() => _delArmed = DateTime.now());
@@ -325,7 +325,14 @@ extension _Editor on _GamePageState {
                   return;
                 }
                 _delArmed = DateTime(0);
+                // aberta pela Oficina ou pelo menu: volta para lá, não para a fase 1
+                final fromMenu = g.editFromMenu;
                 g.deleteEdited();
+                if (fromMenu) {
+                  // pop direto, como no Cancelar (o PopScope ainda vê o modo do editor)
+                  final nav = Navigator.of(context);
+                  if (nav.canPop()) nav.pop();
+                }
               }),
       ]),
     ];

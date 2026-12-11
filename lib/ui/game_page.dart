@@ -449,7 +449,7 @@ class _GamePageState extends State<GamePage> {
       Expanded(
         child: SingleChildScrollView(
           child: Column(children: [
-            if (g.tutOn) Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: _coach(c)) else _hintLine(c),
+            if (g.tutOn) Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 0), child: _coach(c)) else if (!_hintRepeats) _hintLine(c),
             if (portrait && box.maxWidth < 700 && !edit)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -504,7 +504,7 @@ class _GamePageState extends State<GamePage> {
                 ),
               ),
             ],
-            if (g.winInfo == null && g.hint.isNotEmpty && !g.tutOn) ...[
+            if (g.winInfo == null && g.hint.isNotEmpty && !g.tutOn && !_hintRepeats) ...[
               Divider(height: 1, color: c.line),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
@@ -575,6 +575,10 @@ class _GamePageState extends State<GamePage> {
           IconBtn(c: c, icon: Icons.delete_sweep_outlined, tooltip: 'Apagar seleção', size: 40, onTap: g.deleteSel),
         ]),
       );
+
+  /// No editor, a dica da ferramenta já aparece no painel: não repete embaixo
+  /// (os outros avisos, como "não dá para salvar", continuam aparecendo).
+  bool get _hintRepeats => g.mode == Mode.edit && kEHints[g.etool] != null && g.hint == tr(kEHints[g.etool]!);
 
   Widget _hintLine(Palette c) => g.winInfo != null
       ? const SizedBox(height: 8)

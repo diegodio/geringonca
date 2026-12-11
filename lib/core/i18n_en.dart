@@ -238,6 +238,18 @@ const kEn = <String, String>{
       'Edit',
   'Oficina: as fases que você criou ficam numa tela própria, só sua, com Jogar, Editar, Publicar e Tirar da comunidade. Na página de uma fase sua na comunidade também há o botão Tirar da comunidade.':
       'Workshop: the levels you created live on their own screen, only yours, with Play, Edit, Publish and Remove from the community. Your level page in the community also has a Remove from the community button.',
+  'Você ainda não publicou fases. Vença uma fase sua e publique pela Oficina.':
+      'You have not published levels yet. Beat one of your levels and publish it from the Workshop.',
+  'Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use Publicar na Oficina.':
+      'Levels created by players, with the solutions of those who beat them. To publish yours, beat it once and use Publish in the Workshop.',
+  'Toque de novo: sai também da comunidade':
+      'Tap again: it also leaves the community',
+  'Excluir uma fase aberta pela Oficina volta para a Oficina (antes ia para a fase 1); se ela estava na comunidade, o botão avisa que sai de lá também.':
+      'Deleting a level opened from the Workshop goes back to the Workshop (it used to go to level 1); if it was in the community, the button warns that it leaves it too.',
+  'O perfil desconta na hora a fase tirada da comunidade, e os textos de ajuda apontam para a Oficina para publicar.':
+      'The profile count drops at once when a level leaves the community, and the help texts point to the Workshop for publishing.',
+  'Editor: a dica da ferramenta não aparece mais repetida embaixo da bancada. Desafio do dia: o texto não fica cortado no celular.':
+      'Editor: the tool tip no longer repeats below the workbench. Daily challenge: the text is no longer cut off on phones.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
