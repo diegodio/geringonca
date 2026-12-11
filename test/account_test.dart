@@ -714,12 +714,14 @@ void main() {
     await t.pump();
     expect(g.watching, isTrue);
     expect(g.parts, hasLength(1));
-    // o replay abre parado, com a engenhoca montada; o play solta
-    await frames();
-    expect(g.mode, Mode.build);
-    await t.tap(find.text('SOLTAR'));
-    await t.pump();
+    // o replay abre pausado, com o play embaixo; tocando, ele anda
     expect(g.mode, Mode.run);
+    expect(g.paused, isTrue);
+    await frames();
+    expect(g.paused, isTrue);
+    await t.tap(find.byTooltip('Continuar'));
+    await t.pump();
+    expect(g.paused, isFalse);
     g.endWatch();
   });
 
