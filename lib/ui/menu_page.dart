@@ -29,6 +29,7 @@ import 'remix_credit.dart';
 import 'widgets.dart';
 
 part 'community_page.dart';
+part 'oficina_page.dart';
 part 'search_bar.dart';
 
 /// Abre a bancada; [prepare] escolhe a fase ou abre o editor antes.
@@ -193,6 +194,8 @@ class MenuPage extends StatelessWidget {
                           g.newLevel();
                           g.editFromMenu = true;
                         })),
+                        (w) => _HomeCard(c: c, width: w, icon: Icons.handyman_outlined, title: tr('Oficina'), sub: tr('Suas fases, só você vê'),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => OficinaPage(g: g)))),
                         (w) => _HomeCard(c: c, width: w, icon: Icons.school_outlined, title: tr('Tutorial'), sub: tr('O básico, passo a passo'), onTap: () => _play(context, g, g.startTutorial)),
                         (w) => _HomeCard(c: c, width: w, icon: Icons.menu_book_outlined, title: tr('Como jogar'), sub: tr('Peças, regras e medalhas'), onTap: () => _howTo(context, c)),
                       ]),
@@ -290,8 +293,7 @@ class _LevelsPageState extends State<LevelsPage> {
     final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
     return _menuList(c, g, (context) {
       final pr = g.progress;
-      final custom = pr.custom.where(_shows).toList();
-      var shown = custom.length;
+      var shown = 0; // as fases próprias ficam na Oficina
       final chapters = <Widget>[];
       for (final (ci, (title, sub, count)) in kChapters.indexed) {
         final first = kChapters.take(ci).fold(0, (a, ch) => a + ch.$3);
@@ -337,17 +339,6 @@ class _LevelsPageState extends State<LevelsPage> {
         ),
         const SizedBox(height: 22),
         ...chapters,
-        if (custom.isNotEmpty) ...[
-          if (chapters.isNotEmpty) const SizedBox(height: 22),
-          _Sheet(
-            c: c,
-            title: tr('Minhas fases'),
-            sub: tr('Criadas no editor ou recebidas por código. Estão sempre liberadas.'),
-            child: _grid([
-              for (final lv in custom) (w) => _LevelCard(c: c, g: g, ink: ink, lv: lv, width: w, onTap: () => _openLevel(context, g, lv)),
-            ]),
-          ),
-        ],
         if (shown == 0) Text(tr('Nenhuma fase encontrada.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.muted))),
       ];
     });

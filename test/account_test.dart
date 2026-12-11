@@ -768,6 +768,86 @@ void main() {
     expect(find.byType(ProfilePage), findsOneWidget);
   });
 
+  testWidgets('oficina: as fases próprias, publicar e tirar da comunidade', (t) async {
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    late String id;
+    await t.runAsync(() async {
+      await g.account!.signIn('ana@x.com', 'segredo');
+      await settle();
+      await g.account!.setNickname('Ana');
+      id = g.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g.progress.markVerified(id);
+    });
+    t.view
+      ..physicalSize = const Size(900, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await t.pumpWidget(MaterialApp(home: OficinaPage(g: g)));
+    await frames();
+    expect(find.text('Rampa da Ana'), findsOneWidget);
+    expect(find.text('Só sua'), findsOneWidget);
+    // publicar pela Oficina
+    await t.tap(find.text('Publicar'));
+    await frames();
+    expect(g.progress.isPublished(id), isTrue);
+    expect(find.text('Na comunidade'), findsOneWidget);
+    // tirar da comunidade: pede confirmação
+    await t.tap(find.text('Tirar da comunidade'));
+    await frames();
+    expect(find.text('Tirar da comunidade?'), findsOneWidget);
+    await t.tap(find.text('Tirar da comunidade').last);
+    await frames();
+    expect(g.progress.isPublished(id), isFalse);
+    expect(find.text('Só sua'), findsOneWidget);
+    await t.runAsync(() async => expect((await g.account!.community()).levels, isEmpty));
+  });
+
+  testWidgets('quem criou tira a fase da comunidade pela página da fase', (t) async {
+    final fb = FakeBackend()..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana Souza');
+    final g = GameController(Store(null));
+    g.account = Account(fb, g.progress, pushDelay: Duration.zero);
+    late String id;
+    await t.runAsync(() async {
+      await g.account!.signIn('ana@x.com', 'segredo');
+      await settle();
+      await g.account!.setNickname('Ana');
+      id = g.progress.saveLevel(blankLevel()..name = 'Rampa da Ana');
+      g.progress.markVerified(id);
+      await g.account!.publish(id, true);
+    });
+    t.view
+      ..physicalSize = const Size(900, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<void> frames() async {
+      await t.runAsync(() => settle());
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await t.pumpWidget(MaterialApp(home: CommunityPage(g: g)));
+    await frames();
+    await t.tap(find.text('Rampa da Ana'));
+    await frames();
+    await t.tap(find.text('Tirar da comunidade'));
+    await frames();
+    await t.tap(find.text('Tirar da comunidade').last);
+    await frames();
+    expect(g.progress.isPublished(id), isFalse);
+    // some da lista na hora, sem recarregar
+    expect(find.text('Rampa da Ana'), findsNothing);
+  });
+
   group('apelido e soluções', () {
     test('primeira vez com o Google: pede o apelido (até 15 letras); o código é do perfil', () async {
       final fb = FakeBackend()..google = (email: 'ana@gmail.com', name: 'Ana Souza');

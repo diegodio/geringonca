@@ -134,6 +134,8 @@ const kEn = <String, String>{
       'Metrics',
   'Painel de métricas para quem administra o jogo.':
       'Metrics dashboard for the game admin.',
+  'Copiar para a Oficina':
+      'Copy to the Workshop',
   'Copiar para Minhas fases':
       'Copy to My levels',
   'Nas fases prontas, "Editar esta fase" virou "Copiar para Minhas fases": a cópia abre no editor e a original não muda.':
@@ -214,6 +216,28 @@ const kEn = <String, String>{
       'Replays open paused, with the contraption built: tap Release to start.',
   'Com o celular deitado, Rodar e Parar saem de cima da bancada e ficam no pé do painel lateral: o canto da bancada fica livre para construir.':
       'With the phone sideways, Run and Stop leave the workbench and sit at the bottom of the side panel: the workbench corner is free to build.',
+  'Suas fases, só você vê':
+      'Your levels, only you see them',
+  'Tirar da comunidade?':
+      'Remove from the community?',
+  'A fase some da comunidade e do seu perfil, e ninguém mais consegue jogá-la pelo link. Ela continua na sua Oficina, e você pode publicar de novo quando quiser.':
+      'The level disappears from the community and your profile, and nobody can play it through the link anymore. It stays in your Workshop, and you can publish it again whenever you want.',
+  'As fases que você criou ou recebeu por código. Só você vê; elas só vão para a comunidade se você publicar.':
+      'The levels you created or received by code. Only you see them; they only go to the community if you publish them.',
+  'Nenhuma fase ainda. Crie a primeira no editor.':
+      'No levels yet. Create the first one in the editor.',
+  'Na comunidade':
+      'In the community',
+  'Só sua':
+      'Only yours',
+  'Só sua · ainda não vencida':
+      'Only yours · not beaten yet',
+  'Publicar':
+      'Publish',
+  'Editar':
+      'Edit',
+  'Oficina: as fases que você criou ficam numa tela própria, só sua, com Jogar, Editar, Publicar e Tirar da comunidade. Na página de uma fase sua na comunidade também há o botão Tirar da comunidade.':
+      'Workshop: the levels you created live on their own screen, only yours, with Play, Edit, Publish and Remove from the community. Your level page in the community also has a Remove from the community button.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
@@ -1098,10 +1122,6 @@ const kEn = <String, String>{
       'Chapter {n} · {t}',
   '{s} · {d} de {c} concluídas':
       '{s} · {d} of {c} done',
-  'Minhas fases':
-      'My levels',
-  'Criadas no editor ou recebidas por código. Estão sempre liberadas.':
-      'Made in the editor or received by code. Always unlocked.',
   'Fechar':
       'Close',
   'Conclua a {n}':

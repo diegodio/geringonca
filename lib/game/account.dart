@@ -283,7 +283,31 @@ class Account extends ChangeNotifier {
       final best = progress.bestOf(localId);
       if (on && best != null) await _sendBest(rid, best);
     });
-    if (err == null) progress.setPublished(localId, on);
+    if (err == null) {
+      progress.setPublished(localId, on);
+      final rid = progress.remoteIdOf(localId);
+      if (rid != null) on ? removedFromCommunity.remove(rid) : removedFromCommunity.add(rid);
+    }
+    notifyListeners();
+    return err;
+  }
+
+  /// Fases que a pessoa tirou da comunidade nesta sessão (ids na nuvem): as listas
+  /// já carregadas deixam de mostrá-las sem precisar recarregar.
+  final Set<String> removedFromCommunity = {};
+
+  /// Tira da comunidade uma fase própria pelo id na nuvem (pela página da fase,
+  /// mesmo que ela tenha sido criada em outro aparelho).
+  Future<String?> unpublishRemote(String remoteId) async {
+    final b = backend;
+    if (b == null || !signedIn) return 'Entre na sua conta para publicar.';
+    final err = await _do(() => b.setPublic(remoteId, false));
+    if (err == null) {
+      removedFromCommunity.add(remoteId);
+      for (final e in progress.remoteIds.entries) {
+        if (e.value == remoteId) progress.setPublished(e.key, false);
+      }
+    }
     notifyListeners();
     return err;
   }

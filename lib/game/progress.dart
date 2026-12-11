@@ -56,7 +56,7 @@ class Progress {
   List<Level> get allLevels => [...kBuiltin, ...custom];
 
   /// Fases da comunidade abertas nesta sessão (id "p" + id na nuvem). Não vão para
-  /// "Minhas fases" nem para a nuvem como da pessoa; as vitórias contam normalmente.
+  /// a Oficina nem para a nuvem como da pessoa; as vitórias contam normalmente.
   final List<Level> visiting = [];
 
   Level? find(String id) {
