@@ -210,12 +210,10 @@ const kEn = <String, String>{
       'Watching a replay. To play, leave the replay.',
   'Replay recebido: só para assistir.':
       'Replay received: just for watching.',
-  'Soltar':
-      'Release',
-  'Replay pronto: toque em Soltar para ver a engenhoca funcionando.':
-      'Replay ready: tap Release to watch the contraption work.',
   'Replays abrem parados, com a engenhoca montada: toque em Soltar para começar.':
       'Replays open paused, with the contraption built: tap Release to start.',
+  'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
+      'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
       'Watch again',
   'Sair do replay':
