@@ -7,7 +7,7 @@ const _noMotor = ['rod', 'water', 'free', 'magN', 'magS'];
 
 /// Capítulos: nome, subtítulo e quantas fases têm, na ordem de [kBuiltin].
 const kChapters = [
-  ('Oficina', 'Uma ideia por peça', 10),
+  ('Primeiras peças', 'Uma ideia por peça', 10),
   ('Terreno', 'Pontes, rampas, degraus e morros', 10),
   ('Carga solta', 'Nada se prende à bola', 10),
   ('Gravidade', 'Sem motor: rampas, quedas e alavancas', 10),
