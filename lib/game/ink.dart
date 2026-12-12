@@ -218,21 +218,25 @@ class Ink {
 
   /// [rulers]: as marcas de metro embaixo (as miniaturas do menu não usam).
   void scenery(Level lv, Sim? s, {bool rulers = true}) {
-    if (lv.ground) {
-      cv.drawRect(const Rect.fromLTWH(0, 500, kW, kH - 500), fill(c.ground));
-      line(0, 500, kW, 500, stroke(c.ink, 1.5));
+    // Chão, morros e blocos formam um só cenário cinza: primeiro os contornos (com
+    // o dobro da espessura), depois o cinza de todos por cima. Onde dois se encostam
+    // ou se sobrepõem, o cinza cobre a linha; só fica o contorno onde o cinza
+    // encontra outra cor. O chão passa das bordas, para não ganhar contorno nelas.
+    final solid = <Path>[
+      if (lv.ground) Path()..addRect(const Rect.fromLTWH(-10, 500, kW + 20, kH - 490)),
+      for (final h in lv.hills) hillPath(h),
+      for (final b in lv.blocks) Path()..addRect(Rect.fromLTWH(b.x, b.y, b.w, b.h)),
+    ];
+    final edge = stroke(c.ink, 3)..strokeJoin = StrokeJoin.round;
+    for (final p in solid) {
+      cv.drawPath(p, edge);
     }
+    for (final p in solid) {
+      cv.drawPath(p, fill(c.ground));
+    }
+    // plataformas: cinza sem contorno, por cima (encostadas, viram parte do cenário)
     for (final p in lv.plats) {
       plat(p.a, p.b);
-    }
-    // morros antes dos blocos: a parte do morro atrás de um bloco fica escondida
-    for (final h in lv.hills) {
-      hill(h);
-    }
-    for (final b in lv.blocks) {
-      final r = Rect.fromLTWH(b.x, b.y, b.w, b.h);
-      cv.drawRect(r, fill(c.ground));
-      cv.drawRect(r, stroke(c.ink, 1.5));
     }
     for (var i = 0; i < lv.crates.length; i++) {
       final k = lv.crates[i];
@@ -362,17 +366,27 @@ class Ink {
     cv.restore();
   }
 
-  /// Morro: a curva preenchida até o pé, com contorno só na curva (o pé encosta
-  /// no chão ou num bloco). [a] < 1 no rascunho do editor.
+  /// Morro solto (rascunho do editor): a curva preenchida até o pé, com contorno
+  /// só na curva. [a] < 1 no rascunho.
   void hill(R h, [double a = 1]) {
+    final body = hillPath(h);
+    cv.drawPath(body, fill(c.ground, a));
     final pts = hillPoints(h, 48);
     final top = Path()..moveTo(pts.first.x, pts.first.y);
     for (final p in pts.skip(1)) {
       top.lineTo(p.x, p.y);
     }
-    final body = Path.from(top)..close();
-    cv.drawPath(body, fill(c.ground, a));
     cv.drawPath(top, stroke(c.ink, 1.5, a));
+  }
+
+  /// O corpo do morro (curva fechada pelo pé), para o cenário desenhado de uma vez.
+  Path hillPath(R h) {
+    final pts = hillPoints(h, 48);
+    final path = Path()..moveTo(pts.first.x, pts.first.y);
+    for (final p in pts.skip(1)) {
+      path.lineTo(p.x, p.y);
+    }
+    return path..close();
   }
 
   /// Elemento selecionado no editor: contorno, alças para redimensionar e, enquanto

@@ -254,6 +254,8 @@ const kEn = <String, String>{
       'First pieces',
   'O capítulo 1 das fases agora se chama "Primeiras peças", para não confundir com a Oficina, onde ficam as suas fases.':
       'Chapter 1 of the levels is now called "First pieces", so it is not confused with the Workshop, where your levels live.',
+  'Cenário: chão, morros e blocos que se encostam aparecem como uma peça só, sem a linha entre eles; o contorno fica só onde o cinza encontra outra cor.':
+      'Scenery: touching ground, hills and blocks look like a single piece, with no line between them; the outline only shows where the gray meets another color.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
