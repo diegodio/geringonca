@@ -129,7 +129,7 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
   final car12 = [wh('cw', 130, 460, 40), wh('cw', 330, 460, 40), rod(130, 460, 330, 460), rod(130, 460, 250, 434), rod(250, 434, 330, 460)];
   final (cage50, ball50) = cageB(300, 50, w: 70);
   return {
-    // ---------- capítulo 1: Oficina ----------
+    // ---------- capítulo 1: Primeiras peças ----------
     'l1': p(axle(l['l1']!, 60)),
     'l8': ([Part.wheel('ccw', Pt(830, 440), 60)], Pt(830, 440)),
     'l14': p(axle(l['l14']!, 60)),

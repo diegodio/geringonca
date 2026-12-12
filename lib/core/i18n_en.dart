@@ -250,6 +250,10 @@ const kEn = <String, String>{
       'The profile count drops at once when a level leaves the community, and the help texts point to the Workshop for publishing.',
   'Editor: a dica da ferramenta não aparece mais repetida embaixo da bancada. Desafio do dia: o texto não fica cortado no celular.':
       'Editor: the tool tip no longer repeats below the workbench. Daily challenge: the text is no longer cut off on phones.',
+  'Primeiras peças':
+      'First pieces',
+  'O capítulo 1 das fases agora se chama "Primeiras peças", para não confundir com a Oficina, onde ficam as suas fases.':
+      'Chapter 1 of the levels is now called "First pieces", so it is not confused with the Workshop, where your levels live.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
