@@ -14,6 +14,14 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.39.04',
+    date: '2026-12-14',
+    items: [
+      'Segurança: o servidor confere cada solução enviada para a comunidade e os rankings (peças, custo e peças permitidas batem com a engenhoca); números impossíveis são recusados.',
+      'Segurança: a página só carrega código dela mesma e só conversa com o servidor do jogo, e permissões do banco que o jogo não usa foram fechadas.',
+    ],
+  ),
+  (
     version: '0.39.03',
     date: '2026-12-12',
     items: [

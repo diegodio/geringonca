@@ -256,6 +256,10 @@ const kEn = <String, String>{
       'Chapter 1 of the levels is now called "First pieces", so it is not confused with the Workshop, where your levels live.',
   'Cenário: chão, morros e blocos que se encostam aparecem como uma peça só, sem a linha entre eles; o contorno fica só onde o cinza encontra outra cor.':
       'Scenery: touching ground, hills and blocks look like a single piece, with no line between them; the outline only shows where the gray meets another color.',
+  'Segurança: o servidor confere cada solução enviada para a comunidade e os rankings (peças, custo e peças permitidas batem com a engenhoca); números impossíveis são recusados.':
+      'Security: the server checks every solution sent to the community and rankings (pieces, cost and allowed pieces must match the contraption); impossible numbers are rejected.',
+  'Segurança: a página só carrega código dela mesma e só conversa com o servidor do jogo, e permissões do banco que o jogo não usa foram fechadas.':
+      'Security: the page only loads its own code and only talks to the game server, and database permissions the game does not use were closed.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':

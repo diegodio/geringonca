@@ -1,0 +1,17 @@
+# Dependabot: avisa (com um PR) quando sai versão nova dos pacotes do jogo e das
+# ações do GitHub usadas na publicação. Nada é publicado sozinho: cada PR passa
+# pelo mesmo fluxo de revisão e só vai ao ar com o merge.
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # forge2d vem de third_party/ (física determinística): não atualizar sozinho
+      - dependency-name: forge2d
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

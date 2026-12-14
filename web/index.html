@@ -17,6 +17,10 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- Política de segurança (CSP): só carrega código desta página e só conversa com
+       o Supabase do jogo e as fontes do Google. O script embutido abaixo entra pelo
+       hash: mudou o script, atualize o hash (test/csp_test.dart avisa). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-b7N2tr+DdkxuE+hzxpP9yIcpug3khyD9b9KRiTmiZpU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://kphgpybhubdluhjdresk.supabase.co wss://kphgpybhubdluhjdresk.supabase.co https://fonts.gstatic.com https://fonts.googleapis.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Geringonça: jogo de física / physics puzzle game">
 
