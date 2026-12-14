@@ -17,7 +17,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # versão fixa: uma versão nova do Flutter pode mudar o que a análise acusa
       # (e travar a publicação) sem nenhuma mudança no jogo
       - uses: subosito/flutter-action@v2
