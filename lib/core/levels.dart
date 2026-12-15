@@ -25,7 +25,7 @@ const kChapters = [
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
 /// que as três medalhas são alcançáveis e que os truques simples não bastam.
 List<Level> buildBuiltinLevels() => [
-      // ---------- capítulo: Oficina ----------
+      // ---------- capítulo: Primeiras peças ----------
       // 1
       Level(
         id: 'l1',
