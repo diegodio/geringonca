@@ -5,12 +5,17 @@ Seg _s(double ax, double ay, double bx, double by) => Seg(Pt(ax, ay), Pt(bx, by)
 /// Peças sem motor, para as fases em que tudo se move por gravidade ou ímã.
 const _noMotor = ['rod', 'water', 'free', 'magN', 'magS'];
 
+/// Fases que entraram no meio da lista depois de o jogo já ter jogadores.
+/// Quem já venceu a fase seguinte não precisa delas para seguir (veja
+/// Progress.isUnlocked); elas continuam abertas para jogar.
+const kAddedLater = {'l104'};
+
 /// Capítulos: nome, subtítulo e quantas fases têm, na ordem de [kBuiltin].
 const kChapters = [
-  ('Primeiras peças', 'Uma ideia por peça', 10),
-  ('Terreno', 'Pontes, rampas, degraus e morros', 10),
+  ('Primeiras peças', 'Uma ideia por peça', 9),
+  ('Terreno', 'Pontes, rampas, degraus e morros', 11),
   ('Carga solta', 'Nada se prende à bola', 10),
-  ('Gravidade', 'Sem motor: rampas, quedas e alavancas', 10),
+  ('Gravidade', 'Sem motor: rampas, quedas e alavancas', 11),
   ('Cenário vivo', 'Elevadores, gangorras, portas e botões', 10),
   ('Ímãs e braços', 'Atração, repulsão e guindastes', 9),
   ('Mestre de obras', 'Tudo junto, do jeito difícil', 9),
@@ -19,7 +24,7 @@ const kChapters = [
   ('Grandes obras', 'Tudo junto, até a última fase', 11),
 ];
 
-/// As 103 fases prontas, em ordem crescente de dificuldade, divididas em 10
+/// As 104 fases prontas, em ordem crescente de dificuldade, divididas em 10
 /// capítulos por tema. Cada fase pede uma ideia própria. As ids não seguem a
 /// ordem porque as fases mantêm a id original (o progresso salvo usa a id). Cada fase tem uma
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
@@ -97,16 +102,15 @@ List<Level> buildBuiltinLevels() => [
       ),
       // 7
       Level(
-        id: 'l2',
-        name: 'Descida',
-        tip: 'Sem motor. A bola desce a ladeira sozinha, mas para no degrau do fim. Uma roda grande rola por cima dele.',
-        zone: R(40, 120, 300, 180),
-        goal: R(800, 330, 180, 140),
-        ball: Pt(170, 290),
-        plats: [_s(0, 250, 620, 508)],
-        blocks: [R(700, 480, 300, 20)],
-        allowed: _noMotor,
-        targets: Targets(t: 4.9, n: 1, c: 15),
+        id: 'l62',
+        name: 'Salto',
+        tip: 'Embale na rampa e salte até a prateleira. Rodas grandes andam mais rápido.',
+        zone: zone0(),
+        goal: R(790, 240, 190, 130),
+        ball: Pt(170, 440),
+        plats: [_s(500, 508, 680, 430)],
+        blocks: [R(760, 380, 240, 120)],
+        targets: Targets(t: 1.9, n: 1, c: 25),
       ),
       // 8
       Level(
@@ -131,20 +135,8 @@ List<Level> buildBuiltinLevels() => [
         crates: [R(520, 450, 50, 50), R(520, 400, 50, 50), R(520, 350, 50, 50), R(575, 450, 50, 50), R(575, 400, 50, 50)],
         targets: Targets(t: 3.6, n: 1, c: 25),
       ),
-      // 10
-      Level(
-        id: 'l62',
-        name: 'Salto',
-        tip: 'Embale na rampa e salte até a prateleira. Rodas grandes andam mais rápido.',
-        zone: zone0(),
-        goal: R(790, 240, 190, 130),
-        ball: Pt(170, 440),
-        plats: [_s(500, 508, 680, 430)],
-        blocks: [R(760, 380, 240, 120)],
-        targets: Targets(t: 1.9, n: 1, c: 25),
-      ),
       // ---------- capítulo: Terreno ----------
-      // 11
+      // 10
       Level(
         id: 'l23',
         name: 'Ponte',
@@ -156,7 +148,7 @@ List<Level> buildBuiltinLevels() => [
         plats: [_s(0, 508, 400, 508), _s(700, 508, 1000, 508)],
         targets: Targets(t: 2.7, n: 2, c: 35),
       ),
-      // 12
+      // 11
       Level(
         id: 'l24',
         name: 'Rampa improvisada',
@@ -166,6 +158,17 @@ List<Level> buildBuiltinLevels() => [
         ball: Pt(150, 440),
         blocks: [R(600, 380, 400, 120)],
         targets: Targets(t: 2.7, n: 2, c: 35),
+      ),
+      // 12
+      Level(
+        id: 'l104',
+        name: 'Dupla',
+        tip: 'Um degrau alto demais para uma roda sozinha. Ligue duas rodas com uma barra: a de trás empurra a da frente para cima.',
+        zone: zone0(),
+        goal: R(800, 300, 190, 135),
+        ball: Pt(170, 440),
+        blocks: [R(520, 440, 480, 60)],
+        targets: Targets(t: 2.6, n: 3, c: 60),
       ),
       // 13
       Level(
@@ -413,6 +416,19 @@ List<Level> buildBuiltinLevels() => [
       ),
       // 32
       Level(
+        id: 'l2',
+        name: 'Descida',
+        tip: 'Sem motor. A bola desce a ladeira sozinha, mas para no degrau do fim. Uma roda grande rola por cima dele.',
+        zone: R(40, 120, 300, 180),
+        goal: R(800, 330, 180, 140),
+        ball: Pt(170, 290),
+        plats: [_s(0, 250, 620, 508)],
+        blocks: [R(700, 480, 300, 20)],
+        allowed: _noMotor,
+        targets: Targets(t: 4.9, n: 1, c: 15),
+      ),
+      // 33
+      Level(
         id: 'l51',
         name: 'Ladeira abaixo',
         tip: 'Só barras. A bola sai rolando do poleiro e cai seca no chão: monte uma rampa firme para ela descer embalada até a meta.',
@@ -423,7 +439,7 @@ List<Level> buildBuiltinLevels() => [
         plats: [_s(55, 190, 150, 200)],
         targets: Targets(t: 5, n: 3, c: 30),
       ),
-      // 33
+      // 34
       Level(
         id: 'l15',
         name: 'Dominó',
@@ -436,7 +452,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 4.6, n: 2, c: 25),
       ),
-      // 34
+      // 35
       Level(
         id: 'l16',
         name: 'Freio',
@@ -450,7 +466,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 3.6, n: 3, c: 30),
       ),
-      // 35
+      // 36
       Level(
         id: 'l52',
         name: 'Zigue-zague',
@@ -462,7 +478,7 @@ List<Level> buildBuiltinLevels() => [
         plats: [_s(120, 240, 700, 330)],
         targets: Targets(t: 9.5, n: 3, c: 30),
       ),
-      // 36
+      // 37
       Level(
         id: 'l17',
         name: 'Defletor',
@@ -475,7 +491,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 6.0, n: 3, c: 30),
       ),
-      // 37
+      // 38
       Level(
         id: 'l55',
         name: 'Calha',
@@ -488,7 +504,7 @@ List<Level> buildBuiltinLevels() => [
         hills: [R(-330, 100, 660, 200)],
         targets: Targets(t: 3.5, n: 4, c: 40),
       ),
-      // 38
+      // 39
       Level(
         id: 'l21',
         name: 'Catapulta',
@@ -501,7 +517,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 2.0, n: 3, c: 40),
       ),
-      // 39
+      // 40
       Level(
         id: 'l54',
         name: 'Trampolim',
@@ -515,7 +531,7 @@ List<Level> buildBuiltinLevels() => [
         blocks: [R(0, 500, 690, 60), R(750, 500, 250, 60), R(650, 470, 40, 30)],
         targets: Targets(t: 5.4, n: 1, c: 10),
       ),
-      // 40
+      // 41
       Level(
         id: 'l29',
         name: 'Ponte levadiça',
@@ -530,7 +546,7 @@ List<Level> buildBuiltinLevels() => [
         targets: Targets(t: 12.0, n: 1, c: 10),
       ),
       // ---------- capítulo: Cenário vivo ----------
-      // 41
+      // 42
       Level(
         id: 'l6',
         name: 'Gangorra',
@@ -542,7 +558,7 @@ List<Level> buildBuiltinLevels() => [
         seesaws: [_s(400, 493, 800, 385)],
         targets: Targets(t: 2.0, n: 1, c: 25),
       ),
-      // 42
+      // 43
       Level(
         id: 'l53',
         name: 'Caixa no botão',
@@ -557,7 +573,7 @@ List<Level> buildBuiltinLevels() => [
         doors: [R(680, 330, 30, 170)],
         targets: Targets(t: 2.8, n: 1, c: 25),
       ),
-      // 43
+      // 44
       Level(
         id: 'l5',
         name: 'Elevador',
@@ -569,7 +585,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(640, 508), Pt(640, 308), 220, 3)],
         targets: Targets(t: 8.3, n: 5, c: 80),
       ),
-      // 44
+      // 45
       Level(
         id: 'l31',
         name: 'Elevador e túnel',
@@ -581,7 +597,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(640, 508), Pt(640, 308), 220, 3)],
         targets: Targets(t: 4.5, n: 1, c: 25),
       ),
-      // 45
+      // 46
       Level(
         id: 'l33',
         name: 'Na hora certa',
@@ -593,7 +609,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(640, 508), Pt(640, 308), 220, 2.4)],
         targets: Targets(t: 5.2, n: 1, c: 25),
       ),
-      // 46
+      // 47
       Level(
         id: 'l32',
         name: 'Gangorra dupla',
@@ -607,7 +623,7 @@ List<Level> buildBuiltinLevels() => [
         seesaws: [_s(300, 493, 600, 430), _s(600, 470, 860, 440)],
         targets: Targets(t: 5.0, n: 1, c: 25),
       ),
-      // 47
+      // 48
       Level(
         id: 'l35',
         name: 'Elevador e vale',
@@ -619,7 +635,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(640, 508), Pt(640, 308), 220, 3)],
         targets: Targets(t: 4.7, n: 1, c: 25),
       ),
-      // 48
+      // 49
       Level(
         id: 'l34',
         name: 'Dois elevadores',
@@ -631,7 +647,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(510, 508), Pt(510, 408), 180, 3), Lift(Pt(790, 408), Pt(790, 258), 140, 4.5)],
         targets: Targets(t: 4.6, n: 1, c: 25),
       ),
-      // 49
+      // 50
       Level(
         id: 'l36',
         name: 'Botão distante',
@@ -643,7 +659,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(60, 500)],
         targets: Targets(t: 1.8, n: 3, c: 55),
       ),
-      // 50
+      // 51
       Level(
         id: 'l65',
         name: 'Antena',
@@ -658,7 +674,7 @@ List<Level> buildBuiltinLevels() => [
         targets: Targets(t: 3.0, n: 7, c: 100),
       ),
       // ---------- capítulo: Ímãs e braços ----------
-      // 51
+      // 52
       Level(
         id: 'l41',
         name: 'Atração',
@@ -670,7 +686,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 5.1, n: 3, c: 55),
       ),
-      // 52
+      // 53
       Level(
         id: 'l42',
         name: 'Repulsão',
@@ -682,7 +698,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 4.4, n: 3, c: 55),
       ),
-      // 53
+      // 54
       Level(
         id: 'l4',
         name: 'Campo magnético',
@@ -694,7 +710,7 @@ List<Level> buildBuiltinLevels() => [
         magnets: [FixedMag(700, 330, 'S')],
         targets: Targets(t: 3.0, n: 3, c: 65),
       ),
-      // 54
+      // 55
       Level(
         id: 'l43',
         name: 'Corrida de ímãs',
@@ -706,7 +722,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 10.7, n: 5, c: 95),
       ),
-      // 55
+      // 56
       Level(
         id: 'l44',
         name: 'Ímã e gaiola',
@@ -719,7 +735,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: _noMotor,
         targets: Targets(t: 2.5, n: 7, c: 100),
       ),
-      // 56
+      // 57
       Level(
         id: 'l45',
         name: 'Guindaste',
@@ -730,7 +746,7 @@ List<Level> buildBuiltinLevels() => [
         blocks: [R(380, 280, 200, 220)],
         targets: Targets(t: 0.9, n: 6, c: 75),
       ),
-      // 57
+      // 58
       Level(
         id: 'l66',
         name: 'Roda-gigante',
@@ -740,7 +756,7 @@ List<Level> buildBuiltinLevels() => [
         ball: Pt(170, 440),
         targets: Targets(t: 0.7, n: 6, c: 75),
       ),
-      // 58
+      // 59
       Level(
         id: 'l46',
         name: 'Por cima do muro',
@@ -751,7 +767,7 @@ List<Level> buildBuiltinLevels() => [
         blocks: [R(400, 370, 15, 130)],
         targets: Targets(t: 2.5, n: 6, c: 75),
       ),
-      // 59
+      // 60
       Level(
         id: 'l47',
         name: 'Guindaste alto',
@@ -763,7 +779,7 @@ List<Level> buildBuiltinLevels() => [
         targets: Targets(t: 3.5, n: 6, c: 75),
       ),
       // ---------- capítulo: Mestre de obras ----------
-      // 60
+      // 61
       Level(
         id: 'l12',
         name: 'Travessia',
@@ -778,7 +794,7 @@ List<Level> buildBuiltinLevels() => [
         doors: [R(750, 300, 30, 200)],
         targets: Targets(t: 2.8, n: 6, c: 95),
       ),
-      // 61
+      // 62
       Level(
         id: 'l37',
         name: 'Elevador com carga',
@@ -791,7 +807,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(640, 508), Pt(640, 308), 220, 3)],
         targets: Targets(t: 4.6, n: 6, c: 90),
       ),
-      // 62
+      // 63
       Level(
         id: 'l38',
         name: 'Carga na gangorra',
@@ -804,7 +820,7 @@ List<Level> buildBuiltinLevels() => [
         seesaws: [_s(400, 493, 800, 385)],
         targets: Targets(t: 2.6, n: 6, c: 90),
       ),
-      // 63
+      // 64
       Level(
         id: 'l39',
         name: 'Botão e elevador',
@@ -818,7 +834,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(60, 500)],
         targets: Targets(t: 10.4, n: 3, c: 55),
       ),
-      // 64
+      // 65
       Level(
         id: 'l48',
         name: 'Guindaste e botão',
@@ -831,7 +847,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(40, 500)],
         targets: Targets(t: 0.9, n: 8, c: 105),
       ),
-      // 65
+      // 66
       Level(
         id: 'l40',
         name: 'Hora do rush',
@@ -846,7 +862,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(60, 500)],
         targets: Targets(t: 5.0, n: 8, c: 120),
       ),
-      // 66
+      // 67
       Level(
         id: 'l49',
         name: 'Mestre de obras',
@@ -862,7 +878,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(40, 500)],
         targets: Targets(t: 4.5, n: 4, c: 65),
       ),
-      // 67
+      // 68
       Level(
         id: 'l50',
         name: 'Grande final',
@@ -880,7 +896,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(40, 500)],
         targets: Targets(t: 4.0, n: 9, c: 130),
       ),
-      // 68
+      // 69
       Level(
         id: 'l68',
         name: 'Obra-prima',
@@ -900,7 +916,7 @@ List<Level> buildBuiltinLevels() => [
         buttons: [Pt(25, 500)],
         targets: Targets(t: 9.0, n: 8, c: 120),
       ),
-      // 69
+      // 70
       Level(
         id: 'l69',
         name: 'Escadaria',
@@ -908,7 +924,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 60, 160, 140), ball: Pt(160, 440), blocks: [R(560, 340, 180, 160), R(780, 200, 220, 300)], lifts: [Lift(Pt(440, 508), Pt(440, 348), 200, 0), Lift(Pt(670, 340), Pt(670, 208), 200, 1.5)],
         targets: Targets(t: 2.5, n: 6, c: 90),
       ),
-      // 70
+      // 71
       Level(
         id: 'l70',
         name: 'Poço com teto',
@@ -916,7 +932,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), lifts: [Lift(Pt(520, 508), Pt(520, 340), 240, 1.5)], blocks: [R(660, 0, 140, 380)],
         targets: Targets(t: 4.4, n: 6, c: 90),
       ),
-      // 71
+      // 72
       Level(
         id: 'l71',
         name: 'Ilhas com teto',
@@ -924,7 +940,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(380, 508, 520, 508), _s(600, 508, 1000, 508)], blocks: [R(300, 0, 400, 390)],
         targets: Targets(t: 2.2, n: 5, c: 80),
       ),
-      // 72
+      // 73
       Level(
         id: 'l72',
         name: 'Morro com teto',
@@ -932,7 +948,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 470), blocks: [R(330, 0, 440, 355)], hills: [R(420, 450, 260, 50)],
         targets: Targets(t: 2.1, n: 5, c: 80),
       ),
-      // 73
+      // 74
       Level(
         id: 'l73',
         name: 'Morros e teto',
@@ -940,7 +956,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 440), hills: [R(320, 450, 140, 50), R(480, 450, 140, 50), R(640, 450, 140, 50)], blocks: [R(300, 0, 500, 345)],
         targets: Targets(t: 4.1, n: 6, c: 90),
       ),
-      // 74
+      // 75
       Level(
         id: 'l74',
         name: 'Elevador com teto',
@@ -948,7 +964,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(40, 330, 240, 170), goal: R(830, 230, 160, 140), ball: Pt(160, 440), blocks: [R(330, 0, 300, 170), R(720, 370, 280, 130)], lifts: [Lift(Pt(520, 508), Pt(520, 378), 180, 0.5)],
         targets: Targets(t: 4.2, n: 6, c: 90),
       ),
-      // 75
+      // 76
       Level(
         id: 'l75',
         name: 'Teto baixo',
@@ -956,7 +972,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 470), blocks: [R(340, 0, 420, 410)], hills: [R(470, 470, 160, 30)],
         targets: Targets(t: 2.7, n: 5, c: 80),
       ),
-      // 76
+      // 77
       Level(
         id: 'l76',
         name: 'Duas balsas',
@@ -964,7 +980,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, ground: false, zone: R(40, 330, 220, 170), goal: R(860, 360, 130, 140), ball: Pt(150, 440), plats: [_s(0, 508, 260, 508), _s(560, 508, 600, 508), _s(880, 508, 1000, 508)], lifts: [Lift(Pt(330, 508), Pt(490, 508), 120, 0.5), Lift(Pt(660, 508), Pt(820, 508), 120, 1)],
         targets: Targets(t: 3.4, n: 6, c: 90),
       ),
-      // 77
+      // 78
       Level(
         id: 'l77',
         name: 'Gangorra tripla',
@@ -972,7 +988,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508), _s(850, 508, 1000, 508)], seesaws: [_s(300, 500, 470, 500), _s(480, 500, 650, 500), _s(660, 500, 840, 500)],
         targets: Targets(t: 3.5, n: 6, c: 90),
       ),
-      // 78
+      // 79
       Level(
         id: 'l78',
         name: 'Balsa',
@@ -980,7 +996,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(720, 508, 1000, 508)], lifts: [Lift(Pt(390, 508), Pt(630, 508), 160, 1)],
         targets: Targets(t: 3.4, n: 6, c: 90),
       ),
-      // 79
+      // 80
       Level(
         id: 'l79',
         name: 'Balsa e porta',
@@ -988,7 +1004,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(870, 360, 120, 140), ball: Pt(240, 440), plats: [_s(0, 508, 350, 508), _s(740, 508, 1000, 508)], lifts: [Lift(Pt(430, 508), Pt(650, 508), 160, 0.5)], doors: [R(840, 340, 25, 160)], buttons: [Pt(-10, 500)],
         targets: Targets(t: 2.2, n: 8, c: 120),
       ),
-      // 80
+      // 81
       Level(
         id: 'l80',
         name: 'Ilhas',
@@ -996,7 +1012,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(840, 360, 150, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(410, 508, 480, 508), _s(590, 508, 660, 508), _s(770, 508, 1000, 508)],
         targets: Targets(t: 3.1, n: 6, c: 90),
       ),
-      // 81
+      // 82
       Level(
         id: 'l81',
         name: 'Cabo de guerra',
@@ -1004,7 +1020,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(80, 300, 200, 200), goal: R(420, 380, 80, 120), ball: Pt(180, 472), magnets: [FixedMag(40, 472, 'N'), FixedMag(760, 472, 'N')], allowed: _noMotor,
         targets: Targets(t: 5.6, n: 3, c: 55),
       ),
-      // 82
+      // 83
       Level(
         id: 'l82',
         name: 'Balança de ímãs',
@@ -1012,7 +1028,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(80, 300, 160, 200), goal: R(340, 380, 70, 120), ball: Pt(160, 472), magnets: [FixedMag(40, 472, 'N'), FixedMag(700, 472, 'N'), FixedMag(760, 472, 'N')], allowed: _noMotor,
         targets: Targets(t: 3.6, n: 3, c: 55),
       ),
-      // 83
+      // 84
       Level(
         id: 'l83',
         name: 'Muralha',
@@ -1020,7 +1036,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(100, 200, 330, 300), goal: R(500, 360, 200, 140), ball: Pt(170, 440), blocks: [R(440, 300, 40, 200)],
         targets: Targets(t: 3.1, n: 6, c: 75),
       ),
-      // 84
+      // 85
       Level(
         id: 'l84',
         name: 'Caixa, botão e elevador',
@@ -1028,7 +1044,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 240, 170), goal: R(830, 160, 160, 140), ball: Pt(160, 440), blocks: [R(780, 300, 220, 200)], crates: [R(380, 440, 60, 60)], buttons: [Pt(700, 500)], doors: [R(780, 140, 25, 160)], lifts: [Lift(Pt(670, 508), Pt(670, 308), 180, 1)],
         targets: Targets(t: 5.8, n: 6, c: 90),
       ),
-      // 85
+      // 86
       Level(
         id: 'l85',
         name: 'Degrau e porta',
@@ -1036,7 +1052,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(70, 330, 260, 170), goal: R(800, 250, 180, 140), ball: Pt(200, 440), blocks: [R(560, 390, 440, 110)], doors: [R(760, 220, 25, 170)], buttons: [Pt(25, 500)],
         targets: Targets(t: 4.4, n: 7, c: 110),
       ),
-      // 86
+      // 87
       Level(
         id: 'l86',
         name: 'Ponte de gangorras',
@@ -1044,7 +1060,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(780, 508, 1000, 508)], seesaws: [_s(310, 500, 530, 500), _s(550, 500, 770, 500)],
         targets: Targets(t: 3.2, n: 6, c: 90),
       ),
-      // 87
+      // 88
       Level(
         id: 'l87',
         name: 'Portão-relógio',
@@ -1052,7 +1068,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 240, 170), goal: R(870, 160, 120, 140), ball: Pt(160, 440), blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 1)], doors: [R(840, 140, 25, 160)],
         targets: Targets(t: 11.1, n: 6, c: 90),
       ),
-      // 88
+      // 89
       Level(
         id: 'l88',
         name: 'Gangorra e porta',
@@ -1060,7 +1076,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(70, 330, 260, 170), goal: R(860, 360, 130, 140), ball: Pt(200, 440), plats: [_s(0, 508, 350, 508), _s(700, 508, 1000, 508)], seesaws: [_s(360, 500, 690, 500)], doors: [R(830, 340, 25, 160)], buttons: [Pt(25, 500)],
         targets: Targets(t: 4.8, n: 8, c: 120),
       ),
-      // 89
+      // 90
       Level(
         id: 'l89',
         name: 'Muralha com teto',
@@ -1068,7 +1084,7 @@ List<Level> buildBuiltinLevels() => [
         zone: R(100, 200, 330, 300), goal: R(500, 360, 200, 140), ball: Pt(170, 440), blocks: [R(440, 300, 40, 200), R(100, 0, 500, 150)],
         targets: Targets(t: 10.1, n: 6, c: 75),
       ),
-      // 90
+      // 91
       Level(
         id: 'l101',
         name: 'Freio motor',
@@ -1080,7 +1096,7 @@ List<Level> buildBuiltinLevels() => [
         plats: [_s(0, 20, 720, 440), _s(780, 480, 920, 560)],
         targets: Targets(t: 5.5, n: 1, c: 25),
       ),
-      // 91
+      // 92
       Level(
         id: 'l102',
         name: 'Meta nas alturas',
@@ -1091,7 +1107,7 @@ List<Level> buildBuiltinLevels() => [
         allowed: ['rod', 'water', 'cw', 'ccw'],
         targets: Targets(t: 3.3, n: 7, c: 115),
       ),
-      // 92
+      // 93
       Level(
         id: 'l103',
         name: 'Basquete',
@@ -1104,7 +1120,7 @@ List<Level> buildBuiltinLevels() => [
         lifts: [Lift(Pt(840, 100), Pt(840, 0), 160)],
         targets: Targets(t: 1.9, n: 8, c: 75),
       ),
-      // 93
+      // 94
       Level(
         id: 'l90',
         name: 'Ilhas e elevador',
@@ -1112,7 +1128,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508), _s(370, 508, 520, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 2)],
         targets: Targets(t: 4.6, n: 6, c: 90),
       ),
-      // 94
+      // 95
       Level(
         id: 'l91',
         name: 'Escadaria e porta',
@@ -1120,7 +1136,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(70, 330, 240, 170), goal: R(870, 60, 120, 140), ball: Pt(200, 440), blocks: [R(560, 340, 180, 160), R(780, 200, 220, 300)], lifts: [Lift(Pt(440, 508), Pt(440, 348), 200, 0), Lift(Pt(670, 340), Pt(670, 208), 200, 1)], doors: [R(840, 40, 25, 160)], buttons: [Pt(25, 500)],
         targets: Targets(t: 4.1, n: 8, c: 120),
       ),
-      // 95
+      // 96
       Level(
         id: 'l92',
         name: 'Gangorra e elevador',
@@ -1128,7 +1144,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, ground: false, zone: R(40, 330, 240, 170), goal: R(860, 160, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 300, 508)], seesaws: [_s(310, 500, 530, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(650, 508), Pt(650, 308), 200, 1)],
         targets: Targets(t: 6.4, n: 6, c: 90),
       ),
-      // 96
+      // 97
       Level(
         id: 'l93',
         name: 'Balsa e elevador',
@@ -1136,7 +1152,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(870, 160, 120, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 120, 0.5), Lift(Pt(660, 508), Pt(660, 308), 180, 1)],
         targets: Targets(t: 6.3, n: 6, c: 90),
       ),
-      // 97
+      // 98
       Level(
         id: 'l94',
         name: 'Duas balsas e porta',
@@ -1144,7 +1160,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 360, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(620, 508, 660, 508), _s(920, 508, 1000, 508)], lifts: [Lift(Pt(410, 508), Pt(550, 508), 120, 0.5), Lift(Pt(720, 508), Pt(860, 508), 120, 0.5)], doors: [R(870, 340, 20, 160)], buttons: [Pt(-10, 500)],
         targets: Targets(t: 4.3, n: 8, c: 120),
       ),
-      // 98
+      // 99
       Level(
         id: 'l95',
         name: 'Ilhas e balsa',
@@ -1152,7 +1168,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 290, 508), _s(380, 508, 480, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(560, 508), Pt(780, 508), 140, 1)],
         targets: Targets(t: 3.4, n: 6, c: 90),
       ),
-      // 99
+      // 100
       Level(
         id: 'l96',
         name: 'Escadaria tripla',
@@ -1160,7 +1176,7 @@ List<Level> buildBuiltinLevels() => [
         looseBall: true, zone: R(40, 330, 220, 170), goal: R(880, 40, 110, 120), ball: Pt(150, 440), blocks: [R(450, 380, 140, 120), R(680, 260, 140, 240), R(880, 160, 120, 340)], lifts: [Lift(Pt(360, 508), Pt(360, 388), 160, 0), Lift(Pt(635, 380), Pt(635, 268), 80, 1), Lift(Pt(850, 260), Pt(850, 168), 60, 1.5)],
         targets: Targets(t: 5.0, n: 6, c: 90),
       ),
-      // 100
+      // 101
       Level(
         id: 'l97',
         name: 'Morro e balsa',
@@ -1168,7 +1184,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 220, 170), goal: R(840, 360, 150, 140), ball: Pt(150, 440), plats: [_s(0, 508, 420, 508), _s(760, 508, 1000, 508)], hills: [R(270, 460, 140, 48)], lifts: [Lift(Pt(500, 508), Pt(680, 508), 140, 1)],
         targets: Targets(t: 4.4, n: 6, c: 90),
       ),
-      // 101
+      // 102
       Level(
         id: 'l98',
         name: 'Balsa e gangorra',
@@ -1176,7 +1192,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, looseBall: true, zone: R(40, 330, 240, 170), goal: R(860, 360, 130, 140), ball: Pt(160, 440), plats: [_s(0, 508, 280, 508), _s(860, 508, 1000, 508)], lifts: [Lift(Pt(360, 508), Pt(520, 508), 140, 1)], seesaws: [_s(610, 500, 850, 500)],
         targets: Targets(t: 5.7, n: 6, c: 90),
       ),
-      // 102
+      // 103
       Level(
         id: 'l99',
         name: 'Gangorra com teto',
@@ -1184,7 +1200,7 @@ List<Level> buildBuiltinLevels() => [
         ground: false, zone: R(40, 330, 240, 170), goal: R(830, 360, 160, 140), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(780, 508, 1000, 508)], seesaws: [_s(310, 500, 530, 500), _s(550, 500, 770, 500)], blocks: [R(320, 0, 440, 380)],
         targets: Targets(t: 4.7, n: 5, c: 80),
       ),
-      // 103
+      // 104
       Level(
         id: 'l100',
         name: 'Centenário',

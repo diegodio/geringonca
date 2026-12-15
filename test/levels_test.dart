@@ -137,15 +137,15 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     // uma roda sem motor em cima do botão, outra leva a bola
     'l7': p([wh('free', 70, 472, 28), ...axle(l['l7']!, 60)]),
     'l10': p(pusher(l['l10']!, 28)),
-    // roda grande sem motor desce a ladeira e passa o degrau
-    'l2': ([Part.wheel('free', Pt(170, 240), 60)], Pt(170, 240)),
+    'l62': p(axle(l['l62']!, 60)),
     'l3': p(axle(l['l3']!, 60)),
     'l61': p(axle(l['l61']!, 60)),
-    'l62': p(axle(l['l62']!, 60)),
     // ---------- capítulo 2: Terreno ----------
     'l23': p([rod(370, 488, 730, 488), wh('cw', 120, 440, 40)]),
     // a barra se apoia na quina do bloco, sem entrar nele
     'l24': p([rod(380, 490, 640, 354), wh('cw', 150, 440, 40)]),
+    // duas rodas grandes ligadas por uma barra: a de trás empurra a da frente degrau acima
+    'l104': ([wh('cw', 110, 440, 60), wh('cw', 290, 440, 60), rod(110, 440, 290, 440)], Pt(290, 440)),
     'l11': ([wh('cw', 80, 460, 40), wh('cw', 300, 460, 40), rod(80, 460, 300, 460), rod(80, 460, 190, 434), rod(190, 434, 300, 460)], Pt(190, 434)),
     'l25': ([wh('cw', 100, 440, 60), wh('cw', 290, 440, 60), rod(100, 440, 290, 440), rod(100, 440, 195, 400), rod(290, 440, 195, 400)], Pt(195, 400)),
     'l57': p(axle(l['l57']!, 28)),
@@ -171,6 +171,8 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     'l60': cageB(160, 40, floor: 250, w: 70),
     // ---------- capítulo 4: Gravidade ----------
     'l13': p([wh('free', 90, 197, 28)]),
+    // roda grande sem motor desce a ladeira e passa o degrau
+    'l2': ([Part.wheel('free', Pt(170, 240), 60)], Pt(170, 240)),
     // rampa em triângulo: a bola desce embalada do poleiro
     'l51': p([rod(150, 215, 360, 490), rod(150, 215, 150, 495), rod(150, 495, 360, 490)]),
     'l15': p([rod(200, 490, 230, 220), wh('free', 230, 220, 28)]),
@@ -310,6 +312,10 @@ Map<String, Map<String, List<Part>>> tooSimple() {
     'l21': {'uma roda grande': [wh('free', 320, 180, 60)]},
     'l23': {for (final r in [40.0, 60.0]) 'roda r${r.round()} sem ponte': axle(l['l23']!, r)},
     'l24': {for (final r in [40.0, 60.0]) 'roda r${r.round()} sem rampa': axle(l['l24']!, r)},
+    'l104': {
+      for (final r in [28.0, 40.0, 60.0]) 'roda r${r.round()}': axle(l['l104']!, r),
+      'duas rodas sem barra': [wh('cw', 110, 440, 60), wh('cw', 290, 440, 60)],
+    },
     'l11': {for (final r in [28.0, 40.0, 60.0]) 'roda r${r.round()}': axle(l['l11']!, r)},
     'l25': {'roda grande': axle(l['l25']!, 60)},
     'l27': {for (final r in [40.0, 60.0]) 'roda r${r.round()} na bola': axle(l['l27']!, r)},
@@ -413,10 +419,10 @@ Map<String, Map<String, List<Part>>> tooSimple() {
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 103 fases em 10 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(103));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 103);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(103));
+  test('são 104 fases em 10 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(104));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 104);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(104));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 
