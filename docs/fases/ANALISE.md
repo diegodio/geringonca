@@ -2,7 +2,7 @@
 
 Análise feita em 2026-12-14 com o método da skill *level-design* (ensinar com
 falha barata, subir a dificuldade em dente de serra, descanso antes de pico).
-**Nenhuma fase foi alterada.** As propostas no fim esperam a aprovação do autor.
+As propostas 1 e 2 foram aprovadas e feitas na versão 0.40.00 (veja "O que mudou" no fim); as outras continuam só propostas.
 
 ## Dados usados
 
@@ -73,6 +73,18 @@ Cada uma é independente. Nenhuma foi feita.
    está na lista de peças. (Muda texto do jogo: precisa de aprovação.)
 5. **Repetir a análise** quando o começo do jogo tiver 100+ aparelhos, e
    acompanhar a tela Métricas › "Onde mais desistem".
+
+## O que mudou (0.40.00)
+
+- **Proposta 1:** a Descida saiu da fase 7 e foi para o capítulo Gravidade, logo
+  depois da Ladeira (que apresenta as fases sem motor). O Salto passou a ser a
+  fase 7, a última sem conta. O capítulo 1 ficou com 9 fases.
+- **Proposta 2:** fase nova **Dupla** (`l104`) antes de Túnel e fosso: um degrau
+  de 60 de altura que nenhuma roda sozinha sobe e duas rodas grandes ligadas por
+  uma barra sobem (referência: 3 peças, 2,45 s). Quem já tinha vencido Túnel e
+  fosso não fica travado por ela (`kAddedLater` em `lib/core/levels.dart`).
+- A tabela acima é da ordem antiga. Os próximos dados mostram se o pico da fase
+  7 e o salto de peças diminuíram.
 
 ## Como refazer esta análise
 

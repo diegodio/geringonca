@@ -15,8 +15,10 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 const List<ChangelogEntry> kChangelog = [
   (
     version: '0.40.00',
-    date: '2026-12-14',
+    date: '2026-12-15',
     items: [
+      'Fase 7: a Descida (a primeira sem motor) saiu do capítulo 1 e agora fica no capítulo Gravidade, logo depois da Ladeira; no lugar dela entra o Salto, e a parte sem conta termina numa fase mais leve.',
+      'Fase nova no capítulo Terreno: Dupla, um degrau que só duas rodas ligadas por uma barra sobem; ela prepara Túnel e fosso. O jogo agora tem 104 fases. Quem já tinha passado dali não fica travado.',
       'Sons: novo controle de Volume nas Opções, e os sons passam por uma mixagem que segura os picos, para não estourarem quando tocam juntos.',
       'Sons e efeitos: a bola faz um "toc" e solta poeira quando bate com força; peças postas e apagadas ganham um anel rápido; a vitória solta confete. A física não muda.',
       'Com "reduzir movimento" ligado no aparelho, os efeitos animados somem e fica só um círculo parado na vitória.',

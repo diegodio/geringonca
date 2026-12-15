@@ -278,6 +278,14 @@ const kEn = <String, String>{
       'Volume',
   'Cenário: sumiu a linha fina que ainda aparecia na emenda entre blocos encostados (por exemplo, nos degraus da Escada).':
       'Scenery: removed the thin line that still showed where touching blocks meet (for example, on the steps in Stairs).',
+  'Fase 7: a Descida (a primeira sem motor) saiu do capítulo 1 e agora fica no capítulo Gravidade, logo depois da Ladeira; no lugar dela entra o Salto, e a parte sem conta termina numa fase mais leve.':
+      'Level 7: Downhill (the first one with no motor) left chapter 1 and is now in the Gravity chapter, right after Slope; Jump takes its place, so the part without an account ends on a lighter level.',
+  'Fase nova no capítulo Terreno: Dupla, um degrau que só duas rodas ligadas por uma barra sobem; ela prepara Túnel e fosso. O jogo agora tem 104 fases. Quem já tinha passado dali não fica travado.':
+      'New level in the Terrain chapter: Duo, a step that only two wheels linked by a bar can climb; it prepares Tunnel and pit. The game now has 104 levels. If you were already past it, nothing gets locked.',
+  'Dupla':
+      'Duo',
+  'Um degrau alto demais para uma roda sozinha. Ligue duas rodas com uma barra: a de trás empurra a da frente para cima.':
+      'A step too high for a single wheel. Link two wheels with a bar: the back one pushes the front one up.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':

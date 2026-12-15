@@ -39,7 +39,7 @@ comunidade no Supabase. Português e inglês.
 |---|---|---|
 | Construção (peças, encaixe, lupa, desfazer) | implementado | `lib/game/build_tools.dart` |
 | Simulação, replay, câmera lenta, rastro | implementado | `lib/core/sim.dart`, `lib/game/run_control.dart` |
-| 103 fases em 10 capítulos | implementado | `lib/core/levels.dart`; análise em [fases/ANALISE.md](fases/ANALISE.md) |
+| 104 fases em 10 capítulos | implementado | `lib/core/levels.dart`; análise em [fases/ANALISE.md](fases/ANALISE.md) |
 | Medalhas e desafios extras | implementado | `lib/game/progress.dart` |
 | Editor de fases e Oficina | implementado | `lib/game/level_editor.dart`, `lib/ui/oficina_page.dart` |
 | Conta, progresso na nuvem | implementado | `lib/game/account.dart`, [SUPABASE.md](SUPABASE.md) |

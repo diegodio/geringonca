@@ -14,7 +14,7 @@ Jogo de física em Flutter com [Flame](https://flame-engine.org): monte uma enge
 - Botão Encaixe: liga ou desliga a conexão automática das pontas nas juntas.
 - Menu inicial: continuar de onde parou, grade de fases com medalhas e cadeados, criar fase
   e como jogar.
-- 103 fases prontas em ordem de dificuldade, em 10 capítulos, liberadas em sequência (dá
+- 104 fases prontas em ordem de dificuldade, em 10 capítulos, liberadas em sequência (dá
   para pular uma que empacar; fases próprias e importadas estão sempre abertas). A lista de
   capítulos está em `lib/core/levels.dart` e a análise de ritmo em
   [docs/fases/ANALISE.md](docs/fases/ANALISE.md).
@@ -56,7 +56,7 @@ flutter test           # testes da física e dos códigos
 | Arquivo | Conteúdo |
 | --- | --- |
 | `lib/core/model.dart` | Peças, fases e leitura de JSON |
-| `lib/core/levels.dart` | As 103 fases prontas e o carrinho de exemplo |
+| `lib/core/levels.dart` | As 104 fases prontas e o carrinho de exemplo |
 | `lib/core/sim.dart` | Mundo físico com Forge2D (Box2D v3). Não depende do Flutter |
 | `lib/core/share.dart` | Códigos `OG1:` |
 | `lib/core/detmath.dart` | Seno e cosseno que dão o mesmo resultado em toda plataforma |
