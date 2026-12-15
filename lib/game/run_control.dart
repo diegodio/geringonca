@@ -19,6 +19,15 @@ mixin _RunControl on GameState {
   static const _trailMax = 3600; // dois minutos de simulação
   int _stepCount = 0;
 
+  /// Batidas da bola: velocidade no passo anterior e o passo da última batida.
+  /// Só lemos a velocidade (nada muda na física); vira som e poeira na bancada.
+  ({double x, double y})? _lastVel;
+  int _lastBump = -100;
+
+  /// Mudança mínima de velocidade em um passo (m/s) para contar como batida.
+  /// A gravidade sozinha muda cerca de 0,16 m/s por passo.
+  static const kBumpDv = 1.6;
+
   /// Replay recebido por link: só assistir. A fase e a engenhoca não vão para o
   /// progresso nem para a bancada salva; nada se constrói até sair ([endWatch]).
   ({Level level, List<Part> parts, Pt ball, String backTo})? watch;
@@ -101,6 +110,9 @@ mixin _RunControl on GameState {
     paused = false;
     _acc = 0;
     _stepCount = 0;
+    _lastVel = null;
+    _lastBump = -100;
+    marks.clear();
     trail
       ..clear()
       ..add(b.copy());
@@ -192,11 +204,28 @@ mixin _RunControl on GameState {
       trail.add(Pt(p.x, p.y));
       if (trail.length > _trailMax) trail.removeAt(0);
     }
+    _bumpCheck(s);
     if (!won && s.won()) {
       won = true;
+      final p = s.ballPose;
+      mark(FxKind.win, Pt(p.x, p.y));
       _onWin();
       notifyListeners(); // medalhas e mensagem mudaram
     }
+  }
+
+  void _bumpCheck(Sim s) {
+    final v = s.ballVel, l = _lastVel;
+    _lastVel = v;
+    if (l == null) return;
+    final dv = math.sqrt((v.x - l.x) * (v.x - l.x) + (v.y - l.y) * (v.y - l.y));
+    // uma batida por vez: no mínimo 6 passos (0,1 s) entre uma e outra
+    if (dv < kBumpDv || _stepCount - _lastBump < 6) return;
+    _lastBump = _stepCount;
+    final a = ((dv - kBumpDv) / 6).clamp(.15, 1.0);
+    fx(Sfx.bump, a);
+    final p = s.ballPose;
+    mark(FxKind.bump, Pt(p.x, p.y), a);
   }
 
   /// Próxima fase pronta depois da atual, se existir e já estiver liberada.

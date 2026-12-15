@@ -498,6 +498,12 @@ class Sim {
   /// Velocidade da bola em m/s.
   double get ballSpeed => ball.linearVelocity.length;
 
+  /// Velocidade da bola em m/s, por eixo (cópia: só leitura, não muda a física).
+  ({double x, double y}) get ballVel {
+    final v = ball.linearVelocity;
+    return (x: v.x, y: v.y);
+  }
+
   bool won() {
     final p = ball.position, g = lv.goal;
     final x = p.x * kScale, y = p.y * kScale;

@@ -407,10 +407,12 @@ mixin _BuildTools on GameState {
       final i = _hitPart(p);
       if (i >= 0) {
         _pushUndo();
-        sel.remove(parts[i]);
+        final q = parts[i];
+        sel.remove(q);
         parts.removeAt(i);
         _saveBuild();
         fx(Sfx.remove);
+        mark(FxKind.remove, q.isRod ? Pt((q.a!.x + q.b!.x) / 2, (q.a!.y + q.b!.y) / 2) : q.c!, q.isRod ? 18 : q.r);
       }
       return;
     }
@@ -596,6 +598,7 @@ mixin _BuildTools on GameState {
           _pushUndo();
           parts.add(d);
           fx(Sfx.place);
+          mark(FxKind.place, d.b!, 14);
         } else {
           d.r = d.r.roundToDouble();
           if (!partInZone(d, level.zone)) return _deny(tr('A peça precisa caber inteira na área verde.'));
@@ -609,6 +612,7 @@ mixin _BuildTools on GameState {
           _pushUndo();
           parts.add(d);
           fx(Sfx.place);
+          mark(FxKind.place, d.c!, d.r);
           if (d.isWheel && d.k != 'free' && !hubConnected(d, parts, hubBall)) {
             say(tr('O motor só gira com o centro da roda preso: ligue uma barra, outra peça ou a bola no eixo.'));
           }

@@ -145,6 +145,9 @@ abstract class GameState extends ChangeNotifier {
   late LensPos lensPos = LensPos.values.firstWhere((v) => v.name == store.get<String>('lens-pos', 'auto'), orElse: () => LensPos.auto);
   late bool vibeOn = store.get<bool>('vibe', true);
 
+  /// Volume dos sons, de 0 a 1.
+  late double volume = store.get<num>('volume', .8).toDouble().clamp(0.0, 1.0);
+
   /// Idioma: 'auto' (o do aparelho), 'pt' ou 'en'.
   late String langPref = store.get<String>('lang', 'auto');
 
@@ -196,6 +199,14 @@ abstract class GameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Muda o volume; [preview] toca um som de teste (ao soltar o controle).
+  void setVolume(double v, {bool preview = false}) {
+    volume = v.clamp(0.0, 1.0);
+    store.set('volume', volume);
+    if (preview) fx(Sfx.place);
+    notifyListeners();
+  }
+
   void setVibe(bool on) {
     vibeOn = on;
     store.set('vibe', on);
@@ -204,7 +215,7 @@ abstract class GameState extends ChangeNotifier {
   }
 
   /// Saída de sons e vibração; a interface liga (nos testes fica muda).
-  void Function(Sfx s, {required bool sound, required bool vibe})? fxOut;
+  void Function(Sfx s, {required bool sound, required bool vibe, double amount, double volume})? fxOut;
 
   /// Métricas e erros (nulo nos testes e sem servidor); a opção fica nas Opções.
   Telemetry? telemetry;
@@ -215,8 +226,18 @@ abstract class GameState extends ChangeNotifier {
   /// Pede um quadro novo da bancada sem avisar a tela inteira (a câmera mudou).
   VoidCallback? redrawOut;
   void track(String name, {String? level, Map<String, Object?> props = const {}}) => trackOut?.call(name, level: level, props: props);
-  void fx(Sfx s) {
-    if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn);
+  void fx(Sfx s, [double amount = 1]) {
+    if (soundOn || vibeOn) fxOut?.call(s, sound: soundOn, vibe: vibeOn, amount: amount, volume: volume);
+  }
+
+  // ---------- efeitos visuais curtos (só desenho; não entram na física) ----------
+  /// Marcas na bancada: o anel de uma peça posta ou apagada, a batida da bola e a
+  /// explosão da vitória. A bancada envelhece e apaga cada uma (veja OficinaGame).
+  final List<FxMark> marks = [];
+
+  void mark(FxKind kind, Pt at, [double amount = 1]) {
+    marks.add(FxMark(kind, Pt(at.x, at.y), amount));
+    if (marks.length > 32) marks.removeAt(0);
   }
 
   /// A bola conta como eixo e ponto de encaixe? Não numa fase com bola solta.
@@ -278,6 +299,11 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
     final id = progress.currentId;
     final lv = id == null ? null : progress.find(id);
     selectLevel(lv != null && progress.isUnlocked(lv.id!) ? lv.id! : 'l1');
+    // salvamento: avisa quando algo estava danificado ou quando não dá para gravar
+    if (store.recovered.isNotEmpty) {
+      say(tr('Parte do progresso salvo estava danificada; o jogo usou a cópia de segurança.'));
+    }
+    store.onWriteError = () => tell(tr('Não deu para salvar no aparelho (sem espaço ou bloqueado). O progresso desta sessão pode se perder.'));
   }
 
   String get countText =>

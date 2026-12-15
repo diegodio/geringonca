@@ -18,6 +18,7 @@ import '../core/clash.dart';
 import '../core/model.dart';
 import '../core/sim.dart';
 import 'controller.dart';
+import 'fx.dart';
 import 'ink.dart';
 import 'palette.dart';
 
@@ -50,7 +51,7 @@ class OficinaGame extends FlameGame {
   }
 
   void _maybeSleep() {
-    if (g.mode == Mode.run || g.action != null) {
+    if (g.mode == Mode.run || g.action != null || g.marks.isNotEmpty) {
       _still = 0;
     } else if (++_still > 20 && !_asleep) {
       _asleep = true;
@@ -81,6 +82,8 @@ class OficinaGame extends FlameGame {
         g.mode == Mode.run ? i.trail(g.trail, .8) : i.trail(g.lastTrail, .35);
       }),
       _BuildLayer(this),
+      // marcas curtas: peça posta ou apagada, batidas da bola, confete da vitória
+      _Layer(this, 16, (i) => drawMarks(i, g.marks)),
     ]);
     camera.viewport.addAll([_InputLayer(this), _Hud(this)]);
   }
@@ -105,12 +108,22 @@ class OficinaGame extends FlameGame {
   void update(double dt) {
     g.viewWidth = size.x; // raio de encaixe em pixels de tela
     g.tick(dt); // passos fixos de 1/60 s
+    _ageMarks(dt);
     _syncRun();
     final vf = camera.viewfinder;
     vf.position = Vector2(g.cam.x, g.cam.y);
     vf.zoom = g.cam.z;
     super.update(dt);
     _maybeSleep();
+  }
+
+  /// As marcas envelhecem em tempo real (pausa e câmera lenta não as seguram).
+  void _ageMarks(double dt) {
+    if (g.marks.isEmpty) return;
+    for (final m in g.marks) {
+      m.age += dt;
+    }
+    g.marks.removeWhere((m) => m.done);
   }
 
   /// Cria um componente por corpo quando uma tentativa começa e os remove quando ela termina.
@@ -343,7 +356,7 @@ class _Hud extends Component {
     }
     if (g.paused || g.speed != 1) {
       final sp = g.speed == 1 ? '' : g.speed == .5 ? '½×' : '¼×';
-      i.text([if (g.paused) tr('PAUSADO'), if (sp.isNotEmpty) tr('CÂMERA LENTA {s}', {'s': sp})].join(' · '), 16, 12 + hs * line, i.c.goal, size: hs);
+      i.text([if (g.paused) tr('PAUSADO'), if (sp.isNotEmpty) tr('CÂMERA LENTA {s}', {'s': sp})].join(' · '), 16, 12 + hs * line, i.c.goalText, size: hs);
     }
   }
 }
@@ -513,6 +526,58 @@ class _InputLayer extends PositionComponent with TapCallbacks, DragCallbacks, Sc
           g.pointerUp(id);
         }
       }
+    }
+  }
+}
+
+/// O sistema pediu menos movimento (acessibilidade): sem confete nem anéis
+/// animados; a vitória fica só com um círculo parado na meta.
+bool get reduceMotion => PlatformDispatcher.instance.accessibilityFeatures.disableAnimations;
+
+/// Desenha as marcas curtas da bancada (veja [FxMark]). Só desenho: nada aqui
+/// toca a simulação. As posições do confete vêm de uma conta fixa, sem sorteio.
+void drawMarks(Ink i, List<FxMark> marks) {
+  if (marks.isEmpty) return;
+  final calm = reduceMotion;
+  for (final m in marks) {
+    final t = (m.age / m.life).clamp(0.0, 1.0);
+    final out = 1 - (1 - t) * (1 - t) * (1 - t); // desacelera no fim
+    final x = m.at.x, y = m.at.y;
+    switch (m.kind) {
+      case FxKind.place:
+        if (calm) continue;
+        i.cv.drawCircle(Offset(x, y), m.amount + 6 + 14 * out, i.stroke(i.c.accent, 3 * (1 - t), .55 * (1 - t)));
+      case FxKind.remove:
+        if (calm) continue;
+        i.cv.drawCircle(Offset(x, y), (m.amount + 10) * (1 - out * .7), i.stroke(i.c.muted, 3 * (1 - t), .5 * (1 - t)));
+      case FxKind.bump:
+        if (calm) continue;
+        // poeira: quatro pontinhos que se afastam e somem
+        final r = kBallR + 4 + (10 + 14 * m.amount) * out;
+        for (var k = 0; k < 5; k++) {
+          final a = math.pi * (.95 + k * .275); // para cima e para os lados
+          i.cv.drawCircle(Offset(x + math.cos(a) * r, y + math.sin(a) * r), (2 + 2.5 * m.amount) * (1 - t), i.fill(i.c.muted, .7 * (1 - t)));
+        }
+      case FxKind.win:
+        if (calm) {
+          i.cv.drawCircle(Offset(x, y), kBallR + 16, i.stroke(i.c.medal, 4, (1 - t * t)));
+          continue;
+        }
+        // anel que se abre e confete nas cores das peças
+        i.cv.drawCircle(Offset(x, y), kBallR + 8 + 90 * out, i.stroke(i.c.medal, 6 * (1 - t), 1 - t));
+        final cols = [i.c.medal, i.c.zone, i.c.accent, i.c.cw, i.c.ccw, i.c.goal];
+        for (var k = 0; k < 18; k++) {
+          final a = k * 2.399963 + .3; // ângulo áureo: espalha sem sortear
+          final sp = 80 + 70 * ((k * 37) % 11) / 10;
+          final px = x + math.cos(a) * sp * out;
+          final py = y + math.sin(a) * sp * out + 60 * t * t; // cai um pouco no fim
+          final sz = 9.0 + (k % 3) * 3;
+          i.cv.save();
+          i.cv.translate(px, py);
+          i.cv.rotate(a + t * 6);
+          i.cv.drawRect(Rect.fromCenter(center: Offset.zero, width: sz, height: sz * .6), i.fill(cols[k % cols.length], 1 - t * t));
+          i.cv.restore();
+        }
     }
   }
 }
