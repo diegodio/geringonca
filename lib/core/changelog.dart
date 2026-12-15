@@ -14,6 +14,13 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.40.01',
+    date: '2026-12-15',
+    items: [
+      'Atualização ao abrir: o jogo procura uma versão nova ao abrir (e ao voltar do segundo plano) e, se houver, já reabre com ela. Se a versão nova chegar com o jogo em uso, aparece um aviso com o botão Atualizar.',
+    ],
+  ),
+  (
     version: '0.40.00',
     date: '2026-12-15',
     items: [

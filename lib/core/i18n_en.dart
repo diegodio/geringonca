@@ -286,6 +286,8 @@ const kEn = <String, String>{
       'Duo',
   'Um degrau alto demais para uma roda sozinha. Ligue duas rodas com uma barra: a de trás empurra a da frente para cima.':
       'A step too high for a single wheel. Link two wheels with a bar: the back one pushes the front one up.',
+  'Atualização ao abrir: o jogo procura uma versão nova ao abrir (e ao voltar do segundo plano) e, se houver, já reabre com ela. Se a versão nova chegar com o jogo em uso, aparece um aviso com o botão Atualizar.':
+      'Update on open: the game looks for a new version when it opens (and when you come back to it) and, if there is one, reopens with it right away. If the new version arrives while you are playing, a notice with an Update button shows up.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
