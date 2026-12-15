@@ -373,20 +373,20 @@ class Level {
       zone: R.fromJson(m['zone']) ?? zone0(),
       goal: R.fromJson(m['goal']) ?? R(790, 360, 180, 140),
       ball: Pt.fromJson(m['ball']) ?? Pt(170, 440),
-      blocks: arr(m['blocks'], 80, R.fromJson),
-      hills: arr(m['hills'], 20, R.fromJson),
-      crates: arr(m['crates'], 40, R.fromJson),
-      plats: arr(m['plats'], 80, Seg.fromJson),
-      seesaws: arr(m['seesaws'], 20, Seg.fromJson),
-      lifts: arr(m['lifts'], 20, (l) {
+      blocks: arr(m['blocks'], kSceneryMax['block']!, R.fromJson),
+      hills: arr(m['hills'], kSceneryMax['hill']!, R.fromJson),
+      crates: arr(m['crates'], kSceneryMax['crate']!, R.fromJson),
+      plats: arr(m['plats'], kSceneryMax['plat']!, Seg.fromJson),
+      seesaws: arr(m['seesaws'], kSceneryMax['seesaw']!, Seg.fromJson),
+      lifts: arr(m['lifts'], kSceneryMax['lift']!, (l) {
         final s = Seg.fromJson(l);
         if (s == null) return null;
         final w = numOr((l as Map)['w'], 0);
         return Lift(s.a, s.b, clampD(w == 0 ? 160 : w, 40, 400), clampD(numOr(l['delay'], 0), 0, 60), clampD(numOr(l['speed'], kLiftSpeed), 30, 300));
       }),
-      doors: arr(m['doors'], 20, R.fromJson),
-      buttons: arr(m['buttons'], 20, Pt.fromJson),
-      magnets: arr(m['magnets'], 40, (g) {
+      doors: arr(m['doors'], kSceneryMax['door']!, R.fromJson),
+      buttons: arr(m['buttons'], kSceneryMax['button']!, Pt.fromJson),
+      magnets: arr(m['magnets'], kSceneryMax['magnet']!, (g) {
         if (g is! Map) return null;
         return FixedMag(numOr(g['x'], 0), numOr(g['y'], 0), g['pole'] == 'S' ? 'S' : 'N');
       }),
@@ -405,6 +405,20 @@ class Level {
   /// Assinatura para reconhecer uma fase importada que já existe.
   String get signature => (toJson(withId: false)..remove('verified')).toString();
 }
+
+/// Quantas peças de cada tipo de cenário uma fase pode ter. A leitura de uma
+/// fase (Level.fromJson) corta o que passar disso, e o editor não deixa passar.
+const kSceneryMax = {
+  'block': 80,
+  'hill': 20,
+  'crate': 50,
+  'plat': 80,
+  'seesaw': 20,
+  'lift': 20,
+  'door': 20,
+  'button': 20,
+  'magnet': 40,
+};
 
 R zone0() => R(40, 270, 310, 230); // até o chão (y = 500)
 

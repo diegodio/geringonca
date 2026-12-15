@@ -17,6 +17,7 @@ const List<ChangelogEntry> kChangelog = [
     version: '0.40.01',
     date: '2026-12-15',
     items: [
+      'Editor: as caixas soltas sumiam ao testar quando a fase tinha mais de 40. Agora uma fase pode ter até 50 caixas, e o editor avisa quando chega no limite de cada tipo de peça do cenário, em vez de deixar desenhar a mais.',
       'Atualização ao abrir: o jogo procura uma versão nova ao abrir (e ao voltar do segundo plano) e, se houver, já reabre com ela. Se a versão nova chegar com o jogo em uso, aparece um aviso com o botão Atualizar.',
     ],
   ),

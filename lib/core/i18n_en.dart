@@ -288,6 +288,10 @@ const kEn = <String, String>{
       'A step too high for a single wheel. Link two wheels with a bar: the back one pushes the front one up.',
   'Atualização ao abrir: o jogo procura uma versão nova ao abrir (e ao voltar do segundo plano) e, se houver, já reabre com ela. Se a versão nova chegar com o jogo em uso, aparece um aviso com o botão Atualizar.':
       'Update on open: the game looks for a new version when it opens (and when you come back to it) and, if there is one, reopens with it right away. If the new version arrives while you are playing, a notice with an Update button shows up.',
+  'Editor: as caixas soltas sumiam ao testar quando a fase tinha mais de 40. Agora uma fase pode ter até 50 caixas, e o editor avisa quando chega no limite de cada tipo de peça do cenário, em vez de deixar desenhar a mais.':
+      'Editor: loose crates disappeared when testing a level with more than 40. A level can now have up to 50 crates, and the editor tells you when you reach the limit for each kind of scenery piece instead of letting you draw more.',
+  'Limite atingido: uma fase pode ter no máximo {n} peças deste tipo.':
+      'Limit reached: a level can have at most {n} pieces of this kind.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
