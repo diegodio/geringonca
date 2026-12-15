@@ -14,6 +14,18 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.40.00',
+    date: '2026-12-14',
+    items: [
+      'Sons: novo controle de Volume nas Opções, e os sons passam por uma mixagem que segura os picos, para não estourarem quando tocam juntos.',
+      'Sons e efeitos: a bola faz um "toc" e solta poeira quando bate com força; peças postas e apagadas ganham um anel rápido; a vitória solta confete. A física não muda.',
+      'Com "reduzir movimento" ligado no aparelho, os efeitos animados somem e fica só um círculo parado na vitória.',
+      'Salvamento mais seguro: o progresso guarda uma cópia de segurança, nada danificado é apagado, e o jogo avisa se não conseguir salvar no aparelho.',
+      'Textos em vermelho e verde ficaram um pouco mais escuros no tema claro, para ler melhor.',
+      'Cenário: sumiu a linha fina que ainda aparecia na emenda entre blocos encostados (por exemplo, nos degraus da Escada).',
+    ],
+  ),
+  (
     version: '0.39.04',
     date: '2026-12-14',
     items: [

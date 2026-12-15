@@ -260,6 +260,24 @@ const kEn = <String, String>{
       'Security: the server checks every solution sent to the community and rankings (pieces, cost and allowed pieces must match the contraption); impossible numbers are rejected.',
   'Segurança: a página só carrega código dela mesma e só conversa com o servidor do jogo, e permissões do banco que o jogo não usa foram fechadas.':
       'Security: the page only loads its own code and only talks to the game server, and database permissions the game does not use were closed.',
+  'Sons: novo controle de Volume nas Opções, e os sons passam por uma mixagem que segura os picos, para não estourarem quando tocam juntos.':
+      'Sound: new Volume control in Options, and sounds go through a mix that holds back peaks, so they don\'t distort when they play together.',
+  'Sons e efeitos: a bola faz um "toc" e solta poeira quando bate com força; peças postas e apagadas ganham um anel rápido; a vitória solta confete. A física não muda.':
+      'Sound and effects: the ball makes a "thock" and kicks up dust when it hits hard; placed and deleted pieces get a quick ring; winning throws confetti. The physics doesn\'t change.',
+  'Com "reduzir movimento" ligado no aparelho, os efeitos animados somem e fica só um círculo parado na vitória.':
+      'With "reduce motion" turned on in your device, animated effects are off and winning shows just a still circle.',
+  'Salvamento mais seguro: o progresso guarda uma cópia de segurança, nada danificado é apagado, e o jogo avisa se não conseguir salvar no aparelho.':
+      'Safer saving: your progress keeps a backup copy, nothing damaged is deleted, and the game tells you if it can\'t save on the device.',
+  'Textos em vermelho e verde ficaram um pouco mais escuros no tema claro, para ler melhor.':
+      'Red and green text is a little darker in the light theme, so it is easier to read.',
+  'Parte do progresso salvo estava danificada; o jogo usou a cópia de segurança.':
+      'Part of your saved progress was damaged; the game used the backup copy.',
+  'Não deu para salvar no aparelho (sem espaço ou bloqueado). O progresso desta sessão pode se perder.':
+      'Couldn\'t save on this device (no space or blocked). Progress from this session may be lost.',
+  'Volume':
+      'Volume',
+  'Cenário: sumiu a linha fina que ainda aparecia na emenda entre blocos encostados (por exemplo, nos degraus da Escada).':
+      'Scenery: removed the thin line that still showed where touching blocks meet (for example, on the steps in Stairs).',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':
