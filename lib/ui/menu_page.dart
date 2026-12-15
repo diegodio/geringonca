@@ -520,7 +520,7 @@ class _LevelCard extends StatelessWidget {
                       message: tr('Desafios extras ganhos'),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.verified, size: 15, color: c.zone),
-                        Text('${pr.badgesOf(id).length}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.zone))),
+                        Text('${pr.badgesOf(id).length}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.zoneText))),
                       ]),
                     ),
                   ],
@@ -555,7 +555,7 @@ class _Stamp extends StatelessWidget {
           border: Border.all(color: c.zone, width: 2),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(text, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: c.zone))),
+        child: Text(text, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: c.zoneText))),
       );
 }
 

@@ -260,6 +260,32 @@ const kEn = <String, String>{
       'Security: the server checks every solution sent to the community and rankings (pieces, cost and allowed pieces must match the contraption); impossible numbers are rejected.',
   'Segurança: a página só carrega código dela mesma e só conversa com o servidor do jogo, e permissões do banco que o jogo não usa foram fechadas.':
       'Security: the page only loads its own code and only talks to the game server, and database permissions the game does not use were closed.',
+  'Sons: novo controle de Volume nas Opções, e os sons passam por uma mixagem que segura os picos, para não estourarem quando tocam juntos.':
+      'Sound: new Volume control in Options, and sounds go through a mix that holds back peaks, so they don\'t distort when they play together.',
+  'Sons e efeitos: a bola faz um "toc" e solta poeira quando bate com força; peças postas e apagadas ganham um anel rápido; a vitória solta confete. A física não muda.':
+      'Sound and effects: the ball makes a "thock" and kicks up dust when it hits hard; placed and deleted pieces get a quick ring; winning throws confetti. The physics doesn\'t change.',
+  'Com "reduzir movimento" ligado no aparelho, os efeitos animados somem e fica só um círculo parado na vitória.':
+      'With "reduce motion" turned on in your device, animated effects are off and winning shows just a still circle.',
+  'Salvamento mais seguro: o progresso guarda uma cópia de segurança, nada danificado é apagado, e o jogo avisa se não conseguir salvar no aparelho.':
+      'Safer saving: your progress keeps a backup copy, nothing damaged is deleted, and the game tells you if it can\'t save on the device.',
+  'Textos em vermelho e verde ficaram um pouco mais escuros no tema claro, para ler melhor.':
+      'Red and green text is a little darker in the light theme, so it is easier to read.',
+  'Parte do progresso salvo estava danificada; o jogo usou a cópia de segurança.':
+      'Part of your saved progress was damaged; the game used the backup copy.',
+  'Não deu para salvar no aparelho (sem espaço ou bloqueado). O progresso desta sessão pode se perder.':
+      'Couldn\'t save on this device (no space or blocked). Progress from this session may be lost.',
+  'Volume':
+      'Volume',
+  'Cenário: sumiu a linha fina que ainda aparecia na emenda entre blocos encostados (por exemplo, nos degraus da Escada).':
+      'Scenery: removed the thin line that still showed where touching blocks meet (for example, on the steps in Stairs).',
+  'Fase 7: a Descida (a primeira sem motor) saiu do capítulo 1 e agora fica no capítulo Gravidade, logo depois da Ladeira; no lugar dela entra o Salto, e a parte sem conta termina numa fase mais leve.':
+      'Level 7: Downhill (the first one with no motor) left chapter 1 and is now in the Gravity chapter, right after Slope; Jump takes its place, so the part without an account ends on a lighter level.',
+  'Fase nova no capítulo Terreno: Dupla, um degrau que só duas rodas ligadas por uma barra sobem; ela prepara Túnel e fosso. O jogo agora tem 104 fases. Quem já tinha passado dali não fica travado.':
+      'New level in the Terrain chapter: Duo, a step that only two wheels linked by a bar can climb; it prepares Tunnel and pit. The game now has 104 levels. If you were already past it, nothing gets locked.',
+  'Dupla':
+      'Duo',
+  'Um degrau alto demais para uma roda sozinha. Ligue duas rodas com uma barra: a de trás empurra a da frente para cima.':
+      'A step too high for a single wheel. Link two wheels with a bar: the back one pushes the front one up.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':

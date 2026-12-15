@@ -128,7 +128,7 @@ class _NicknameDialogState extends State<_NicknameDialog> {
           ),
           onSubmitted: (_) => _save(),
         ),
-        if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goal))),
+        if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
       ]),
       actions: [
         if (widget.required)
@@ -267,12 +267,12 @@ class _AccountPanelState extends State<AccountPanel> {
       if (_error != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goal))),
+          child: Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
         ),
       if (_info != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(_info!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.zone))),
+          child: Text(_info!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.zoneText))),
         ),
     ],
   );

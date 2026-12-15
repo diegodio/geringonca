@@ -69,7 +69,7 @@ class WinPanel extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr(i.replay ? 'Replay concluído' : 'Fase concluída!'),
-                style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.goal))),
+                style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.goalText))),
             Text('${fmt(i.t)} s · ${trN(i.n, '1 peça', '{n} peças')} · \$${i.c}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.muted))),
           ]),
         ),
@@ -95,7 +95,7 @@ class WinPanel extends StatelessWidget {
         Row(children: [
           Icon(Icons.lock_open, size: 18, color: c.zone),
           const SizedBox(width: 6),
-          Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zone))),
+          Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zoneText))),
         ]),
       if (_choice(i) case final ch?) _choicePanel(ch),
       if (onSignIn != null && !i.replay && !g.watching) _signInPanel(),

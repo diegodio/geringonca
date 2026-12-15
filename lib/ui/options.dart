@@ -60,6 +60,7 @@ class OptionsPanel extends StatelessWidget {
               title: Text(tr('Sons'), style: title),
               subtitle: Text(tr('Peças, motor, vitória e avisos'), style: sub),
             ),
+            if (g.soundOn) _VolumeTile(g: g, c: c, sub: sub),
             SwitchListTile(
               value: g.vibeOn,
               onChanged: g.setVibe,
@@ -164,4 +165,30 @@ class _FullscreenTileState extends State<_FullscreenTile> {
       subtitle: Text(tr('Deixa só o jogo na tela'), style: widget.sub),
     );
   }
+}
+
+/// Volume dos sons: arrastar muda na hora; ao soltar, toca um som de teste.
+class _VolumeTile extends StatelessWidget {
+  final GameController g;
+  final Palette c;
+  final TextStyle sub;
+  const _VolumeTile({required this.g, required this.c, required this.sub});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 56, right: 12),
+        child: Row(children: [
+          Text(tr('Volume'), style: sub),
+          Expanded(
+            child: Slider(
+              value: g.volume,
+              divisions: 10,
+              label: '${(g.volume * 100).round()}%',
+              semanticFormatterCallback: (v) => '${(v * 100).round()}%',
+              onChanged: g.setVolume,
+              onChangeEnd: (v) => g.setVolume(v, preview: true),
+            ),
+          ),
+        ]),
+      );
 }

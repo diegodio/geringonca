@@ -231,8 +231,14 @@ class Ink {
     for (final p in solid) {
       cv.drawPath(p, edge);
     }
-    for (final p in solid) {
-      cv.drawPath(p, fill(c.ground));
+    // o cinza vai num caminho só (a união de todos): pintar peça por peça deixava
+    // uma linha fina de contorno aparecendo na emenda entre duas peças encostadas
+    if (solid.isNotEmpty) {
+      var all = solid.first;
+      for (final p in solid.skip(1)) {
+        all = Path.combine(PathOperation.union, all, p);
+      }
+      cv.drawPath(all, fill(c.ground));
     }
     // plataformas: cinza sem contorno, por cima (encostadas, viram parte do cenário)
     for (final p in lv.plats) {

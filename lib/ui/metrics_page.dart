@@ -85,7 +85,7 @@ class _MetricsPageState extends State<MetricsPage> {
                 _Reports(g: widget.g, c: c),
                 const SizedBox(height: 22),
                 if (_loading) const LinearProgressIndicator(),
-                if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+                if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
                 if (d != null) ...[
                   const SizedBox(height: 6),
                   Wrap(spacing: 10, runSpacing: 10, children: [
@@ -242,7 +242,7 @@ class _ReportsState extends State<_Reports> {
     final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink));
     if (_loading) return const LinearProgressIndicator();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
       if (_list.isEmpty && _error == null) Text('Nenhuma denúncia.', style: _sub(c)),
       for (final r in _list)
         Container(

@@ -14,14 +14,10 @@ Jogo de física em Flutter com [Flame](https://flame-engine.org): monte uma enge
 - Botão Encaixe: liga ou desliga a conexão automática das pontas nas juntas.
 - Menu inicial: continuar de onde parou, grade de fases com medalhas e cadeados, criar fase
   e como jogar.
-- 50 fases prontas em ordem de dificuldade, em 5 capítulos de 10, liberadas em sequência
-  (cada uma abre quando a anterior é concluída; fases próprias e importadas estão sempre abertas):
-  1. **Oficina**: aprender cada peça (rampa, marcha à ré, degrau, túnel, vale, porta, gangorra, elevador, ímã).
-  2. **Sem carregar**: empurrar e usar a gravidade (dominó, freio, defletor, braço comprido,
-     bola solta em gaiola, catapulta).
-  3. **Estruturas**: pontes, rampas improvisadas, escada, lombadas, ponte levadiça, orçamento curto.
-  4. **Cenário em movimento**: elevadores no tempo certo, gangorras, botões atrás da área verde.
-  5. **Ímãs e mecanismos**: atração, repulsão, guindastes com braço giratório e o grande final.
+- 104 fases prontas em ordem de dificuldade, em 10 capítulos, liberadas em sequência (dá
+  para pular uma que empacar; fases próprias e importadas estão sempre abertas). A lista de
+  capítulos está em `lib/core/levels.dart` e a análise de ritmo em
+  [docs/fases/ANALISE.md](docs/fases/ANALISE.md).
 - O elevador que desce até o chão tem um poço embaixo: o que estiver sob ele desce junto para
   dentro do poço e volta ao nível do chão quando ele sobe, em vez de ser jogado por cima.
 - Regras por fase: bola solta (nada se prende a ela), orçamento máximo e atraso do elevador.
@@ -40,7 +36,8 @@ Jogo de física em Flutter com [Flame](https://flame-engine.org): monte uma enge
 - Editor de fases: bloco, plataforma, elevador, gangorra, porta, botão, ímã fixo, área de construção e meta.
 - Códigos de compartilhamento `OG1:...`, compatíveis com os da versão HTML.
 - Zoom com dois dedos (ou Ctrl + rolagem), seleção múltipla, desfazer, tema claro e escuro.
-- Progresso salvo no aparelho.
+- Progresso salvo no aparelho, com cópia de segurança (veja [docs/ARQUITETURA.md](docs/ARQUITETURA.md)).
+- Documento de design em [docs/GDD.md](docs/GDD.md).
 
 ## Rodar
 
@@ -59,7 +56,7 @@ flutter test           # testes da física e dos códigos
 | Arquivo | Conteúdo |
 | --- | --- |
 | `lib/core/model.dart` | Peças, fases e leitura de JSON |
-| `lib/core/levels.dart` | As 7 fases prontas e o carrinho de exemplo |
+| `lib/core/levels.dart` | As 104 fases prontas e o carrinho de exemplo |
 | `lib/core/sim.dart` | Mundo físico com Forge2D (Box2D v3). Não depende do Flutter |
 | `lib/core/share.dart` | Códigos `OG1:` |
 | `lib/core/detmath.dart` | Seno e cosseno que dão o mesmo resultado em toda plataforma |

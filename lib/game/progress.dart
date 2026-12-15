@@ -99,7 +99,19 @@ class Progress {
     final i = kBuiltin.indexWhere((l) => l.id == id);
     if (needsAccount(id)) return false;
     if (i <= 0 || _done.contains(id)) return true;
-    return kBuiltin.take(i).where((l) => !_done.contains(l.id)).length <= 1;
+    return kBuiltin.take(i).where(_pending).length <= 1;
+  }
+
+  /// A fase pronta ainda conta como "por fazer" para liberar as seguintes?
+  /// Uma fase que entrou no meio do jogo depois ([kAddedLater]) não conta para
+  /// quem já venceu a fase seguinte a ela: ninguém fica travado por uma fase nova.
+  bool _pending(Level l) {
+    if (_done.contains(l.id)) return false;
+    if (kAddedLater.contains(l.id)) {
+      final j = kBuiltin.indexOf(l) + 1;
+      if (j < kBuiltin.length && _done.contains(kBuiltin[j].id)) return false;
+    }
+    return true;
   }
 
   /// Sem conta, só as [kGuestLevels] primeiras fases prontas abrem. Nulo: sem
@@ -118,7 +130,7 @@ class Progress {
   Level? blocker(String id) {
     final i = kBuiltin.indexWhere((l) => l.id == id);
     if (i <= 0 || isUnlocked(id) || needsAccount(id)) return null;
-    return kBuiltin.take(i).firstWhere((l) => !_done.contains(l.id));
+    return kBuiltin.take(i).firstWhere(_pending);
   }
 
   // ---------- engenhoca salva por fase ----------
