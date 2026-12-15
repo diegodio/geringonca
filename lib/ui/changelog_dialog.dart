@@ -23,7 +23,7 @@ Future<void> showChangelog(BuildContext context, Palette c) => showDialog<void>(
                   Text(e.date, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
                   if (i == 0) ...[
                     const SizedBox(width: 8),
-                    Text(tr('esta versão'), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.zone))),
+                    Text(tr('esta versão'), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.zoneText))),
                   ],
                 ]),
                 const SizedBox(height: 6),

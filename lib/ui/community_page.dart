@@ -174,7 +174,7 @@ class _CommunityPageState extends State<CommunityPage> {
         ),
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
         if (!_loading && _error == null && shown.isEmpty)
           Text(
             tr(_levels.isEmpty && _search.text.trim().isEmpty ? 'Ainda não há fases publicadas. Seja a primeira pessoa a publicar!' : 'Nenhuma fase encontrada.'),
@@ -529,7 +529,7 @@ class _LevelSheetState extends State<_LevelSheet> {
               ],
               const SizedBox(height: 8),
               if (_loading) const LinearProgressIndicator(),
-              if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+              if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
               if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém venceu esta fase ainda.'), style: muted),
               for (final (i, s) in _list.indexed) _SolutionRow(
                   c: c,
@@ -689,7 +689,7 @@ class _ProfilePageState extends State<ProfilePage> {
         ],
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
         if (p != null && !_loading) ...[
           // no próprio perfil, o progresso deste aparelho (sempre o mais atual)
           _ProfileStatsCard(c: c, stats: mine ? ProfileStats.from(g.progress.syncData()) : _stats),
@@ -890,7 +890,7 @@ class _RankingSheetState extends State<_RankingSheet> {
             ],
             const SizedBox(height: 10),
             if (_loading) const LinearProgressIndicator(),
-            if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goal))),
+            if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
             if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém entrou no ranking ainda. Seja a primeira pessoa!'), style: muted),
             for (final (i, s) in _list.indexed)
               _SolutionRow(
@@ -1175,7 +1175,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
-            if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goal))),
+            if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
           ]),
         ),
       ),
