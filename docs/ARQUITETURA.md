@@ -67,6 +67,19 @@ vitória — vivem em `GameController.marks`, envelhecem em tempo real e são
 desenhados por `drawMarks` em `oficina_game.dart`. Com "reduzir movimento"
 ligado no sistema, ficam só o som e um círculo parado na vitória.
 
+## Atualização do jogo
+
+O `sw.js` (gerado por `tool/gen_sw.py` a cada publicação) guarda o jogo para abrir
+sem internet. `web/flutter_bootstrap.js` cuida da atualização:
+
+- Quem já tem o jogo guardado procura uma versão nova **antes** de o jogo
+  começar (até 3 s; sem internet, abre na hora). Achou: a abertura mostra
+  "Atualizando…" e a página recarrega quando a versão nova assume.
+- Voltar ao jogo depois do segundo plano procura de novo; até 10 s depois de
+  abrir ou voltar, a versão nova recarrega sozinha.
+- Mais tarde, com o jogo em uso, aparece um aviso com o botão Atualizar.
+- No máximo uma recarga automática a cada 30 s (evita laço).
+
 ## Cores e acessibilidade
 
 `Palette` (claro e escuro) tem cores próprias para texto (`goalText`,

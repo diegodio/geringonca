@@ -454,10 +454,39 @@ mixin _LevelEditor on GameState {
     }
   }
 
+  /// Quantas peças deste tipo de cenário a fase já tem (nulo: tipo sem limite).
+  int? _sceneryCount(String kind) {
+    final lv = editLevel!;
+    return switch (kind) {
+      'block' => lv.blocks.length,
+      'hill' => lv.hills.length,
+      'crate' => lv.crates.length,
+      'door' => lv.doors.length,
+      'plat' => lv.plats.length,
+      'seesaw' => lv.seesaws.length,
+      'lift' => lv.lifts.length,
+      'magnet' || 'magN' || 'magS' => lv.magnets.length,
+      'button' => lv.buttons.length,
+      _ => null,
+    };
+  }
+
+  /// A fase já tem o máximo deste tipo? Então recusa e explica (o excesso
+  /// sumiria ao testar ou salvar, porque a leitura da fase corta no limite).
+  bool _atLimit(String kind) {
+    final n = _sceneryCount(kind);
+    final max = kSceneryMax[kind.startsWith('mag') ? 'magnet' : kind];
+    if (n == null || max == null || n < max) return false;
+    _deny(tr('Limite atingido: uma fase pode ter no máximo {n} peças deste tipo.', {'n': max}));
+    notifyListeners();
+    return true;
+  }
+
   void eDuplicate() {
     final s = esel;
     final o = selected;
     if (s == null || o == null || const ['zone', 'goal', 'ball'].contains(s.kind)) return;
+    if (_atLimit(s.kind)) return;
     _pushEU();
     final c = _clone(o);
     _moveFrom(o, c, 20, 20);
@@ -579,6 +608,7 @@ mixin _LevelEditor on GameState {
       lv.ball = g;
       return;
     }
+    if (_atLimit(etool)) return;
     if (etool == 'magN' || etool == 'magS') {
       _pushEU();
       lv.magnets.add(FixedMag(g.x, g.y, etool == 'magN' ? 'N' : 'S'));

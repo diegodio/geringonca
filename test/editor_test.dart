@@ -139,6 +139,24 @@ void main() {
       expect(g.editLevel!.hills.first.x, 1000 - 400 - 300);
     });
 
+    test('caixas soltas: até 50 por fase; a 51ª é recusada com aviso, e testar mantém todas', () {
+      final g = _editor()..setETool('crate');
+      for (var i = 0; i < 51; i++) {
+        final x = 40.0 + (i % 17) * 50, y = 40.0 + (i ~/ 17) * 50;
+        _drag(g, Pt(x, y), Pt(x + 40, y + 40));
+      }
+      expect(g.editLevel!.crates, hasLength(kSceneryMax['crate']));
+      expect(kSceneryMax['crate'], 50);
+      expect(g.hint, contains('no máximo 50'));
+      // duplicar também respeita o limite
+      g.setETool('eselect');
+      _tap(g, Pt(60, 60));
+      g.eDuplicate();
+      expect(g.editLevel!.crates, hasLength(50));
+      // ler a fase de novo (como ao testar e salvar) não corta nenhuma caixa
+      expect(Level.fromJson(g.editLevel!.toJson()).crates, hasLength(50));
+    });
+
     test('grade desligada encaixa de 5 em 5', () {
       final g = _editor()..toggleGrid();
       expect(g.gridStep, 5);
