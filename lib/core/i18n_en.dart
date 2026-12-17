@@ -292,6 +292,53 @@ const kEn = <String, String>{
       'Editor: loose crates disappeared when testing a level with more than 40. A level can now have up to 50 crates, and the editor tells you when you reach the limit for each kind of scenery piece instead of letting you draw more.',
   'Limite atingido: uma fase pode ter no máximo {n} peças deste tipo.':
       'Limit reached: a level can have at most {n} pieces of this kind.',
+  'Desafio': 'Challenge',
+  'Revanche: tentar bater esse tempo':
+      'Rematch: try to beat that time',
+  'Bata meu tempo em "{lv}" no Geringonça: {t} s':
+      'Beat my time on "{lv}" in Geringonça: {t} s',
+  'Geringonça: bata meu tempo':
+      'Geringonça: beat my time',
+  'Link do desafio copiado. Cole numa conversa para desafiar alguém.':
+      'Challenge link copied. Paste it in a chat to challenge someone.',
+  'Venci "{lv}" no Geringonça em {t} s.':
+      'I beat "{lv}" in Geringonça in {t} s.',
+  'Imagem da vitória baixada. Poste onde quiser.':
+      'Victory image downloaded. Post it wherever you like.',
+  'Jogue grátis no navegador':
+      'Play free in your browser',
+  '{p} · jogue grátis no navegador':
+      '{p} · play free in your browser',
+  'quem desafiou':
+      'the challenger',
+  'Você bateu o tempo de {p}: {t} s contra {m} s!':
+      'You beat {p}\'s time: {t} s against {m} s!',
+  'Faltou {d} s para bater o tempo de {p} ({m} s).':
+      '{d} s short of beating {p}\'s time ({m} s).',
+  'Com a sua conta, o seu tempo vai para o ranking e {p} recebe um aviso.':
+      'With your account, your time goes to the ranking and {p} gets a notice.',
+  'Entre na sua conta para o seu tempo ir para o ranking e {p} receber um aviso.':
+      'Sign in so your time goes to the ranking and {p} gets a notice.',
+  'Desafie de volta: toque em "Bata meu tempo".':
+      'Challenge back: tap "Beat my time".',
+  'Bata meu tempo':
+      'Beat my time',
+  'Mandar um link para alguém tentar bater o seu tempo nesta fase':
+      'Send a link so someone can try to beat your time on this level',
+  'Imagem da vitória':
+      'Victory image',
+  'Uma imagem com a fase, o seu tempo e as medalhas, para postar':
+      'An image with the level, your time and the medals, to post',
+  'Link de desafio inválido.':
+      'Invalid challenge link.',
+  'Desafio: chegue à meta em menos de {t} s.':
+      'Challenge: reach the goal in less than {t} s.',
+  'Desafio de {p}: chegue à meta em menos de {t} s.':
+      'Challenge from {p}: reach the goal in less than {t} s.',
+  'Bata meu tempo: depois de vencer, um botão manda um link para alguém tentar bater o seu melhor tempo na fase. Quem abre joga a fase com o seu tempo como meta (mesmo sem conta e mesmo que a fase ainda esteja bloqueada) e vê no fim se bateu. Com conta, o tempo vai para o ranking e você recebe um aviso; nos avisos, o botão Revanche abre a fase com o tempo de quem te bateu.':
+      'Beat my time: after winning, a button sends a link so someone can try to beat your best time on the level. Whoever opens it plays the level with your time as the goal (even without an account and even if the level is still locked) and sees at the end whether they beat it. With an account, the time goes to the ranking and you get a notice; in the notices, the Rematch button opens the level with the time of whoever beat you.',
+  'Imagem da vitória: depois de vencer, um botão gera uma imagem com a fase, a sua engenhoca, o tempo e as medalhas, pronta para postar. No celular abre o compartilhar; no computador, baixa o arquivo.':
+      'Victory image: after winning, a button creates an image with the level, your machine, the time and the medals, ready to post. On a phone it opens the share menu; on a computer, it downloads the file.',
   'Replays voltam à tela de sempre, mas abrem pausados no início: toque no play (embaixo) para começar.':
       'Replays are back to the usual screen, but open paused at the start: tap play (at the bottom) to begin.',
   'Ver de novo':

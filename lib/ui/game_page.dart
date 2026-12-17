@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../core/challenge.dart';
 import '../core/daily.dart';
 import '../core/i18n.dart';
 import '../core/levels.dart';
@@ -24,6 +25,7 @@ import '../game/controller.dart';
 import '../game/oficina_game.dart';
 import '../game/palette.dart';
 import '../game/progress.dart';
+import '../net/backend.dart' show handleOf;
 import 'account_sheet.dart';
 import 'how_to_play.dart';
 import 'menu_page.dart' show showCommunityLevel, showRanking;
@@ -31,6 +33,7 @@ import 'options.dart';
 import 'platform/link.dart';
 import 'remix_credit.dart';
 import 'widgets.dart';
+import 'win_image.dart';
 import 'win_panel.dart';
 
 part 'game_page_dock.dart';
@@ -318,6 +321,8 @@ class _GamePageState extends State<GamePage> {
                             ? tr('Desafio do dia')
                             : g.communityId != null
                             ? tr('Comunidade')
+                            : g.activeChallenge != null
+                            ? tr('Desafio')
                             : tr('Minha fase'),
                         style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
                     if (!g.testing) Icon(Icons.expand_more, size: 16, color: c.muted),
