@@ -36,6 +36,14 @@ Future<void> openLevelByCode(BuildContext context, GameController g, String code
   await showCommunityLevel(context, g, lv);
 }
 
+/// Aceita um desafio "Bata meu tempo": fase pronta abre direto na bancada; fase
+/// da comunidade abre a página dela (o desafio vale quando a pessoa jogar).
+Future<void> startChallenge(BuildContext context, GameController g, Challenge ch) async {
+  g.acceptChallenge(ch);
+  if (ch.community) return openLevelByCode(context, g, ch.code!);
+  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamePage(g: g)));
+}
+
 Ink _inkOf(GameController g, Palette c) =>
     Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
 
@@ -925,7 +933,7 @@ Future<void> showNotices(BuildContext context, GameController g) {
 }
 
 /// Uma linha da lista de avisos, já pronta para mostrar.
-typedef _NoticeRow = ({IconData icon, Color color, String text, String? tag, DateTime at, bool fresh, VoidCallback? open});
+typedef _NoticeRow = ({IconData icon, Color color, String text, String? tag, DateTime at, bool fresh, VoidCallback? open, VoidCallback? rematch});
 
 class _NoticesSheet extends StatelessWidget {
   final GameController g;
@@ -964,11 +972,15 @@ class _NoticesSheet extends StatelessWidget {
         at: group.first.at,
         fresh: group.any((n) => !n.read),
         open: code == null ? null : () => _go(context, () => openLevelByCode(outer, g, code)),
+        rematch: null,
       ));
     }
     for (final n in list.where((n) => n.kind == 'tempo')) {
       final d = n.data, code = d['code'] as String?, key = d['key'] as String?;
       final t = (d['t'] as num?)?.toDouble() ?? 0, mine = (d['mine'] as num?)?.toDouble() ?? 0;
+      // revanche: a mesma fase, com o tempo de quem bateu como meta (o desafio do dia já passou)
+      final target = code != null ? 'f:$code' : (key != null && isBuiltin(key) ? key : null);
+      final by = (d['by'] as String?) ?? '';
       out.add((
         icon: Icons.timer_outlined,
         color: c.cw,
@@ -984,6 +996,7 @@ class _NoticesSheet extends StatelessWidget {
                 showRanking(outer, g, rankKey: key, base: lv, localId: key, title: tr(lv.name));
               })
             : null,
+        rematch: target == null || t <= 0 ? null : () => _go(context, () => startChallenge(outer, g, Challenge(target, t, by))),
       ));
     }
     // moderação: fase ocultada ou liberada, apelido trocado
@@ -996,7 +1009,7 @@ class _NoticesSheet extends StatelessWidget {
         _ => null,
       };
       if (text == null) continue;
-      out.add((icon: Icons.gavel, color: c.goal, text: text, tag: null, at: n.at, fresh: !n.read, open: null));
+      out.add((icon: Icons.gavel, color: c.goal, text: text, tag: null, at: n.at, fresh: !n.read, open: null, rematch: null));
     }
     out.sort((a, b) => b.at.compareTo(a.at));
     return out;
@@ -1034,13 +1047,18 @@ class _NoticesSheet extends StatelessWidget {
                       title: Text(r.text, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink, fontWeight: r.fresh ? FontWeight.w600 : FontWeight.w400))),
                       subtitle: Text(_ago(r.at), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
                       onTap: r.open,
-                      trailing: r.tag == null
+                      trailing: r.tag == null && r.rematch == null
                           ? null
-                          : IconButton(
-                              tooltip: tr('Ver perfil'),
-                              icon: Icon(Icons.person_outline, color: c.accent),
-                              onPressed: () => _go(context, () => openProfile(outer, g, r.tag!)),
-                            ),
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              if (r.rematch != null)
+                                IconButton(tooltip: tr('Revanche: tentar bater esse tempo'), icon: Icon(Icons.sports_score, color: c.accent), onPressed: r.rematch),
+                              if (r.tag != null)
+                                IconButton(
+                                  tooltip: tr('Ver perfil'),
+                                  icon: Icon(Icons.person_outline, color: c.accent),
+                                  onPressed: () => _go(context, () => openProfile(outer, g, r.tag!)),
+                                ),
+                            ]),
                     ),
                   ),
               ]),

@@ -46,8 +46,9 @@ class _ThumbPainter extends CustomPainter {
 }
 
 /// Desenha a miniatura da fase [lv] em [size] (o cartão do menu e a imagem
-/// das prévias de link, gerada por tool/make_previews_test.dart).
-void paintLevelThumb(Canvas canvas, Size size, Level lv, Ink ink) {
+/// das prévias de link, gerada por tool/make_previews_test.dart). Com [parts],
+/// desenha também a engenhoca, e [ball] põe a bola onde a pessoa deixou.
+void paintLevelThumb(Canvas canvas, Size size, Level lv, Ink ink, {List<Part> parts = const [], Pt? ball}) {
   final c = ink.c;
   final s = size.width / kW;
   canvas.save();
@@ -69,6 +70,7 @@ void paintLevelThumb(Canvas canvas, Size size, Level lv, Ink ink) {
     canvas.drawRect(rect, i.stroke(col, 1.2 / s));
   }
   i.scenery(lv, null, rulers: false);
-  i.ball(lv.ball.x, lv.ball.y, -math.pi / 2);
+  if (parts.isNotEmpty) i.parts(parts);
+  i.ball((ball ?? lv.ball).x, (ball ?? lv.ball).y, -math.pi / 2);
   canvas.restore();
 }

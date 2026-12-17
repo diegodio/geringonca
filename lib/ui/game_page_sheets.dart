@@ -115,6 +115,40 @@ extension _Sheets on _GamePageState {
     }
   }
 
+  /// "Bata meu tempo": um link que abre a fase para outra pessoa tentar bater o
+  /// melhor tempo de quem mandou. Quem bater (com conta) entra no ranking, e o
+  /// aviso de tempo batido chega para quem desafiou.
+  Future<void> _shareChallenge() async {
+    final ch = g.myChallenge(g.winInfo!.t);
+    if (ch == null) return;
+    final link = '${pageUrl()}#b=${encodeChallenge(ch)}';
+    final text = tr('Bata meu tempo em "{lv}" no Geringonça: {t} s', {'lv': tr(g.level.name), 't': fmt(ch.t)});
+    g.track('desafio_criado', level: ch.community ? null : ch.level, props: {'comunidade': ch.community});
+    final ok = await systemShare(link, tr('Geringonça: bata meu tempo'), text: text);
+    if (!ok) {
+      await Clipboard.setData(ClipboardData(text: '$text\n$link'));
+      g.tell(tr('Link do desafio copiado. Cole numa conversa para desafiar alguém.'));
+    }
+  }
+
+  /// Imagem da vitória: a fase com a engenhoca, o tempo e as medalhas, pronta
+  /// para postar. No celular abre o compartilhar; no computador, baixa o arquivo.
+  Future<void> _shareWinImage() async {
+    final i = g.winInfo;
+    if (i == null) return;
+    final a = g.account;
+    final me = a != null && a.signedIn ? a.me : null;
+    final by = me == null || me.nickname.isEmpty ? '' : handleOf(me);
+    final png = await winImagePng(g, Palette.of(context), i, by: by);
+    final ch = g.myChallenge(i.t);
+    final link = ch == null ? pageUrl() : '${pageUrl()}#b=${encodeChallenge(ch)}';
+    final text = '${tr('Venci "{lv}" no Geringonça em {t} s.', {'lv': tr(g.level.name), 't': fmt(i.t)})} $link';
+    final name = 'geringonca-${g.level.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.png';
+    g.track('imagem_vitoria', level: isBuiltin(g.level.id) ? g.level.id : null);
+    final shared = await shareImage(png, name == 'geringonca-.png' ? 'geringonca.png' : name, text);
+    if (!shared) g.tell(tr('Imagem da vitória baixada. Poste onde quiser.'));
+  }
+
   /// Compartilhar: um link que abre o jogo direto nesta fase com a engenhoca montada.
   /// Embaixo, um campo para colar um link ou código recebido (e o código antigo, OG1:).
   void _shareSheet(Palette c) {

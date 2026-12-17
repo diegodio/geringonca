@@ -14,6 +14,14 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.41.00',
+    date: '2026-12-17',
+    items: [
+      'Bata meu tempo: depois de vencer, um botão manda um link para alguém tentar bater o seu melhor tempo na fase. Quem abre joga a fase com o seu tempo como meta (mesmo sem conta e mesmo que a fase ainda esteja bloqueada) e vê no fim se bateu. Com conta, o tempo vai para o ranking e você recebe um aviso; nos avisos, o botão Revanche abre a fase com o tempo de quem te bateu.',
+      'Imagem da vitória: depois de vencer, um botão gera uma imagem com a fase, a sua engenhoca, o tempo e as medalhas, pronta para postar. No celular abre o compartilhar; no computador, baixa o arquivo.',
+    ],
+  ),
+  (
     version: '0.40.01',
     date: '2026-12-15',
     items: [

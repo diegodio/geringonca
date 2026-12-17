@@ -13,6 +13,9 @@ extension _Dock on _GamePageState {
             onSolutions: g.communityId != null ? _solutions : null,
             onRanking: _canRank ? _ranking : null,
             onSignIn: _needsSignIn ? _signInToContinue : null,
+            onChallenge: g.myChallenge(g.winInfo!.t) != null ? _shareChallenge : null,
+            onWinImage: _shareWinImage,
+            onAccount: () => showAccountSheet(context, g),
           ),
         Mode.run => _runControls(c, vertical),
         _ when g.watching => _watchBar(c),
@@ -73,6 +76,17 @@ extension _Dock on _GamePageState {
             ]),
           )
         : const SizedBox.shrink();
+    final ch = g.activeChallenge;
+    final challenge = ch != null && !g.testing
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(children: [
+              Icon(Icons.sports_score, size: 16, color: c.accent),
+              const SizedBox(width: 6),
+              Expanded(child: Text(g.challengeText(ch), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.ink)))),
+            ]),
+          )
+        : const SizedBox.shrink();
     final back = g.testing
         ? Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -88,6 +102,7 @@ extension _Dock on _GamePageState {
       ];
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         back,
+        challenge,
         note,
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -103,6 +118,7 @@ extension _Dock on _GamePageState {
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       back,
+      challenge,
       note,
       SizedBox(
         height: 64,

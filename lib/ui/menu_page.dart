@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../core/challenge.dart';
 import '../core/daily.dart';
 import '../core/i18n.dart';
 import '../core/levels.dart';

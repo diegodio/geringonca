@@ -28,7 +28,28 @@ class WinPanel extends StatelessWidget {
 
   /// Sem conta, depois da última fase aberta: entrar na conta para continuar.
   final VoidCallback? onSignIn;
-  const WinPanel({super.key, required this.g, required this.c, required this.onMenu, this.onShareReplay, this.onPublish, this.onSolutions, this.onRanking, this.onSignIn});
+
+  /// "Bata meu tempo": manda um link de desafio com o tempo da pessoa (nulo: sem o botão).
+  final VoidCallback? onChallenge;
+
+  /// Imagem da vitória para compartilhar (nulo: sem o botão).
+  final VoidCallback? onWinImage;
+
+  /// Entrar na conta (o resultado de um desafio só vai para o ranking com conta).
+  final VoidCallback? onAccount;
+  const WinPanel(
+      {super.key,
+      required this.g,
+      required this.c,
+      required this.onMenu,
+      this.onShareReplay,
+      this.onPublish,
+      this.onSolutions,
+      this.onRanking,
+      this.onSignIn,
+      this.onChallenge,
+      this.onWinImage,
+      this.onAccount});
 
   @override
   Widget build(BuildContext context) {
@@ -97,12 +118,15 @@ class WinPanel extends StatelessWidget {
           const SizedBox(width: 6),
           Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zoneText))),
         ]),
+      if (!i.replay && !g.watching && !g.testing && g.activeChallenge != null) _challengePanel(i),
       if (_choice(i) case final ch?) _choicePanel(ch),
       if (onSignIn != null && !i.replay && !g.watching) _signInPanel(),
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (i.next != null && !i.replay) TB(c: c, primary: true, icon: Icons.arrow_forward, label: 'Próxima fase', onTap: g.goNext),
         TB(c: c, icon: Icons.replay, label: i.replay ? 'Ver de novo' : 'Tentar de novo', onTap: g.retry),
         if (!g.watching) TB(c: c, icon: Icons.build_outlined, label: 'Melhorar', onTap: g.improve),
+        if (onChallenge != null && !i.replay && !g.testing) TB(c: c, icon: Icons.sports_score, label: 'Bata meu tempo', tooltip: 'Mandar um link para alguém tentar bater o seu tempo nesta fase', onTap: onChallenge),
+        if (onWinImage != null && !i.replay && !g.testing) TB(c: c, icon: Icons.image_outlined, label: 'Imagem da vitória', tooltip: 'Uma imagem com a fase, o seu tempo e as medalhas, para postar', onTap: onWinImage),
         if (onShareReplay != null && !i.replay && !g.testing) TB(c: c, icon: Icons.movie_outlined, label: 'Compartilhar replay', onTap: onShareReplay),
         // fase da comunidade: o joinha fica à mão logo depois de vencer
         if (g.communityId != null && !i.replay)
@@ -139,6 +163,48 @@ class WinPanel extends StatelessWidget {
             style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
         const SizedBox(height: 8),
         TB(c: c, primary: true, icon: Icons.login, label: 'Entrar na conta', onTap: onSignIn),
+      ]),
+    );
+  }
+
+  /// Resultado do desafio aceito: bateu ou quanto faltou.
+  Widget _challengePanel(WinInfo i) {
+    final ch = g.activeChallenge!;
+    final won = i.t < ch.t;
+    final who = ch.by.isEmpty ? tr('quem desafiou') : ch.by;
+    final signedIn = g.account?.signedIn == true;
+    final txt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: won ? c.zone : c.line, width: won ? 1.5 : 1)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Icon(Icons.sports_score, size: 20, color: won ? c.zone : c.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+                won
+                    ? tr('Você bateu o tempo de {p}: {t} s contra {m} s!', {'p': who, 't': fmt(i.t), 'm': fmt(ch.t)})
+                    : tr('Faltou {d} s para bater o tempo de {p} ({m} s).', {'d': fmt(i.t - ch.t), 'p': who, 'm': fmt(ch.t)}),
+                style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w700, color: won ? c.zoneText : c.ink))),
+          ),
+        ]),
+        if (won && ch.by.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+              signedIn
+                  ? tr('Com a sua conta, o seu tempo vai para o ranking e {p} recebe um aviso.', {'p': ch.by})
+                  : tr('Entre na sua conta para o seu tempo ir para o ranking e {p} receber um aviso.', {'p': ch.by}),
+              style: txt),
+          if (!signedIn && onAccount != null) ...[
+            const SizedBox(height: 8),
+            TB(c: c, small: true, icon: Icons.login, label: 'Entrar na conta', onTap: onAccount),
+          ],
+        ],
+        if (won) ...[
+          const SizedBox(height: 2),
+          Text(tr('Desafie de volta: toque em "Bata meu tempo".'), style: txt),
+        ],
       ]),
     );
   }
