@@ -15,6 +15,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../core/challenge.dart';
 import '../core/clash.dart';
 import '../core/daily.dart';
 import '../core/detmath.dart';
@@ -378,7 +379,65 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
   String? get rankingKey {
     final id = level.id;
     if (isDailyId(id)) return dailyKey(id!.substring(1));
+    // fase pronta aberta por um desafio ("bl12"): o resultado vale para o ranking dela
+    if (id != null && id.startsWith('b') && isBuiltin(id.substring(1))) return id.substring(1);
     return isBuiltin(id) ? id : null;
+  }
+
+  // ---------- "bata meu tempo" ----------
+  /// O último desafio aceito (por link ou revanche).
+  Challenge? challenge;
+
+  /// O desafio, se ele vale para a fase aberta.
+  Challenge? get activeChallenge {
+    final ch = challenge;
+    if (ch == null) return null;
+    if (ch.community) return communityId != null && community?.code == ch.code ? ch : null;
+    final id = level.id;
+    return id == ch.level || id == 'b${ch.level}' ? ch : null;
+  }
+
+  /// Aceita um desafio. Fase pronta: abre a fase de verdade, se já estiver
+  /// liberada; senão abre uma visita a ela (como o desafio do dia), aberta para
+  /// todos sem mexer no progresso. Fase da comunidade: quem chamou abre a página
+  /// da fase, e o desafio passa a valer quando a pessoa jogar.
+  void acceptChallenge(Challenge ch) {
+    challenge = ch;
+    track('desafio_aceito', level: ch.community ? null : ch.level, props: {'comunidade': ch.community});
+    if (!ch.community) {
+      if (mode == Mode.run) stop();
+      final id = ch.level;
+      if (progress.isUnlocked(id) && !progress.needsAccount(id)) {
+        selectLevel(id);
+      } else {
+        final base = progress.find(id)!;
+        selectLevel(progress.visitLevel(id, Level.fromJson(base.toJson())..name = base.name, prefix: 'b'));
+      }
+    }
+    notifyListeners();
+  }
+
+  /// "Desafio de fulano: termine em menos de 3,21 s."
+  String challengeText(Challenge ch) => ch.by.isEmpty
+      ? tr('Desafio: chegue à meta em menos de {t} s.', {'t': fmt(ch.t)})
+      : tr('Desafio de {p}: chegue à meta em menos de {t} s.', {'p': ch.by, 't': fmt(ch.t)});
+
+  /// O desafio "Bata meu tempo" desta fase, com o melhor tempo da pessoa nela
+  /// (o desta vitória ou o recorde). Nulo quando a fase não dá para desafiar
+  /// (fase própria, testando no editor, replay).
+  Challenge? myChallenge(double t) {
+    if (testing || watching) return null;
+    final key = rankingKey;
+    String? lv;
+    if (key != null) {
+      lv = key.startsWith('d') ? key.substring(key.indexOf(':') + 1) : key;
+    } else if (communityId != null && community != null) {
+      lv = 'f:${community!.code}';
+    }
+    if (lv == null) return null;
+    final rec = progress.recordOf(level.id!)['t'];
+    final me = account?.signedIn == true ? account?.me : null;
+    return Challenge(lv, rec is num ? math.min(rec.toDouble(), t) : t, me == null || me.nickname.isEmpty ? '' : handleOf(me));
   }
 
   Future<void> _sendCommunitySolution(String id, double t, List<Part> parts, Pt ball) async {

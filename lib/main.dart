@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:forge2d/forge2d.dart';
 
+import 'core/challenge.dart';
 import 'game/account.dart';
 import 'game/controller.dart';
 import 'core/i18n.dart';
@@ -90,6 +91,9 @@ Future<void> main() async {
   // link de fase da comunidade (#f=código): abre a página da fase
   final fcode = takeLevelCode();
   if (fcode != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openLevel(g, fcode));
+  // link "Bata meu tempo" (#b=...): abre a fase com o tempo a bater
+  final bcode = takeChallengeCode();
+  if (bcode != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openChallenge(g, bcode));
   // aberto por um link de compartilhamento (#c=...): vai direto para a fase
   final code = takeLinkCode();
   if (code != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openLink(g, code));
@@ -109,6 +113,19 @@ void _openLink(GameController g, String code) {
     // código quebrado ou fase ainda bloqueada: avisa no menu
     _messenger.currentState?.showSnackBar(SnackBar(content: Text(g.hint), duration: const Duration(seconds: 6)));
   }
+}
+
+void _openChallenge(GameController g, String code) {
+  // no editor ou testando uma fase, abrir outra fase perderia o que está sendo feito
+  if (g.mode == Mode.edit || g.testing) return g.tell(tr('Salve ou cancele a fase antes de voltar ao menu.'));
+  final ch = decodeChallenge(code);
+  if (ch == null || (ch.community && g.account?.enabled != true)) {
+    _messenger.currentState?.showSnackBar(SnackBar(content: Text(tr('Link de desafio inválido.')), duration: const Duration(seconds: 6)));
+    return;
+  }
+  _nav.currentState?.popUntil((r) => r.isFirst);
+  final ctx = _nav.currentContext;
+  if (ctx != null) startChallenge(ctx, g, ch);
 }
 
 void _openProfile(GameController g, String tag) {
@@ -135,6 +152,12 @@ class _LinkRoutes with WidgetsBindingObserver {
   @override
   Future<bool> didPushRouteInformation(RouteInformation info) async {
     final loc = info.uri.toString();
+    final b = loc.indexOf('b=');
+    if (b >= 0 && !loc.contains('c=')) {
+      final code = takeChallengeCode() ?? loc.substring(b + 2).replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+      if (code.isNotEmpty) _openChallenge(g, code);
+      return true;
+    }
     final u = loc.indexOf('u=');
     if (u >= 0 && !loc.contains('c=')) {
       final tag = takeProfileTag() ?? loc.substring(u + 2).replaceAll(RegExp(r'[^a-z0-9]'), '');

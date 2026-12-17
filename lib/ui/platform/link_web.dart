@@ -1,6 +1,7 @@
 // Links de compartilhamento no navegador: ler o código do endereço (#c=...),
 // montar o endereço da página e abrir o compartilhar do sistema.
 import 'dart:js_interop';
+import 'dart:typed_data';
 import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
@@ -38,6 +39,16 @@ String? takeLevelCode() {
   return code.isEmpty ? null : code;
 }
 
+/// Código de desafio "Bata meu tempo" que veio no endereço (#b=...), tirado do endereço como os de cima.
+String? takeChallengeCode() {
+  final hash = web.window.location.hash;
+  if (!hash.startsWith('#b=')) return null;
+  final loc = web.window.location;
+  web.window.history.replaceState(null, '', '${loc.pathname}${loc.search}');
+  final code = hash.substring(3).replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '');
+  return code.isEmpty ? null : code;
+}
+
 /// Endereço da página, sem o # e sem parâmetros.
 String pageUrl() {
   final loc = web.window.location;
@@ -45,15 +56,44 @@ String pageUrl() {
 }
 
 /// Abre o compartilhar do sistema (celular); falso quando o navegador não tem.
-Future<bool> systemShare(String url, String title) async {
+Future<bool> systemShare(String url, String title, {String? text}) async {
   final nav = web.window.navigator;
   if (!nav.has('share')) return false;
   try {
-    await nav.share(web.ShareData(title: title, url: url)).toDart;
+    await nav.share(text == null ? web.ShareData(title: title, url: url) : web.ShareData(title: title, text: text, url: url)).toDart;
     return true;
   } catch (_) {
     return false; // cancelado ou bloqueado: quem chamou copia o link
   }
+}
+
+/// Compartilha uma imagem PNG pelo compartilhar do sistema (celular). Sem ele,
+/// baixa o arquivo. Verdadeiro quando abriu o compartilhar (mesmo se a pessoa
+/// desistiu); falso quando baixou.
+Future<bool> shareImage(Uint8List png, String name, String text) async {
+  final file = web.File(<web.BlobPart>[png.toJS].toJS, name, web.FilePropertyBag(type: 'image/png'));
+  final nav = web.window.navigator;
+  if (nav.has('canShare')) {
+    final data = web.ShareData(files: <web.File>[file].toJS, text: text);
+    try {
+      if (nav.canShare(data)) {
+        await nav.share(data).toDart;
+        return true;
+      }
+    } catch (e) {
+      // a pessoa fechou o compartilhar: não baixa por cima
+      if (e.toString().contains('AbortError')) return true;
+    }
+  }
+  final url = web.URL.createObjectURL(file);
+  final a = web.HTMLAnchorElement()
+    ..href = url
+    ..download = name;
+  web.document.body?.append(a);
+  a.click();
+  a.remove();
+  Future.delayed(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
+  return false;
 }
 
 /// O navegador deixa a página ocupar a tela inteira? (No iPhone, não: lá o jogo
