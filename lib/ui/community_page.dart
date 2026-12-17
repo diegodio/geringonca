@@ -84,6 +84,7 @@ class _CommunityPageState extends State<CommunityPage> {
   final _search = TextEditingController();
   Timer? _typing;
   _CommunityFilter _filter = _CommunityFilter.all;
+  String? _seal; // só as fases com este selo, as mais marcadas primeiro
   int _ask = 0; // só a última busca conta (as respostas podem chegar fora de ordem)
 
   @override
@@ -105,8 +106,11 @@ class _CommunityPageState extends State<CommunityPage> {
     _typing = Timer(const Duration(milliseconds: 400), _load);
   }
 
+  int _sealCount(CommunityLevel lv) => _seal == null ? 0 : (g.account?.sealsOf(lv)[_seal] ?? 0);
+
   bool _shows(CommunityLevel lv) {
     final done = g.progress.isDone('p${lv.id}');
+    if (_seal != null && _sealCount(lv) == 0) return false;
     return switch (_filter) {
       _CommunityFilter.all => true,
       _CommunityFilter.todo => !done,
@@ -139,6 +143,7 @@ class _CommunityPageState extends State<CommunityPage> {
     return _menuScaffold(c, g, (context) {
       final me = g.account?.me;
       final shown = _levels.where(_shows).toList();
+      if (_seal != null) shown.sort((a, b) => _sealCount(b).compareTo(_sealCount(a)));
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
@@ -180,6 +185,23 @@ class _CommunityPageState extends State<CommunityPage> {
           filter: _filter,
           onFilter: (f) => setState(() => _filter = f),
         ),
+        const SizedBox(height: 8),
+        // selos: só as fases marcadas com o selo escolhido
+        Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          label(c, 'Selos'),
+          for (final (id, name, icon) in kSeals)
+            FilterChip(
+              visualDensity: VisualDensity.compact,
+              showCheckmark: false,
+              avatar: Icon(icon, size: 16, color: _seal == id ? c.accent : c.muted),
+              label: Text(tr(name), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.ink))),
+              selected: _seal == id,
+              backgroundColor: c.bg,
+              selectedColor: c.accent.withValues(alpha: .16),
+              side: BorderSide(color: _seal == id ? c.accent : c.line),
+              onSelected: (on) => setState(() => _seal = on ? id : null),
+            ),
+        ]),
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
         if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
@@ -218,6 +240,7 @@ class _CommunityGrid extends StatelessWidget {
                 width: w,
                 liked: g.account?.liked.contains(lv.id) ?? false,
                 likes: g.account?.likesOf(lv) ?? lv.likes,
+                seal: topSeal(g.account?.sealsOf(lv) ?? lv.seals),
                 done: g.progress.isDone('p${lv.id}'),
                 showAuthor: showAuthor,
                 onAuthor: () => openProfile(context, g, lv.author.tag),
@@ -241,9 +264,13 @@ class _CommunityCard extends StatelessWidget {
   final double width;
   final bool liked, done, showAuthor;
   final int likes;
+
+  /// O selo mais marcado (nulo se nenhum).
+  final String? seal;
   final VoidCallback onLike, onTap, onAuthor;
   const _CommunityCard({
     required this.likes,
+    this.seal,
     required this.c,
     required this.ink,
     required this.lv,
@@ -308,6 +335,12 @@ class _CommunityCard extends StatelessWidget {
                     else if (lv.code.isNotEmpty)
                       Text('#${lv.code}', maxLines: 1, style: small),
                     Text(trN(lv.solutions, '1 solução', '{n} soluções'), maxLines: 1, style: small),
+                    if (seal != null)
+                      Row(children: [
+                        Icon(sealIcon(seal!), size: 13, color: c.accent),
+                        const SizedBox(width: 3),
+                        Flexible(child: Text(sealName(seal!), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(color: c.accent))),
+                      ]),
                   ]),
                 ),
                 // joinha: o polegar e a contagem
@@ -368,12 +401,14 @@ class _LevelSheetState extends State<_LevelSheet> {
   late CommunityLevel lv = widget.lv;
   bool _changed = false, _loading = true;
   List<Solution> _list = [];
+  List<CommunityLevel> _remixes = [];
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadRemixes();
   }
 
   Future<void> _load() async {
@@ -383,6 +418,36 @@ class _LevelSheetState extends State<_LevelSheet> {
       _loading = false;
       _list = r?.list ?? [];
       _error = r?.error;
+    });
+  }
+
+  Future<void> _loadRemixes() async {
+    if (lv.code.isEmpty) return;
+    final r = await g.account?.remixes(lv.code);
+    if (!mounted || r == null) return;
+    setState(() => _remixes = r.levels.where((l) => l.id != lv.id).toList());
+  }
+
+  /// Abre a página de um remix desta fase.
+  void _openRemix(CommunityLevel r) {
+    _close();
+    final outer = widget.outer;
+    if (outer.mounted) showCommunityLevel(outer, g, r);
+  }
+
+  /// Selos: só quem venceu a fase com a conta, e não na própria fase.
+  bool get _canSeal => g.account?.signedIn == true && !_mine && g.progress.isDone('p${lv.id}');
+
+  Future<void> _toggleSeal(String seal, bool on) async {
+    final err = await g.account!.seal(lv.id, seal, on);
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
+      return;
+    }
+    setState(() {
+      lv = withSeals(lv, Map.of(g.account!.sealsOf(lv)));
+      _changed = true;
     });
   }
 
@@ -529,6 +594,25 @@ class _LevelSheetState extends State<_LevelSheet> {
                 if (_mine) TB(c: c, icon: Icons.public_off_outlined, label: 'Tirar da comunidade', onTap: _unpublish),
               ]),
               const SizedBox(height: 18),
+              Text(tr('Selos'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(
+                  tr(_canSeal
+                      ? 'Você venceu esta fase: marque o que achou dela.'
+                      : _mine
+                      ? 'O que quem venceu a sua fase achou dela.'
+                      : 'Quem vence a fase com a conta marca selos.'),
+                  style: muted),
+              const SizedBox(height: 6),
+              if (!_canSeal && (g.account?.sealsOf(lv) ?? lv.seals).isEmpty)
+                Text(tr('Nenhum selo ainda.'), style: muted)
+              else
+                SealBar(
+                  c: c,
+                  counts: g.account?.sealsOf(lv) ?? lv.seals,
+                  mine: g.account?.sealed[lv.id] ?? const {},
+                  onToggle: _canSeal ? _toggleSeal : null,
+                ),
+              const SizedBox(height: 18),
               Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
               Text(tr('As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.'), style: muted),
               if (!_canWatch) ...[
@@ -547,6 +631,24 @@ class _LevelSheetState extends State<_LevelSheet> {
                   onWatch: _canWatch ? () => _watch(s) : null,
                   onAuthor: s.author.tag.isEmpty ? null : () => _openAuthor(s.author),
                 ),
+              if (lv.code.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(tr('Remixes desta fase'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+                if (_remixes.isEmpty)
+                  Text(tr(widget.inGame ? 'Ninguém remixou esta fase ainda.' : 'Ninguém remixou esta fase ainda. Toque em Remixar para criar a sua versão.'), style: muted)
+                else
+                  for (final r in _remixes)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(Icons.call_split, color: c.accent),
+                      title: Text(r.name.isEmpty ? tr('Sem nome') : r.name,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink))),
+                      subtitle: Text(tr('por {a}', {'a': handleOf(r.author)}), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                      trailing: Icon(Icons.chevron_right, color: c.muted),
+                      onTap: () => _openRemix(r),
+                    ),
+              ],
             ]),
           ),
         ),
@@ -999,6 +1101,21 @@ class _NoticesSheet extends StatelessWidget {
         rematch: target == null || t <= 0 ? null : () => _go(context, () => startChallenge(outer, g, Challenge(target, t, by))),
       ));
     }
+    // remix: alguém publicou uma versão de uma fase sua
+    for (final n in list.where((n) => n.kind == 'remix')) {
+      final d = n.data, remix = d['remix'] as String?;
+      final rname = (d['remix_name'] as String?) ?? '';
+      out.add((
+        icon: Icons.call_split,
+        color: c.accent,
+        text: tr('{p} remixou sua fase "{f}": "{r}".', {'p': (d['by'] as String?) ?? '?', 'f': _levelName(d), 'r': rname.isEmpty ? tr('Sem nome') : rname}),
+        tag: d['tag'] as String?,
+        at: n.at,
+        fresh: !n.read,
+        open: remix == null ? null : () => _go(context, () => openLevelByCode(outer, g, remix)),
+        rematch: null,
+      ));
+    }
     // moderação: fase ocultada ou liberada, apelido trocado
     for (final n in list.where((n) => n.kind == 'moderacao')) {
       final d = n.data, acao = d['acao'] as String?;
@@ -1034,7 +1151,7 @@ class _NoticesSheet extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(tr('Avisos'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
-                Text(tr('Joinhas nas suas fases e quando alguém bate o seu tempo.'), style: muted),
+                Text(tr('Joinhas e remixes das suas fases, e quando alguém bate o seu tempo.'), style: muted),
                 const SizedBox(height: 10),
                 if (rows.isEmpty) Text(tr('Nenhum aviso por enquanto.'), style: muted),
                 for (final r in rows)

@@ -292,6 +292,46 @@ const kEn = <String, String>{
       'Editor: loose crates disappeared when testing a level with more than 40. A level can now have up to 50 crates, and the editor tells you when you reach the limit for each kind of scenery piece instead of letting you draw more.',
   'Limite atingido: uma fase pode ter no máximo {n} peças deste tipo.':
       'Limit reached: a level can have at most {n} pieces of this kind.',
+  'Selos':
+      'Seals',
+  'Nenhum selo ainda.':
+      'No seals yet.',
+  'Remixes desta fase':
+      'Remixes of this level',
+  '{p} remixou sua fase "{f}": "{r}".':
+      '{p} remixed your level "{f}": "{r}".',
+  'Joinhas e remixes das suas fases, e quando alguém bate o seu tempo.':
+      'Likes and remixes of your levels, and when someone beats your time.',
+  'Ninguém remixou esta fase ainda.':
+      'Nobody has remixed this level yet.',
+  'Ninguém remixou esta fase ainda. Toque em Remixar para criar a sua versão.':
+      'Nobody has remixed this level yet. Tap Remix to make your own version.',
+  'Criativa':
+      'Creative',
+  'Difícil':
+      'Hard',
+  'Engraçada':
+      'Funny',
+  'Caprichada':
+      'Polished',
+  'Tirar o selo':
+      'Remove the seal',
+  'Marcar o selo':
+      'Add the seal',
+  'Você venceu esta fase: marque o que achou dela.':
+      'You beat this level: mark what you thought of it.',
+  'O que quem venceu a sua fase achou dela.':
+      'What the people who beat your level thought of it.',
+  'Quem vence a fase com a conta marca selos.':
+      'Whoever beats the level with an account can add seals.',
+  'Entre na sua conta para marcar selos.':
+      'Sign in to add seals.',
+  'Só quem venceu a fase com a conta marca selos (e não na própria fase).':
+      'Only people who beat the level with an account can add seals (and not on their own level).',
+  'Remixes desta fase: a página de uma fase da comunidade lista os remixes publicados a partir dela, e quem criou a fase recebe um aviso quando alguém publica um remix.':
+      'Remixes of this level: a community level page lists the remixes published from it, and the creator gets a notice when someone publishes a remix.',
+  'Selos: quem vence uma fase da comunidade com a conta marca selos prontos (Criativa, Difícil, Engraçada, Caprichada), na vitória ou na página da fase. A fase mostra quantos marcaram cada um, o cartão mostra o mais marcado, e a Comunidade filtra por selo.':
+      'Seals: whoever beats a community level with an account picks ready-made seals (Creative, Hard, Funny, Polished), on the win panel or on the level page. The level shows how many people picked each one, the card shows the most picked, and the Community can filter by seal.',
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',
