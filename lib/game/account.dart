@@ -116,6 +116,8 @@ class Account extends ChangeNotifier {
       admin = false;
       me = null;
       notices = [];
+      liked.clear();
+      sealed.clear();
       _applyLimit();
       notifyListeners();
     }
@@ -259,6 +261,7 @@ class Account extends ChangeNotifier {
   void _keepLikes(Iterable<CommunityLevel> list) {
     for (final lv in list) {
       _likes[lv.id] = lv.likes;
+      _seals[lv.id] = Map.of(lv.seals);
     }
   }
 
@@ -268,6 +271,60 @@ class Account extends ChangeNotifier {
     liked
       ..clear()
       ..addAll(mine);
+    final seals = await b.mySeals();
+    sealed
+      ..clear()
+      ..addAll(seals);
+  }
+
+  /// Selos que a pessoa marcou: id da fase -> selos.
+  final Map<String, Set<String>> sealed = {};
+
+  /// Espera antes de tentar marcar um selo de novo (nos testes, zero).
+  Duration sealRetry = const Duration(milliseconds: 1500);
+
+  /// Contagem de selos de cada fase, como a de joinhas: a última lida do
+  /// servidor, acompanhando os selos marcados aqui.
+  final Map<String, Map<String, int>> _seals = {};
+
+  /// Selos de uma fase da comunidade, já contando os marcados nesta sessão.
+  Map<String, int> sealsOf(CommunityLevel lv) => _seals[lv.id] ?? lv.seals;
+
+  /// Marca (ou tira) um selo numa fase da comunidade vencida. Nulo se deu certo, ou o erro.
+  Future<String?> seal(String remoteId, String seal, bool on) async {
+    final b = backend;
+    if (b == null || !signedIn) return 'Entre na sua conta para marcar selos.';
+    final mine = sealed[remoteId] ?? const <String>{};
+    if (on == mine.contains(seal)) return null;
+    var err = await _do(() => b.setSeal(remoteId, seal, on));
+    // logo depois de vencer, a solução pode ainda estar a caminho do servidor: tenta de novo uma vez
+    if (err != null && on) {
+      await Future<void>.delayed(sealRetry);
+      err = await _do(() => b.setSeal(remoteId, seal, on));
+    }
+    if (err == null) {
+      final s = sealed.putIfAbsent(remoteId, () => {});
+      on ? s.add(seal) : s.remove(seal);
+      final counts = _seals.putIfAbsent(remoteId, () => {});
+      final n = (counts[seal] ?? 0) + (on ? 1 : -1);
+      if (n > 0) {
+        counts[seal] = n;
+      } else {
+        counts.remove(seal);
+      }
+    }
+    notifyListeners();
+    return err;
+  }
+
+  /// Remixes publicados de uma fase (pelo código). Aberto a todos.
+  Future<({List<CommunityLevel> levels, String? error})> remixes(String code) async {
+    final r = await _get((b) async {
+      final list = await b.loadRemixes(code);
+      _keepLikes(list);
+      return list;
+    });
+    return (levels: r.data ?? <CommunityLevel>[], error: r.error);
   }
 
   /// Publica (ou tira) uma fase própria na comunidade. Nulo se deu certo, ou o erro.
