@@ -32,7 +32,8 @@ String handleOf(PublicProfile p) => '${p.nickname.isEmpty ? '?' : p.nickname}#${
 /// Uma fase publicada na comunidade, com quem criou e quantas soluções tem.
 /// [code]: o código da fase (como o dos perfis, sem o #), mostrado na página da
 /// fase e no perfil de quem criou, e usado no link da fase (#f=código).
-typedef CommunityLevel = ({String id, String code, String name, PublicProfile author, int likes, int solutions, Map<String, dynamic> data});
+/// [seals]: quantas pessoas marcaram cada selo ("criativa": 3, ...).
+typedef CommunityLevel = ({String id, String code, String name, PublicProfile author, int likes, int solutions, Map<String, int> seals, Map<String, dynamic> data});
 
 /// A melhor solução de uma pessoa para uma fase da comunidade.
 typedef Solution = ({PublicProfile author, double t, int n, int c, Map<String, dynamic> data});
@@ -48,7 +49,18 @@ typedef Report = ({int id, String target, String targetId, String place, String 
 
 /// Cópia com outra contagem de joinhas.
 CommunityLevel withLikes(CommunityLevel l, int likes) =>
-    (id: l.id, code: l.code, name: l.name, author: l.author, likes: likes, solutions: l.solutions, data: l.data);
+    (id: l.id, code: l.code, name: l.name, author: l.author, likes: likes, solutions: l.solutions, seals: l.seals, data: l.data);
+
+/// Cópia com outra contagem de selos.
+CommunityLevel withSeals(CommunityLevel l, Map<String, int> seals) =>
+    (id: l.id, code: l.code, name: l.name, author: l.author, likes: l.likes, solutions: l.solutions, seals: seals, data: l.data);
+
+/// Lê a contagem de selos que vem do banco ({"criativa": 3, ...}), sem os zerados.
+Map<String, int> sealsFrom(Object? m) => {
+      if (m is Map)
+        for (final e in m.entries)
+          if (e.key is String && e.value is num && (e.value as num) > 0) e.key as String: (e.value as num).toInt(),
+    };
 
 /// Erro com uma mensagem já pronta para mostrar (em português; a tela traduz).
 class BackendError implements Exception {
@@ -122,6 +134,15 @@ abstract class Backend {
   /// Fases em que a pessoa deu joinha.
   Future<Set<String>> myLikes();
   Future<void> like(String id, bool on);
+
+  /// Remixes publicados de uma fase (pelo código dela), os mais recentes primeiro.
+  Future<List<CommunityLevel>> loadRemixes(String code);
+
+  /// Selos que a pessoa marcou: id da fase -> selos.
+  Future<Map<String, Set<String>>> mySeals();
+
+  /// Marca (ou tira) um selo numa fase da comunidade que a pessoa venceu.
+  Future<void> setSeal(String id, String seal, bool on);
 
   // ---------- ranking das fases prontas e do desafio do dia ----------
   /// Os melhores resultados de uma chave ("l12" ou "d2026-12-10:l42"), os melhores primeiro.
@@ -198,6 +219,8 @@ class SupabaseBackend implements Backend {
     } on PostgrestException catch (e) {
       // a fase ocultada pela moderação: a mensagem do banco já é para o jogador
       if (e.message.contains('ocultada pela moderação')) throw const BackendError('Esta fase foi ocultada pela moderação e não pode ser publicada.');
+      // selo sem ter vencido a fase com a conta (ou na própria fase)
+      if (e.message.contains('level_seals')) throw const BackendError('Só quem venceu a fase com a conta marca selos (e não na própria fase).');
       throw BackendError('Erro ao falar com o servidor: ${e.message}');
     } on BackendError {
       rethrow;
@@ -289,7 +312,7 @@ class SupabaseBackend implements Backend {
   static const _noProfile = (id: '', nickname: '', tag: '');
 
   /// Colunas de uma fase publicada: o autor vem do perfil e as soluções, só contadas.
-  static const _levelCols = 'id, code, name, likes, data, author:profiles!levels_owner_perfil(id, nickname, tag), solutions(count)';
+  static const _levelCols = 'id, code, name, likes, seals, data, author:profiles!levels_owner_perfil(id, nickname, tag), solutions(count)';
 
   static List<CommunityLevel> _levels(List<Map<String, dynamic>> rows) => [
         for (final r in rows)
@@ -301,6 +324,7 @@ class SupabaseBackend implements Backend {
               author: _profile(r['author']) ?? _noProfile,
               likes: (r['likes'] as num?)?.toInt() ?? 0,
               solutions: switch (r['solutions']) { [Map m, ...] => (m['count'] as num?)?.toInt() ?? 0, _ => 0 },
+              seals: sealsFrom(r['seals']),
               data: Map<String, dynamic>.from(r['data'] as Map),
             ),
       ];
@@ -529,6 +553,28 @@ class SupabaseBackend implements Backend {
       await _db.from('level_likes').insert({'level_id': id});
     } else {
       await _db.from('level_likes').delete().eq('level_id', id).eq('user_id', _uid);
+    }
+  });
+
+  @override
+  Future<List<CommunityLevel>> loadRemixes(String code) => _run(() async => _levels(
+      await _db.from('levels').select(_levelCols).eq('is_public', true).eq('data->basedOn->>code', code).order('published_at', ascending: false).limit(50)));
+
+  @override
+  Future<Map<String, Set<String>>> mySeals() => _run(() async {
+    final out = <String, Set<String>>{};
+    for (final r in await _db.from('level_seals').select('level_id, seal').eq('user_id', _uid)) {
+      out.putIfAbsent(r['level_id'] as String, () => {}).add(r['seal'] as String);
+    }
+    return out;
+  });
+
+  @override
+  Future<void> setSeal(String id, String seal, bool on) => _run(() async {
+    if (on) {
+      await _db.from('level_seals').insert({'level_id': id, 'seal': seal});
+    } else {
+      await _db.from('level_seals').delete().eq('level_id', id).eq('user_id', _uid).eq('seal', seal);
     }
   });
 }

@@ -5,6 +5,7 @@ import '../core/i18n.dart';
 import '../game/controller.dart';
 import '../game/palette.dart';
 import '../game/progress.dart';
+import 'seals.dart';
 import 'widgets.dart';
 
 /// Tela de vitória: resultado, medalhas com o quanto faltou, desafios extras e
@@ -120,6 +121,7 @@ class WinPanel extends StatelessWidget {
         ]),
       if (!i.replay && !g.watching && !g.testing && g.activeChallenge != null) _challengePanel(i),
       if (_choice(i) case final ch?) _choicePanel(ch),
+      if (_canSeal(i)) _sealPanel(context),
       if (onSignIn != null && !i.replay && !g.watching) _signInPanel(),
       Wrap(spacing: 8, runSpacing: 8, children: [
         if (i.next != null && !i.replay) TB(c: c, primary: true, icon: Icons.arrow_forward, label: 'Próxima fase', onTap: g.goNext),
@@ -165,6 +167,29 @@ class WinPanel extends StatelessWidget {
         TB(c: c, primary: true, icon: Icons.login, label: 'Entrar na conta', onTap: onSignIn),
       ]),
     );
+  }
+
+  /// Fase da comunidade vencida com a conta, de outra pessoa: dá para marcar selos.
+  bool _canSeal(WinInfo i) {
+    final a = g.account, lv = g.community;
+    return !i.replay && !g.watching && g.communityId != null && lv != null && lv.id == g.communityId && a != null && a.signedIn && lv.author.id != a.me?.id;
+  }
+
+  /// Selos: o que a pessoa achou da fase, logo depois de vencer.
+  Widget _sealPanel(BuildContext context) {
+    final a = g.account!, lv = g.community!;
+    return Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      label(c, 'Selos'),
+      SealBar(
+        c: c,
+        counts: a.sealsOf(lv),
+        mine: a.sealed[lv.id] ?? const {},
+        onToggle: (s, on) async {
+          final err = await a.seal(lv.id, s, on);
+          if (err != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(err))));
+        },
+      ),
+    ]);
   }
 
   /// Resultado do desafio aceito: bateu ou quanto faltou.

@@ -121,7 +121,7 @@ void main() {
     test('abre uma cópia no editor, sem verificação, com a fase de origem', () {
       final g = GameController(Store(null));
       final src = kBuiltin[20].toJson(withId: false);
-      final CommunityLevel c = (id: 'r1', code: 'hy8fr5', name: 'Rampa da Ana', author: (id: 'u1', nickname: 'Ana', tag: 'k0xxxx'), likes: 0, solutions: 0, data: {...src, 'verified': true});
+      final CommunityLevel c = (id: 'r1', code: 'hy8fr5', name: 'Rampa da Ana', author: (id: 'u1', nickname: 'Ana', tag: 'k0xxxx'), likes: 0, solutions: 0, seals: const {}, data: {...src, 'verified': true});
       g.remixCommunity(c);
       final lv = g.editLevel!;
       expect(lv.id, isNull);

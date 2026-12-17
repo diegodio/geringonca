@@ -14,6 +14,14 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.42.00',
+    date: '2026-12-17',
+    items: [
+      'Remixes desta fase: a página de uma fase da comunidade lista os remixes publicados a partir dela, e quem criou a fase recebe um aviso quando alguém publica um remix.',
+      'Selos: quem vence uma fase da comunidade com a conta marca selos prontos (Criativa, Difícil, Engraçada, Caprichada), na vitória ou na página da fase. A fase mostra quantos marcaram cada um, o cartão mostra o mais marcado, e a Comunidade filtra por selo.',
+    ],
+  ),
+  (
     version: '0.41.00',
     date: '2026-12-17',
     items: [

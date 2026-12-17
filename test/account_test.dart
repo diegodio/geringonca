@@ -190,6 +190,10 @@ class FakeBackend implements Backend {
         author: _profileOf(_ownerOf(id)),
         likes: likesOf[id]?.length ?? 0,
         solutions: solutionsOf[id]?.length ?? 0,
+        seals: {
+          for (final s in const ['criativa', 'dificil', 'engracada', 'caprichada'])
+            if ((sealsOf[id] ?? const {}).values.where((v) => v.contains(s)).length case final n when n > 0) s: n,
+        },
         data: _find(id)!.data,
       );
 
@@ -346,6 +350,37 @@ class FakeBackend implements Backend {
     if (!public.contains(id)) throw const BackendError('fase não publicada');
     final s = likesOf.putIfAbsent(id, () => {});
     on ? s.add(user!.id) : s.remove(user!.id);
+  }
+
+  // selos: fase -> quem -> selos (como o banco: só quem venceu, e não na própria fase)
+  final Map<String, Map<String, Set<String>>> sealsOf = {};
+
+  @override
+  Future<List<CommunityLevel>> loadRemixes(String code) async {
+    _check();
+    return [
+      for (final id in public)
+        if (Level.fromJson(_find(id)!.data).basedOnCode == code) _community(id),
+    ];
+  }
+
+  @override
+  Future<Map<String, Set<String>>> mySeals() async {
+    _check();
+    return {
+      for (final e in sealsOf.entries)
+        if (e.value[user!.id] case final s? when s.isNotEmpty) e.key: Set.of(s),
+    };
+  }
+
+  @override
+  Future<void> setSeal(String id, String seal, bool on) async {
+    _check();
+    if (!public.contains(id) || _ownerOf(id) == user!.id || !(solutionsOf[id]?.containsKey(user!.id) ?? false)) {
+      throw const BackendError('Só quem venceu a fase com a conta marca selos (e não na própria fase).');
+    }
+    final s = sealsOf.putIfAbsent(id, () => {}).putIfAbsent(user!.id, () => {});
+    on ? s.add(seal) : s.remove(seal);
   }
 }
 
