@@ -178,6 +178,8 @@ class Account extends ChangeNotifier {
     syncing = true;
     notifyListeners();
     try {
+      // o dia em que a conta jogou (para quem administra ver quem jogou); falhar não atrapalha
+      unawaited(b.markDay().catchError((_) {}));
       admin = await b.isAdmin();
       me = await b.myProfile();
       notifyListeners(); // sem apelido: o pedido aparece já, sem esperar o resto
@@ -570,6 +572,15 @@ class Account extends ChangeNotifier {
     }
     notifyListeners();
     return err;
+  }
+
+  /// Quem jogou com a conta num dia ("2026-12-29"): apelido, código, e-mail,
+  /// nome, quando entrou e quantas fases venceu (só para quem administra).
+  Future<({List<Map<String, dynamic>> list, String? error})> playersOfDay(String day) async {
+    final b = backend;
+    if (b == null || !admin) return (list: <Map<String, dynamic>>[], error: 'Só quem administra o jogo vê as métricas.');
+    final r = await _get((b) => b.playersOfDay(day));
+    return (list: r.data ?? <Map<String, dynamic>>[], error: r.error);
   }
 
   /// Resumo das métricas (só para quem administra; o banco confere de novo).

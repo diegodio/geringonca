@@ -14,6 +14,14 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.42.01',
+    date: '2026-12-29',
+    items: [
+      'Métricas (só para quem administra): a lista de dias mostra quantos aparelhos e quantas contas jogaram. Tocar num dia mostra quem jogou com a conta, com apelido, e-mail, nome, quando a conta foi criada, o último acesso e quantas fases venceu, e um botão copia os e-mails.',
+      'Privacidade: a página explica o que a administração do jogo vê das contas.',
+    ],
+  ),
+  (
     version: '0.42.00',
     date: '2026-12-17',
     items: [

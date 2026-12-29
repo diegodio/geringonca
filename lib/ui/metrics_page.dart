@@ -1,6 +1,7 @@
 // Painel de métricas: só para quem administra o jogo (o banco confere de novo,
 // na função "metricas"). Texto só em português: ninguém mais vê esta tela.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/levels.dart';
@@ -100,6 +101,11 @@ class _MetricsPageState extends State<MetricsPage> {
                   Text('Jogadores por dia', style: h2),
                   const SizedBox(height: 8),
                   _DailyBars(c: c, rows: _list(d['por_dia'])),
+                  const SizedBox(height: 10),
+                  Text('Toque num dia para ver quem jogou com a conta (apelido, e-mail, nome). Quem joga sem conta não aparece: as estatísticas são anônimas.',
+                      style: _sub(c)),
+                  const SizedBox(height: 6),
+                  _DayList(g: widget.g, c: c, devices: _list(d['por_dia']), accounts: _list(d['contas_por_dia'])),
                   const SizedBox(height: 22),
                   Text('Fases', style: h2),
                   Text('Quantos aparelhos rodaram e venceram cada fase. Onde muitos rodam e poucos vencem, a fase pode estar difícil demais.',
@@ -296,6 +302,149 @@ class _Stat extends StatelessWidget {
           Text(hint, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 11.5, color: c.muted))),
         ]),
       );
+}
+
+/// Os dias do período, o mais recente primeiro: aparelhos e contas que jogaram.
+/// Tocar abre quem jogou com a conta naquele dia.
+class _DayList extends StatelessWidget {
+  final GameController g;
+  final Palette c;
+  final List<Map<String, dynamic>> devices, accounts;
+  const _DayList({required this.g, required this.c, required this.devices, required this.accounts});
+
+  @override
+  Widget build(BuildContext context) {
+    final dev = {for (final r in devices) r['dia'] as String? ?? '': _int(r['aparelhos'])};
+    final acc = {for (final r in accounts) r['dia'] as String? ?? '': _int(r['contas'])};
+    final days = {...dev.keys, ...acc.keys}.where((d) => d.length >= 10).toList()..sort((a, b) => b.compareTo(a));
+    if (days.isEmpty) return const SizedBox.shrink();
+    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: c.ink));
+    return Material(
+      color: c.paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: c.line)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: [
+        for (final (i, d) in days.indexed) ...[
+          if (i > 0) Container(height: 1, color: c.line),
+          ListTile(
+            dense: true,
+            title: Text('${_DailyBars._day(d)} · ${dev[d] ?? 0} aparelhos · ${acc[d] ?? 0} com conta', style: mono),
+            trailing: Icon(Icons.chevron_right, color: (acc[d] ?? 0) > 0 ? c.accent : c.muted),
+            onTap: (acc[d] ?? 0) > 0 ? () => _showPlayers(context, g, c, d) : null,
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Folha com quem jogou com a conta num dia.
+Future<void> _showPlayers(BuildContext context, GameController g, Palette c, String day) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: c.paper,
+      showDragHandle: true,
+      builder: (ctx) => FractionallySizedBox(heightFactor: .8, child: _PlayersSheet(g: g, c: c, day: day, outer: context)),
+    );
+
+class _PlayersSheet extends StatefulWidget {
+  final GameController g;
+  final Palette c;
+  final String day;
+  final BuildContext outer;
+  const _PlayersSheet({required this.g, required this.c, required this.day, required this.outer});
+  @override
+  State<_PlayersSheet> createState() => _PlayersSheetState();
+}
+
+class _PlayersSheetState extends State<_PlayersSheet> {
+  bool _loading = true;
+  List<Map<String, dynamic>> _list = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await widget.g.account!.playersOfDay(widget.day);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _list = r.list;
+      _error = r.error;
+    });
+  }
+
+  static String _when(Object? iso) {
+    if (iso is! String || iso.length < 16) return '—';
+    final t = DateTime.tryParse(iso);
+    if (t == null) return '—';
+    final b = t.toUtc().subtract(const Duration(hours: 3)); // Brasília
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(b.day)}/${two(b.month)}/${b.year} ${two(b.hour)}:${two(b.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final emails = [for (final p in _list) if ((p['email'] as String? ?? '').isNotEmpty) p['email'] as String];
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+      Text('Quem jogou com a conta em ${_DailyBars._day(widget.day)}',
+          style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+      Text('Contas que abriram o jogo, entraram, sincronizaram o progresso ou mandaram soluções neste dia (horário de Brasília). Dias antes de 29/12 podem estar incompletos.',
+          style: _sub(c)),
+      const SizedBox(height: 8),
+      if (_loading) const LinearProgressIndicator(),
+      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+      if (!_loading && _error == null && _list.isEmpty) Text('Nenhuma conta neste dia.', style: _sub(c)),
+      if (emails.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            icon: const Icon(Icons.copy, size: 18),
+            label: Text('Copiar os ${emails.length} e-mails'),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: emails.join(', ')));
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('E-mails copiados.')));
+            },
+          ),
+        ),
+      for (final p in _list)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Text(
+                    (p['apelido'] as String? ?? '').isEmpty ? '(sem apelido)' : '${p['apelido']}#${p['codigo']}',
+                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink))),
+              ),
+              if ((p['codigo'] as String? ?? '').isNotEmpty)
+                IconButton(
+                  tooltip: 'Ver perfil',
+                  icon: Icon(Icons.person_outline, color: c.accent),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    if (widget.outer.mounted) openProfile(widget.outer, widget.g, p['codigo'] as String);
+                  },
+                ),
+            ]),
+            SelectableText(p['email'] as String? ?? '', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: c.ink))),
+            if ((p['nome'] as String? ?? '').isNotEmpty) Text(p['nome'] as String, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.ink))),
+            const SizedBox(height: 4),
+            Text(
+                'Entrou com ${(p['entrada'] as String? ?? '').isEmpty ? '?' : p['entrada']} · conta criada ${_when(p['criada'])} · '
+                'último acesso ${_when(p['ultimo_acesso'])} · ${_int(p['vencidas'])} fases do jogo vencidas',
+                style: _sub(c)),
+          ]),
+        ),
+    ]);
+  }
 }
 
 /// Barras de jogadores por dia (uma cor só); tocar ou passar o mouse mostra o dia.

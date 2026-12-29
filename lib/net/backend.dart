@@ -179,6 +179,12 @@ abstract class Backend {
   /// Resumo das métricas dos últimos [days] dias (o banco recusa quem não é admin).
   Future<Map<String, dynamic>> metrics(int days);
 
+  /// Marca hoje como um dia em que a conta jogou.
+  Future<void> markDay();
+
+  /// Quem jogou com a conta num dia (só quem administra; o banco confere).
+  Future<List<Map<String, dynamic>>> playersOfDay(String day);
+
   // ---------- métricas e erros (anônimos; veja telemetry.dart) ----------
   Future<void> sendEvents(List<Map<String, dynamic>> rows);
   Future<void> sendError(Map<String, dynamic> row);
@@ -538,7 +544,18 @@ class SupabaseBackend implements Backend {
     // onde mais desistem (fases do jogo) e o desafio do dia, por dia
     out['desistencia'] = await _db.rpc('metricas_desistencia', params: {'dias': days});
     out['desafio'] = await _db.rpc('metricas_desafio', params: {'dias': days});
+    // contas que jogaram em cada dia (a lista de quem abre ao tocar no dia)
+    out['contas_por_dia'] = await _db.rpc('contas_por_dia', params: {'dias': days});
     return out;
+  });
+
+  @override
+  Future<void> markDay() => _run(() => _db.rpc('marcar_dia'));
+
+  @override
+  Future<List<Map<String, dynamic>>> playersOfDay(String day) => _run(() async {
+    final r = await _db.rpc('jogadores_do_dia', params: {'dia': day});
+    return [if (r is List) for (final e in r) if (e is Map) Map<String, dynamic>.from(e)];
   });
 
   @override

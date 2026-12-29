@@ -332,6 +332,8 @@ const kEn = <String, String>{
       'Remixes of this level: a community level page lists the remixes published from it, and the creator gets a notice when someone publishes a remix.',
   'Selos: quem vence uma fase da comunidade com a conta marca selos prontos (Criativa, Difícil, Engraçada, Caprichada), na vitória ou na página da fase. A fase mostra quantos marcaram cada um, o cartão mostra o mais marcado, e a Comunidade filtra por selo.':
       'Seals: whoever beats a community level with an account picks ready-made seals (Creative, Hard, Funny, Polished), on the win panel or on the level page. The level shows how many people picked each one, the card shows the most picked, and the Community can filter by seal.',
+  'Métricas (só para quem administra): a lista de dias mostra quantos aparelhos e quantas contas jogaram. Tocar num dia mostra quem jogou com a conta, com apelido, e-mail, nome, quando a conta foi criada, o último acesso e quantas fases venceu, e um botão copia os e-mails.': 'Metrics (admins only): the list of days shows how many devices and accounts played. Tapping a day shows who played with an account, with nickname, email, name, when the account was created, last sign-in and how many levels they beat, and a button copies the emails.',
+  "Privacidade: a página explica o que a administração do jogo vê das contas.": "Privacy: the page explains what the game's admins can see about accounts.",
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',
