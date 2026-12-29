@@ -146,7 +146,41 @@ class FakeBackend implements Backend {
       'erros': [
         {'msg': 'Null check operator used on a null value', 'vezes': 3, 'aparelhos': 2, 'ultimo': '2026-11-29T21:10:03.123+00:00', 'versao': '0.31.00'},
       ],
+      'contas_por_dia': [
+        {'dia': '2026-11-14', 'contas': 2},
+        {'dia': '2026-11-13', 'contas': 1},
+      ],
     };
+  }
+
+  // dias em que cada conta jogou
+  final Map<String, Set<String>> daysOf = {};
+  String today = '2026-11-14';
+
+  @override
+  Future<void> markDay() async {
+    _check();
+    if (user != null) daysOf.putIfAbsent(user!.id, () => {}).add(today);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> playersOfDay(String day) async {
+    _check();
+    if (!admins.contains(user?.id)) throw const BackendError('sem permissão');
+    return [
+      for (final e in daysOf.entries)
+        if (e.value.contains(day))
+          {
+            'apelido': profiles[e.key]?.nickname ?? '',
+            'codigo': profiles[e.key]?.tag ?? '',
+            'email': e.key.replaceFirst('u-', ''),
+            'nome': 'Nome de ${e.key}',
+            'entrada': 'google',
+            'criada': '2026-11-01T10:00:00+00:00',
+            'ultimo_acesso': '2026-11-14T12:30:00+00:00',
+            'vencidas': 7,
+          },
+    ];
   }
 
   final List<Map<String, dynamic>> events = [], errors = [];
@@ -1113,6 +1147,63 @@ void main() {
     expect(find.text('01 Primeiros passos'), findsOneWidget);
     expect(find.text('40%'), findsOneWidget, reason: '12 de 30 venceram a fase 8');
     expect(find.textContaining('Null check'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  test('quem jogou num dia: só a conta admin vê, com apelido e e-mail', () async {
+    final fb = FakeBackend()
+      ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+      ..accounts['ana@x.com'] = (password: 'segredo', name: 'Ana')
+      ..admins.add('u-dono@x.com');
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero);
+    await a.signIn('ana@x.com', 'segredo');
+    await settle();
+    await a.setNickname('Ana');
+    expect(fb.daysOf['u-ana@x.com'], {'2026-11-14'}, reason: 'entrar marca o dia');
+    expect((await a.playersOfDay('2026-11-14')).error, isNotNull, reason: 'Ana não administra');
+    await a.signOut();
+    await a.signIn('dono@x.com', 'segredo');
+    await settle();
+    final r = await a.playersOfDay('2026-11-14');
+    expect(r.error, isNull);
+    expect([for (final p in r.list) p['email']], containsAll(['ana@x.com', 'dono@x.com']));
+    expect(r.list.firstWhere((p) => p['email'] == 'ana@x.com')['apelido'], 'Ana');
+    expect((await a.playersOfDay('2026-11-13')).list, isEmpty);
+  });
+
+  testWidgets('métricas: tocar num dia mostra quem jogou com a conta', (t) async {
+    final fb = FakeBackend()
+      ..accounts['dono@x.com'] = (password: 'segredo', name: 'Dono')
+      ..admins.add('u-dono@x.com')
+      ..profiles['u-ana@x.com'] = (nickname: 'Ana', tag: 'aaaaaa')
+      ..daysOf['u-ana@x.com'] = {'2026-11-14'};
+    final g = GameController(Store(null));
+    final a = Account(fb, g.progress, pushDelay: Duration.zero);
+    g.account = a;
+    await t.runAsync(() async {
+      await a.signIn('dono@x.com', 'segredo');
+      await settle();
+    });
+    t.view
+      ..physicalSize = const Size(412, 6000)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(home: MetricsPage(g: g)));
+    await t.runAsync(() => settle());
+    await t.pump();
+    final day = find.text('14/11 · 9 aparelhos · 2 com conta');
+    expect(day, findsOneWidget);
+    await t.ensureVisible(day);
+    await t.pump();
+    await t.tap(day);
+    await t.pump();
+    await t.runAsync(() => settle());
+    await t.pumpAndSettle();
+    expect(find.text('Quem jogou com a conta em 14/11'), findsOneWidget);
+    expect(find.text('ana@x.com'), findsOneWidget);
+    expect(find.textContaining('Ana#'), findsOneWidget);
+    expect(find.text('Copiar os 2 e-mails'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
