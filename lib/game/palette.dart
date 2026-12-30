@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Cores do caderno de laboratório, em claro e escuro (as mesmas da versão HTML).
 
@@ -9,6 +10,43 @@ const kSymbolFonts = ['GeringoncaSymbols', 'GeringoncaDots', 'GeringoncaPlay', '
 /// Estilo do google_fonts com a reserva de símbolos (ele fixa a própria lista de
 /// reserva, então a do tema não chega até o texto).
 TextStyle withSymbols(TextStyle s) => s.copyWith(fontFamilyFallback: [...?s.fontFamilyFallback, ...kSymbolFonts]);
+
+/// Os textos do jogo: as três fontes, já com a reserva de símbolos. Montar um
+/// estilo do google_fonts é caro e as telas pedem dezenas por quadro, quase
+/// sempre os mesmos: cada um é montado uma vez e reaproveitado.
+abstract final class GameFonts {
+  static final _cache = <Object, TextStyle>{};
+
+  static TextStyle _get(String family, TextStyle Function() make, Color? color, double? size, FontWeight? weight, double? height, double? spacing,
+      TextDecoration? deco, Color? decoColor) {
+    final key = (family, color, size, weight, height, spacing, deco, decoColor);
+    final old = _cache[key];
+    if (old != null) return old;
+    if (_cache.length >= 400) _cache.clear(); // não cresce sem fim
+    final style = _cache[key] = withSymbols(make());
+    // se a fonte não carregou, esquece os estilos: o próximo pedido tenta de novo
+    GoogleFonts.pendingFonts().then<void>((_) {}, onError: (_) => _cache.clear());
+    return style;
+  }
+
+  static TextStyle chakraPetch({Color? color, double? fontSize, FontWeight? fontWeight, double? height, double? letterSpacing, TextDecoration? decoration, Color? decorationColor}) => _get(
+      'chakraPetch',
+      () => GoogleFonts.chakraPetch(
+          color: color, fontSize: fontSize, fontWeight: fontWeight, height: height, letterSpacing: letterSpacing, decoration: decoration, decorationColor: decorationColor),
+      color, fontSize, fontWeight, height, letterSpacing, decoration, decorationColor);
+
+  static TextStyle ibmPlexMono({Color? color, double? fontSize, FontWeight? fontWeight, double? height, double? letterSpacing, TextDecoration? decoration, Color? decorationColor}) => _get(
+      'ibmPlexMono',
+      () => GoogleFonts.ibmPlexMono(
+          color: color, fontSize: fontSize, fontWeight: fontWeight, height: height, letterSpacing: letterSpacing, decoration: decoration, decorationColor: decorationColor),
+      color, fontSize, fontWeight, height, letterSpacing, decoration, decorationColor);
+
+  static TextStyle ibmPlexSans({Color? color, double? fontSize, FontWeight? fontWeight, double? height, double? letterSpacing, TextDecoration? decoration, Color? decorationColor}) => _get(
+      'ibmPlexSans',
+      () => GoogleFonts.ibmPlexSans(
+          color: color, fontSize: fontSize, fontWeight: fontWeight, height: height, letterSpacing: letterSpacing, decoration: decoration, decorationColor: decorationColor),
+      color, fontSize, fontWeight, height, letterSpacing, decoration, decorationColor);
+}
 
 class Palette {
   final Color bg, paper, goalText, zoneText, grid, gridMajor, ink, muted, line, zone, goal, ground, ball, rod, water, cw, ccw, free, mN, mS, accent, lift, door, crate, medal, medalInk;

@@ -1,7 +1,6 @@
 // Selos das fases da comunidade: um retorno pronto, sem texto livre (nada para
 // moderar). Quem venceu a fase marca os que quiser; cada selo conta uma vez por pessoa.
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../game/palette.dart';
@@ -47,7 +46,7 @@ class SealBar extends StatelessWidget {
           Chip(
             visualDensity: VisualDensity.compact,
             avatar: Icon(icon, size: 16, color: c.accent),
-            label: Text(text(id, name), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.ink))),
+            label: Text(text(id, name), style: GameFonts.ibmPlexSans(fontSize: 12.5, color: c.ink)),
             backgroundColor: c.bg,
             side: BorderSide(color: c.line),
           ),
@@ -61,7 +60,7 @@ class SealBar extends StatelessWidget {
           selected: mine.contains(id),
           avatar: Icon(icon, size: 16, color: mine.contains(id) ? c.accent : c.muted),
           label: Text(text(id, name),
-              style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, fontWeight: mine.contains(id) ? FontWeight.w700 : FontWeight.w400, color: c.ink))),
+              style: GameFonts.ibmPlexSans(fontSize: 12.5, fontWeight: mine.contains(id) ? FontWeight.w700 : FontWeight.w400, color: c.ink)),
           tooltip: tr(mine.contains(id) ? 'Tirar o selo' : 'Marcar o selo'),
           backgroundColor: c.bg,
           selectedColor: c.accent.withValues(alpha: .16),

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Ink;
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/challenge.dart';
 import '../core/daily.dart';
@@ -56,23 +55,90 @@ void _openLevel(BuildContext context, GameController g, Level lv) {
   _play(context, g, () => g.chooseLevel(lv.id!));
 }
 
+/// Como o ListenableBuilder, mas uma tela coberta por outra (o menu embaixo da
+/// bancada) não se reconstrói a cada mudança do jogo: espera voltar a aparecer
+/// e aí se atualiza de uma vez.
+class _WhileVisible extends StatefulWidget {
+  final Listenable listenable;
+  final WidgetBuilder builder;
+  const _WhileVisible({required this.listenable, required this.builder});
+  @override
+  State<_WhileVisible> createState() => _WhileVisibleState();
+}
+
+class _WhileVisibleState extends State<_WhileVisible> {
+  Widget? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.listenable.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_WhileVisible old) {
+    super.didUpdateWidget(old);
+    old.listenable.removeListener(_changed);
+    widget.listenable.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.listenable.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  // o Navigator desliga o TickerMode das telas cobertas e o liga quando elas
+  // voltam; depender dele aqui já pede a reconstrução na volta
+  @override
+  Widget build(BuildContext context) {
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible || _last == null) _last = widget.builder(context);
+    return _last!;
+  }
+}
+
+const _gap = 10.0;
+
+/// Quantas colunas de cartões cabem em [width], e a largura de cada cartão.
+({int cols, double w}) _columns(double width, {double minW = 190, int maxCols = 5}) {
+  final cols = ((width + _gap) / (minW + _gap)).floor().clamp(2, maxCols);
+  return (cols: cols, w: (width - _gap * (cols - 1)) / cols);
+}
+
+/// A mesma grade de [_grid] em linhas soltas, para [_menuList]: só as linhas
+/// perto da tela são montadas.
+List<Widget> _gridRows(double width, List<Widget Function(double)> cards, {double minW = 190, int maxCols = 5}) {
+  final (:cols, :w) = _columns(width, minW: minW, maxCols: maxCols);
+  return [
+    for (var i = 0; i < cards.length; i += cols)
+      Padding(
+        padding: EdgeInsets.only(top: i == 0 ? 0 : _gap),
+        child: Builder(
+          builder: (_) => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: _gap, children: [for (final card in cards.skip(i).take(cols)) card(w)]),
+        ),
+      ),
+  ];
+}
+
 /// Grade que divide a largura em colunas iguais: 2 no celular, até 5 no computador.
 Widget _grid(List<Widget Function(double)> cards, {double minW = 190, int maxCols = 5}) => LayoutBuilder(builder: (context, box) {
-      const gap = 10.0;
-      final cols = ((box.maxWidth + gap) / (minW + gap)).floor().clamp(2, maxCols);
-      final w = (box.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(spacing: gap, runSpacing: gap, children: [for (final card in cards) card(w)]);
+      final (cols: _, :w) = _columns(box.maxWidth, minW: minW, maxCols: maxCols);
+      return Wrap(spacing: _gap, runSpacing: _gap, children: [for (final card in cards) card(w)]);
     });
 
 /// Como [_menuScaffold], mas em lista preguiçosa: só os blocos perto da tela
 /// são montados e desenhados (a tela de fases tem mais de 100 cartões).
-Widget _menuList(Palette c, GameController g, List<Widget> Function(BuildContext context) items) => Scaffold(
+/// Os blocos recebem a largura que têm, para dividir cartões em linhas.
+Widget _menuList(Palette c, GameController g, List<Widget> Function(BuildContext context, double width) items) => Scaffold(
       backgroundColor: c.bg,
       body: Stack(children: [
         Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GraphPaper(c)))),
         SafeArea(
-          child: ListenableBuilder(listenable: Listenable.merge([g, g.account]), builder: (context, _) {
-            final list = items(context);
+          child: LayoutBuilder(builder: (_, box) => _WhileVisible(listenable: Listenable.merge([g, g.account]), builder: (context) {
+            final list = items(context, math.min(1040, box.maxWidth - 32));
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
               itemCount: list.length,
@@ -83,7 +149,7 @@ Widget _menuList(Palette c, GameController g, List<Widget> Function(BuildContext
                 ),
               ),
             );
-          }),
+          })),
         ),
       ]),
     );
@@ -97,9 +163,9 @@ Widget _menuScaffold(Palette c, GameController g, Widget Function(BuildContext c
         // o menu inteiro é uma folha do caderno de laboratório, em papel milimetrado
         Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _GraphPaper(c)))),
         SafeArea(
-          child: ListenableBuilder(
+          child: _WhileVisible(
             listenable: Listenable.merge([g, g.account]),
-            builder: (context, _) => SingleChildScrollView(
+            builder: (context) => SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).size.height < 500 ? 12 : 24, 16, 40),
               child: Center(
                 child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: body(context)),
@@ -173,7 +239,7 @@ class MenuPage extends StatelessWidget {
                       SizedBox(height: 18, child: CustomPaint(painter: _BenchRule(c))),
                       SizedBox(height: low ? 8 : 12),
                       Text(tr('Monte engenhocas com barras, rodas e ímãs e leve a bola até a meta.'),
-                          style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 16, color: c.ink.withValues(alpha: .75)))),
+                          style: GameFonts.ibmPlexSans(fontSize: 16, color: c.ink.withValues(alpha: .75))),
                       SizedBox(height: low ? 10 : 18),
                       // o principal, grande: continuar de onde parou (ou começar, com o tutorial)
                       TB(
@@ -215,7 +281,7 @@ class MenuPage extends StatelessWidget {
                             Expanded(
                               child: Text(
                                   tr('Sem conta você joga as {n} primeiras fases. Entre para liberar todas e guardar o progresso na nuvem.', {'n': kGuestLevels}),
-                                  style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.ink))),
+                                  style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.ink)),
                             ),
                             const SizedBox(width: 8),
                             TB(c: c, small: true, primary: true, label: 'Entrar', onTap: () => showAccountSheet(context, g)),
@@ -232,13 +298,13 @@ class MenuPage extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
                             child: Text('v$kAppVersion',
-                                style: withSymbols(GoogleFonts.ibmPlexMono(
-                                    fontSize: 11.5, color: c.accent, decoration: TextDecoration.underline, decorationColor: c.accent))),
+                                style: GameFonts.ibmPlexMono(
+                                    fontSize: 11.5, color: c.accent, decoration: TextDecoration.underline, decorationColor: c.accent)),
                           ),
                         ),
-                        Text(versionLabel.substring('v$kAppVersion'.length), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                        Text(versionLabel.substring('v$kAppVersion'.length), style: GameFonts.ibmPlexMono(fontSize: 11.5, color: c.muted)),
                       ]),
-                      Text('© 2026 Aftershock Studios', textAlign: TextAlign.center, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
+                      Text('© 2026 Aftershock Studios', textAlign: TextAlign.center, style: GameFonts.ibmPlexMono(fontSize: 11, color: c.muted)),
       ]);
     });
   }
@@ -247,7 +313,7 @@ class MenuPage extends StatelessWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: c.paper,
-          title: Text(tr('Como jogar'), style: withSymbols(GoogleFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink))),
+          title: Text(tr('Como jogar'), style: GameFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink)),
           content: SingleChildScrollView(child: HowToPlay(c: c)),
           actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(tr('Fechar')))],
         ),
@@ -292,8 +358,8 @@ class _LevelsPageState extends State<LevelsPage> {
   @override
   Widget build(BuildContext context) {
     final c = Palette.of(context);
-    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
-    return _menuList(c, g, (context) {
+    final ink = Ink(g, c, mono: GameFonts.ibmPlexMono().fontFamily!, display: GameFonts.chakraPetch().fontFamily!);
+    return _menuList(c, g, (context, _) {
       final pr = g.progress;
       var shown = 0; // as fases próprias ficam na Oficina
       final chapters = <Widget>[];
@@ -322,7 +388,7 @@ class _LevelsPageState extends State<LevelsPage> {
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 4),
-          Text(tr('Fases'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink))),
+          Text(tr('Fases'), style: GameFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)),
         ]),
         const SizedBox(height: 12),
         _SearchFilters<_LevelFilter>(
@@ -341,7 +407,7 @@ class _LevelsPageState extends State<LevelsPage> {
         ),
         const SizedBox(height: 22),
         ...chapters,
-        if (shown == 0) Text(tr('Nenhuma fase encontrada.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.muted))),
+        if (shown == 0) Text(tr('Nenhuma fase encontrada.'), style: GameFonts.ibmPlexSans(fontSize: 14.5, color: c.muted)),
       ];
     });
   }
@@ -357,10 +423,10 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = g.today, base = g.dailyLevel, localId = dailyLocalId(day);
-    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+    final ink = Ink(g, c, mono: GameFonts.ibmPlexMono().fontFamily!, display: GameFonts.chakraPetch().fontFamily!);
     final done = g.progress.isDone(localId);
     final rec = g.progress.recordOf(localId);
-    final small = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+    final small = GameFonts.ibmPlexSans(fontSize: 13, color: c.muted);
     final date = '${day.substring(8, 10)}/${day.substring(5, 7)}';
     final online = g.account?.enabled ?? false;
     void ranking() => showRanking(context, g, rankKey: dailyKey(day), base: base, localId: localId, title: tr('Desafio do dia: {lv}', {'lv': tr(base.name)}));
@@ -373,8 +439,8 @@ class _DailyCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('DESAFIO DO DIA · {d}', {'d': date}), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, letterSpacing: 1, color: c.cw))),
-              Text(tr(base.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 19, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(tr('DESAFIO DO DIA · {d}', {'d': date}), style: GameFonts.ibmPlexMono(fontSize: 11.5, letterSpacing: 1, color: c.cw)),
+              Text(tr(base.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: GameFonts.chakraPetch(fontSize: 19, fontWeight: FontWeight.w700, color: c.ink)),
               Text(
                 done
                     ? tr('Vencido hoje: {t} s.', {'t': fmt(((rec['t'] as num?) ?? 0).toDouble())})
@@ -408,7 +474,7 @@ class _HomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.muted));
+    final style = GameFonts.ibmPlexSans(fontSize: 12.5, color: c.muted);
     return SizedBox(
         width: width,
         child: Material(
@@ -422,7 +488,7 @@ class _HomeCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(icon, color: c.accent, size: 26),
                 const SizedBox(height: 8),
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
                 const SizedBox(height: 2),
                 // duas linhas sempre reservadas: todos os cartões têm a mesma altura
                 Stack(children: [
@@ -501,7 +567,7 @@ class _LevelCard extends StatelessWidget {
                       borderRadius: const BorderRadius.only(bottomRight: Radius.circular(8)),
                     ),
                     child: Text(number!.toString().padLeft(2, '0'),
-                        style: withSymbols(GoogleFonts.chakraPetch(fontSize: 15, height: 1.1, fontWeight: FontWeight.w700, color: c.paper))),
+                        style: GameFonts.chakraPetch(fontSize: 15, height: 1.1, fontWeight: FontWeight.w700, color: c.paper)),
                   ),
                 ),
               if (pr.isNew(id))
@@ -511,7 +577,7 @@ class _LevelCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(8, 3, 7, 3),
                     decoration: BoxDecoration(color: c.zone, borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(8))),
-                    child: Text(tr('NOVA'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 12, height: 1.1, fontWeight: FontWeight.w700, color: c.paper))),
+                    child: Text(tr('NOVA'), style: GameFonts.chakraPetch(fontSize: 12, height: 1.1, fontWeight: FontWeight.w700, color: c.paper)),
                   ),
                 ),
               if (done)
@@ -528,7 +594,7 @@ class _LevelCard extends StatelessWidget {
                 Text(tr(lv.name),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: open ? c.ink : c.muted))),
+                    style: GameFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: open ? c.ink : c.muted)),
                 const SizedBox(height: 4),
                 Row(children: [
                   for (final on in medals) Icon(on ? Icons.star : Icons.star_border, size: 17, color: on ? c.medal : c.muted),
@@ -539,7 +605,7 @@ class _LevelCard extends StatelessWidget {
                       message: tr('Desafios extras ganhos'),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.verified, size: 15, color: c.zone),
-                        Text('${pr.badgesOf(id).length}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.zoneText))),
+                        Text('${pr.badgesOf(id).length}', style: GameFonts.ibmPlexMono(fontSize: 11, color: c.zoneText)),
                       ]),
                     ),
                   ],
@@ -549,7 +615,7 @@ class _LevelCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: current ? c.ink : c.muted))),
+                        style: GameFonts.ibmPlexMono(fontSize: 11, color: current ? c.ink : c.muted)),
                   ),
                 ]),
               ]),
@@ -574,7 +640,7 @@ class _Stamp extends StatelessWidget {
           border: Border.all(color: c.zone, width: 2),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(text, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: c.zoneText))),
+        child: Text(text, style: GameFonts.chakraPetch(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: c.zoneText)),
       );
 }
 
@@ -607,16 +673,16 @@ class _Sheet extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (number != null)
-                Text(tr('CAPÍTULO {n}', {'n': number}), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1.2, color: c.muted))),
-              Text(title, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, height: 1.1, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(tr('CAPÍTULO {n}', {'n': number}), style: GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1.2, color: c.muted)),
+              Text(title, style: GameFonts.chakraPetch(fontSize: 22, height: 1.1, fontWeight: FontWeight.w700, color: c.ink)),
               const SizedBox(height: 2),
-              Text(sub, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+              Text(sub, style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted)),
             ]),
           ),
           if (count > 0) ...[
             const SizedBox(width: 10),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('$done/$count', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: done == count ? c.zone : c.ink))),
+              Text('$done/$count', style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: done == count ? c.zone : c.ink)),
               const SizedBox(height: 4),
               SizedBox(width: 74, height: 12, child: CustomPaint(painter: _RodGauge(c, done / count))),
             ]),
@@ -646,8 +712,8 @@ class _ProgressCard extends StatelessWidget {
       parts.add(kBuiltin.skip(first).take(n).where((l) => pr.isDone(l.id!)).length / n);
       first += n;
     }
-    TextStyle big(Color col) => withSymbols(GoogleFonts.chakraPetch(fontSize: 24, height: 1, fontWeight: FontWeight.w700, color: col));
-    final small = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted));
+    TextStyle big(Color col) => GameFonts.chakraPetch(fontSize: 24, height: 1, fontWeight: FontWeight.w700, color: col);
+    final small = GameFonts.ibmPlexMono(fontSize: 11.5, color: c.muted);
     return CustomPaint(
       foregroundPainter: _Tape(c),
       child: Container(
@@ -662,7 +728,7 @@ class _ProgressCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('FICHA DE PROGRESSO'), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1.2, color: c.muted))),
+                  Text(tr('FICHA DE PROGRESSO'), style: GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1.2, color: c.muted)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 22, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
                     Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -772,7 +838,7 @@ class _ChapterWheel extends CustomPainter {
     canvas.drawCircle(o, r * .52, Paint()..color = c.paper);
     canvas.drawCircle(o, r * .52, ink..strokeWidth = 1.5);
     final tp = TextPainter(
-      text: TextSpan(text: n == null ? '★' : '$n', style: withSymbols(GoogleFonts.chakraPetch(fontSize: r * .7, fontWeight: FontWeight.w700, color: c.ink))),
+      text: TextSpan(text: n == null ? '★' : '$n', style: GameFonts.chakraPetch(fontSize: r * .7, fontWeight: FontWeight.w700, color: c.ink)),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, o - Offset(tp.width / 2, tp.height / 2));

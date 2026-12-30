@@ -2,7 +2,6 @@
 // na função "metricas"). Texto só em português: ninguém mais vê esta tela.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/levels.dart';
 import '../game/account.dart';
@@ -10,6 +9,7 @@ import '../game/controller.dart';
 import '../game/palette.dart';
 import '../net/backend.dart';
 import 'menu_page.dart' show openLevelByCode, openProfile;
+import 'widgets.dart';
 
 class MetricsPage extends StatefulWidget {
   final GameController g;
@@ -46,7 +46,7 @@ class _MetricsPageState extends State<MetricsPage> {
   @override
   Widget build(BuildContext context) {
     final c = Palette.of(context);
-    final h2 = withSymbols(GoogleFonts.chakraPetch(fontSize: 19, fontWeight: FontWeight.w700, color: c.ink));
+    final h2 = GameFonts.chakraPetch(fontSize: 19, fontWeight: FontWeight.w700, color: c.ink);
     final d = _data;
     return Scaffold(
       backgroundColor: c.bg,
@@ -60,7 +60,7 @@ class _MetricsPageState extends State<MetricsPage> {
                 Row(children: [
                   IconButton(tooltip: 'Voltar', icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
                   const SizedBox(width: 4),
-                  Expanded(child: Text('Métricas', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)))),
+                  Expanded(child: Text('Métricas', style: GameFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink))),
                   IconButton(tooltip: 'Atualizar', icon: Icon(Icons.refresh, color: c.muted), onPressed: _loading ? null : _load),
                 ]),
                 Text('Só você vê esta tela. Dados anônimos dos últimos dias, de quem deixou as estatísticas ligadas.', style: _sub(c)),
@@ -86,7 +86,7 @@ class _MetricsPageState extends State<MetricsPage> {
                 _Reports(g: widget.g, c: c),
                 const SizedBox(height: 22),
                 if (_loading) const LinearProgressIndicator(),
-                if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+                if (_error != null) Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
                 if (d != null) ...[
                   const SizedBox(height: 6),
                   Wrap(spacing: 10, runSpacing: 10, children: [
@@ -132,7 +132,7 @@ class _MetricsPageState extends State<MetricsPage> {
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final e in (Map<String, dynamic>.from(d['eventos'] as Map? ?? {}).entries.toList()..sort((a, b) => _int(b.value).compareTo(_int(a.value)))))
-                      Chip(label: Text('${e.key}: ${e.value}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink)))),
+                      Chip(label: Text('${e.key}: ${e.value}', style: GameFonts.ibmPlexMono(fontSize: 12.5, color: c.ink))),
                   ]),
                   const SizedBox(height: 22),
                   Text('Erros', style: h2),
@@ -148,7 +148,7 @@ class _MetricsPageState extends State<MetricsPage> {
   }
 }
 
-TextStyle _sub(Palette c) => withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+TextStyle _sub(Palette c) => GameFonts.ibmPlexSans(fontSize: 13, color: c.muted);
 List<Map<String, dynamic>> _list(dynamic v) => v is List ? [for (final e in v) if (e is Map) Map<String, dynamic>.from(e)] : [];
 int _int(dynamic v) => v is num ? v.toInt() : 0;
 
@@ -221,10 +221,9 @@ class _ReportsState extends State<_Reports> {
 
   /// Troca o apelido de quem foi denunciado (ou de quem criou a fase); o código fica.
   Future<void> _rename(Report r) async {
-    final ctl = TextEditingController(text: 'Jogador');
     final nick = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (_) => WithText(text: 'Jogador', builder: (ctx, ctl) => AlertDialog(
         title: Text('Trocar o apelido "${r.ownerNick}"'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('O código depois do # continua o mesmo. A pessoa recebe um aviso e pode escolher outro apelido depois.'),
@@ -235,9 +234,8 @@ class _ReportsState extends State<_Reports> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Trocar')),
         ],
-      ),
+      )),
     );
-    ctl.dispose();
     if (nick == null) return;
     await _done(await widget.g.account?.moderateNickname(r.ownerId, nick));
   }
@@ -245,10 +243,10 @@ class _ReportsState extends State<_Reports> {
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
-    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink));
+    final text = GameFonts.ibmPlexSans(fontSize: 14, color: c.ink);
     if (_loading) return const LinearProgressIndicator();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+      if (_error != null) Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
       if (_list.isEmpty && _error == null) Text('Nenhuma denúncia.', style: _sub(c)),
       for (final r in _list)
         Container(
@@ -297,9 +295,9 @@ class _Stat extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label.toUpperCase(), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1, color: c.muted))),
-          Text('${_int(value)}', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 30, fontWeight: FontWeight.w700, color: c.ink))),
-          Text(hint, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 11.5, color: c.muted))),
+          Text(label.toUpperCase(), style: GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1, color: c.muted)),
+          Text('${_int(value)}', style: GameFonts.chakraPetch(fontSize: 30, fontWeight: FontWeight.w700, color: c.ink)),
+          Text(hint, style: GameFonts.ibmPlexSans(fontSize: 11.5, color: c.muted)),
         ]),
       );
 }
@@ -318,7 +316,7 @@ class _DayList extends StatelessWidget {
     final acc = {for (final r in accounts) r['dia'] as String? ?? '': _int(r['contas'])};
     final days = {...dev.keys, ...acc.keys}.where((d) => d.length >= 10).toList()..sort((a, b) => b.compareTo(a));
     if (days.isEmpty) return const SizedBox.shrink();
-    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: c.ink));
+    final mono = GameFonts.ibmPlexMono(fontSize: 13, color: c.ink);
     return Material(
       color: c.paper,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: c.line)),
@@ -393,12 +391,12 @@ class _PlayersSheetState extends State<_PlayersSheet> {
     final emails = [for (final p in _list) if ((p['email'] as String? ?? '').isNotEmpty) p['email'] as String];
     return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
       Text('Quem jogou com a conta em ${_DailyBars._day(widget.day)}',
-          style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+          style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
       Text('Contas que abriram o jogo, entraram, sincronizaram o progresso ou mandaram soluções neste dia (horário de Brasília). Dias antes de 29/12 podem estar incompletos.',
           style: _sub(c)),
       const SizedBox(height: 8),
       if (_loading) const LinearProgressIndicator(),
-      if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+      if (_error != null) Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
       if (!_loading && _error == null && _list.isEmpty) Text('Nenhuma conta neste dia.', style: _sub(c)),
       if (emails.isNotEmpty)
         Align(
@@ -422,7 +420,7 @@ class _PlayersSheetState extends State<_PlayersSheet> {
               Expanded(
                 child: Text(
                     (p['apelido'] as String? ?? '').isEmpty ? '(sem apelido)' : '${p['apelido']}#${p['codigo']}',
-                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink))),
+                    style: GameFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink)),
               ),
               if ((p['codigo'] as String? ?? '').isNotEmpty)
                 IconButton(
@@ -434,8 +432,8 @@ class _PlayersSheetState extends State<_PlayersSheet> {
                   },
                 ),
             ]),
-            SelectableText(p['email'] as String? ?? '', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: c.ink))),
-            if ((p['nome'] as String? ?? '').isNotEmpty) Text(p['nome'] as String, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.ink))),
+            SelectableText(p['email'] as String? ?? '', style: GameFonts.ibmPlexMono(fontSize: 13, color: c.ink)),
+            if ((p['nome'] as String? ?? '').isNotEmpty) Text(p['nome'] as String, style: GameFonts.ibmPlexSans(fontSize: 13, color: c.ink)),
             const SizedBox(height: 4),
             Text(
                 'Entrou com ${(p['entrada'] as String? ?? '').isEmpty ? '?' : p['entrada']} · conta criada ${_when(p['criada'])} · '
@@ -459,7 +457,7 @@ class _DailyBars extends StatelessWidget {
   Widget build(BuildContext context) {
     if (rows.isEmpty) return Text('Ainda sem dados neste período.', style: _sub(c));
     final top = rows.map((r) => _int(r['aparelhos'])).fold(1, (a, b) => a > b ? a : b);
-    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted));
+    final mono = GameFonts.ibmPlexMono(fontSize: 11, color: c.muted);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
@@ -507,20 +505,20 @@ class _LevelTable extends StatelessWidget {
   Widget build(BuildContext context) {
     if (rows.isEmpty) return Text('Ainda sem dados neste período.', style: _sub(c));
     int order(String? id) {
-      final i = kBuiltin.indexWhere((l) => l.id == id);
+      final i = builtinIndex(id);
       return i < 0 ? 100000 : i;
     }
 
     String name(String? id) {
-      final i = kBuiltin.indexWhere((l) => l.id == id);
+      final i = builtinIndex(id);
       if (i >= 0) return '${(i + 1).toString().padLeft(2, '0')} ${kBuiltin[i].name}';
       if (id != null && id.startsWith('p')) return 'Comunidade';
       return 'Fase própria';
     }
 
     final sorted = [...rows]..sort((a, b) => order(a['fase'] as String?).compareTo(order(b['fase'] as String?)));
-    final head = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: .5, color: c.muted));
-    final cell = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+    final head = GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: .5, color: c.muted);
+    final cell = GameFonts.ibmPlexMono(fontSize: 12.5, color: c.ink);
     Widget num(String s, TextStyle st) => SizedBox(width: 62, child: Text(s, textAlign: TextAlign.end, style: st));
     return Container(
       decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
@@ -566,7 +564,7 @@ class _Tutorial extends StatelessWidget {
   Widget build(BuildContext context) {
     if (rows.isEmpty) return Text('Ainda sem dados neste período.', style: _sub(c));
     final top = rows.map((r) => _int(r['aparelhos'])).fold(1, (a, b) => a > b ? a : b);
-    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+    final mono = GameFonts.ibmPlexMono(fontSize: 12.5, color: c.ink);
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
@@ -614,7 +612,7 @@ class _Errors extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: c.paper, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SelectableText(r['msg'] as String? ?? '', maxLines: 4, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12, color: c.ink))),
+            SelectableText(r['msg'] as String? ?? '', maxLines: 4, style: GameFonts.ibmPlexMono(fontSize: 12, color: c.ink)),
             const SizedBox(height: 4),
             Text(
                 '${_int(r['vezes'])} vezes · ${_int(r['aparelhos'])} aparelhos · versão ${r['versao'] ?? '?'} · último ${(r['ultimo'] as String? ?? '').replaceFirst('T', ' ').split('.').first}',
@@ -627,14 +625,14 @@ class _Errors extends StatelessWidget {
 
 /// Nome de uma fase do jogo com o número ("08 Basquete").
 String _builtinName(String? id) {
-  final i = kBuiltin.indexWhere((l) => l.id == id);
+  final i = builtinIndex(id);
   return i < 0 ? (id ?? '?') : '${(i + 1).toString().padLeft(2, '0')} ${kBuiltin[i].name}';
 }
 
 /// Tabela simples com cabeçalho e colunas de números à direita.
 Widget _table(Palette c, List<String> heads, List<List<String>> rows, {double first = 220}) {
-  final head = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: .5, color: c.muted));
-  final cell = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+  final head = GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: .5, color: c.muted);
+  final cell = GameFonts.ibmPlexMono(fontSize: 12.5, color: c.ink);
   Widget col(int i, String s, TextStyle st) => i == 0
       ? SizedBox(width: first, child: Text(s, overflow: TextOverflow.ellipsis, style: st))
       : SizedBox(width: 84, child: Text(s, textAlign: TextAlign.end, style: st));

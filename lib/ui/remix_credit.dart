@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../core/model.dart';
@@ -16,17 +15,15 @@ class RemixCredit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+    final text = GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted);
     Widget link(String s, VoidCallback? onTap) {
-      final style = withSymbols(
-        GoogleFonts.ibmPlexSans(
+      final style = GameFonts.ibmPlexSans(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
           color: onTap == null ? c.ink : c.accent,
           decoration: onTap == null ? null : TextDecoration.underline,
           decorationColor: c.accent,
-        ),
-      );
+        );
       final t = Text(s, style: style);
       return onTap == null
           ? t

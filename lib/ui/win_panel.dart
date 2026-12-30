@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../game/controller.dart';
@@ -68,12 +67,12 @@ class WinPanel extends StatelessWidget {
           child: Row(children: [
             Icon(have ? Icons.star : Icons.star_border, size: 18, color: have ? c.medal : c.muted),
             const SizedBox(width: 8),
-            SizedBox(width: 64, child: Text(tr(name), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink)))),
-            Text('${unit == '\$' ? '\$' : ''}${f(got)}${unit == 's' ? ' s' : ''}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: c.ink))),
+            SizedBox(width: 64, child: Text(tr(name), style: GameFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+            Text('${unit == '\$' ? '\$' : ''}${f(got)}${unit == 's' ? ' s' : ''}', style: GameFonts.ibmPlexMono(fontSize: 13, color: c.ink)),
             const SizedBox(width: 8),
             Expanded(
               // no painel estreito (celular deitado) quebra a linha em vez de cortar o número
-              child: Text(detail, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12, color: ok ? c.zone : c.goal))),
+              child: Text(detail, style: GameFonts.ibmPlexMono(fontSize: 12, color: ok ? c.zone : c.goal)),
             ),
           ]),
         ));
@@ -91,8 +90,8 @@ class WinPanel extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr(i.replay ? 'Replay concluído' : 'Fase concluída!'),
-                style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.goalText))),
-            Text('${fmt(i.t)} s · ${trN(i.n, '1 peça', '{n} peças')} · \$${i.c}', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.muted))),
+                style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.goalText)),
+            Text('${fmt(i.t)} s · ${trN(i.n, '1 peça', '{n} peças')} · \$${i.c}', style: GameFonts.ibmPlexMono(fontSize: 12.5, color: c.muted)),
           ]),
         ),
       ]),
@@ -107,7 +106,7 @@ class WinPanel extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 avatar: Icon(Icons.verified_outlined, size: 16, color: c.zone),
                 label: Text(i.freshBadges.contains(b.$1) ? tr('{c} · novo!', {'c': tr(b.$2)}) : tr(b.$2),
-                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.ink))),
+                    style: GameFonts.ibmPlexSans(fontSize: 12.5, color: c.ink)),
                 backgroundColor: c.bg,
                 side: BorderSide(color: c.line),
               ),
@@ -117,7 +116,7 @@ class WinPanel extends StatelessWidget {
         Row(children: [
           Icon(Icons.lock_open, size: 18, color: c.zone),
           const SizedBox(width: 6),
-          Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zoneText))),
+          Text(tr('Fase liberada: {lv}', {'lv': tr(i.unlocked!)}), style: GameFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.zoneText)),
         ]),
       if (!i.replay && !g.watching && !g.testing && g.activeChallenge != null) _challengePanel(i),
       if (_choice(i) case final ch?) _choicePanel(ch),
@@ -157,12 +156,12 @@ class WinPanel extends StatelessWidget {
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.accent, width: 1.5)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(tr('Para continuar jogando, entre na sua conta'),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink))),
+            style: GameFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w700, color: c.ink)),
         const SizedBox(height: 2),
         Text(
             tr('Sem conta, o jogo vai até a fase {n}. Com a conta (é grátis), você joga todas as fases, a partir de "{lv}", e o seu progresso vai junto.',
                 {'n': kGuestLevels, 'lv': n == null ? '' : tr(n.name)}),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+            style: GameFonts.ibmPlexSans(fontSize: 13, color: c.muted)),
         const SizedBox(height: 8),
         TB(c: c, primary: true, icon: Icons.login, label: 'Entrar na conta', onTap: onSignIn),
       ]),
@@ -198,7 +197,7 @@ class WinPanel extends StatelessWidget {
     final won = i.t < ch.t;
     final who = ch.by.isEmpty ? tr('quem desafiou') : ch.by;
     final signedIn = g.account?.signedIn == true;
-    final txt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
+    final txt = GameFonts.ibmPlexSans(fontSize: 13, color: c.muted);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: won ? c.zone : c.line, width: won ? 1.5 : 1)),
@@ -211,7 +210,7 @@ class WinPanel extends StatelessWidget {
                 won
                     ? tr('Você bateu o tempo de {p}: {t} s contra {m} s!', {'p': who, 't': fmt(i.t), 'm': fmt(ch.t)})
                     : tr('Faltou {d} s para bater o tempo de {p} ({m} s).', {'d': fmt(i.t - ch.t), 'p': who, 'm': fmt(ch.t)}),
-                style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w700, color: won ? c.zoneText : c.ink))),
+                style: GameFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w700, color: won ? c.zoneText : c.ink)),
           ),
         ]),
         if (won && ch.by.isNotEmpty) ...[
@@ -244,7 +243,7 @@ class WinPanel extends StatelessWidget {
   /// mostra os números dela e deixa trocar mesmo assim.
   Widget _choicePanel(SolutionChoice ch) {
     final cur = ch.current;
-    final txt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.ink));
+    final txt = GameFonts.ibmPlexSans(fontSize: 13, color: c.ink);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.line)),

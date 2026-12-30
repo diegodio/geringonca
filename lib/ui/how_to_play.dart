@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../game/palette.dart';
@@ -27,9 +26,9 @@ class HowToPlay extends StatelessWidget {
           SizedBox(
             width: 300,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr(h), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 17, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(tr(h), style: GameFonts.chakraPetch(fontSize: 17, fontWeight: FontWeight.w700, color: c.ink)),
               const SizedBox(height: 6),
-              Text(tr(p), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink, height: 1.5))),
+              Text(tr(p), style: GameFonts.ibmPlexSans(fontSize: 14, color: c.ink, height: 1.5)),
             ]),
           ),
       ]);

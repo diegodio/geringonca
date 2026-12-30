@@ -1,13 +1,12 @@
 // Componentes visuais compartilhados: botões, amostras de cor e cartões.
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../game/palette.dart';
 
 /// Rótulo pequeno em caixa alta.
 Widget label(Palette c, String s) =>
-    Text(tr(s).toUpperCase(), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1, color: c.muted)));
+    Text(tr(s).toUpperCase(), style: GameFonts.ibmPlexMono(fontSize: 11, letterSpacing: 1, color: c.muted));
 
 /// Amostras de cor das peças.
 class Sw extends StatelessWidget {
@@ -31,9 +30,33 @@ class Sw extends StatelessWidget {
           border: border != null ? Border.all(color: border!, width: 1.5) : null,
         ),
         child: letter != null
-            ? Text(letter!, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 9, height: 1, fontWeight: FontWeight.w700, color: Colors.white)))
+            ? Text(letter!, style: GameFonts.ibmPlexMono(fontSize: 9, height: 1, fontWeight: FontWeight.w700, color: Colors.white))
             : null,
       );
+}
+
+/// Dá um campo de texto a uma folha ou janela e o descarta só quando ela some de
+/// vez: descartar ao fechar é cedo demais, porque o campo ainda aparece na
+/// animação de saída.
+class WithText extends StatefulWidget {
+  final String text;
+  final Widget Function(BuildContext context, TextEditingController ctl) builder;
+  const WithText({super.key, this.text = '', required this.builder});
+  @override
+  State<WithText> createState() => _WithTextState();
+}
+
+class _WithTextState extends State<WithText> {
+  late final _ctl = TextEditingController(text: widget.text);
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _ctl);
 }
 
 /// Botão com texto. [primary] é o botão principal (escuro); [running] o deixa vermelho.
@@ -66,8 +89,8 @@ class TB extends StatelessWidget {
     final fg = primary ? (running ? Colors.white : c.paper) : c.ink;
     final bd = primary ? bg : (pressed ? c.ink : c.line);
     final style = primary
-        ? withSymbols(GoogleFonts.chakraPetch(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: .6, color: fg))
-        : withSymbols(GoogleFonts.ibmPlexSans(fontSize: small ? 13 : 14, fontWeight: FontWeight.w500, color: fg));
+        ? GameFonts.chakraPetch(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: .6, color: fg)
+        : GameFonts.ibmPlexSans(fontSize: small ? 13 : 14, fontWeight: FontWeight.w500, color: fg);
     Widget btn = Opacity(
       opacity: onTap == null ? .4 : 1,
       child: Material(
@@ -86,10 +109,10 @@ class TB extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
                 if (leading != null) ...[leading!, const SizedBox(width: 8)],
-                Text(primary ? tr(label).toUpperCase() : tr(label), style: style),
+                Flexible(child: Text(primary ? tr(label).toUpperCase() : tr(label), style: style)), // letra grande: quebra em vez de estourar
                 if (cost != null) ...[
                   const SizedBox(width: 6),
-                  Text(cost!, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                  Text(cost!, style: GameFonts.ibmPlexMono(fontSize: 11.5, color: c.muted)),
                 ],
               ]),
             ),
@@ -198,8 +221,8 @@ class PieceChip extends StatelessWidget {
                   Text(tr(name),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, height: 1.15, fontWeight: FontWeight.w600, color: selected ? c.paper : c.ink))),
-                  Text(cost, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 10, height: 1.15, color: selected ? c.paper.withValues(alpha: .75) : c.muted))),
+                      style: GameFonts.ibmPlexSans(fontSize: 12.5, height: 1.15, fontWeight: FontWeight.w600, color: selected ? c.paper : c.ink)),
+                  Text(cost, style: GameFonts.ibmPlexMono(fontSize: 10, height: 1.15, color: selected ? c.paper.withValues(alpha: .75) : c.muted)),
                 ]),
               ),
             ]),
@@ -223,8 +246,8 @@ class PieceChip extends StatelessWidget {
                 SizedBox(height: 18, child: Center(child: swatch)),
                 const SizedBox(height: 3),
                 Text(tr(name),
-                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, height: 1.15, fontWeight: FontWeight.w600, color: selected ? c.paper : c.ink))),
-                Text(cost, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 10.5, height: 1.15, color: selected ? c.paper.withValues(alpha: .75) : c.muted))),
+                    style: GameFonts.ibmPlexSans(fontSize: 12.5, height: 1.15, fontWeight: FontWeight.w600, color: selected ? c.paper : c.ink)),
+                Text(cost, style: GameFonts.ibmPlexMono(fontSize: 10.5, height: 1.15, color: selected ? c.paper.withValues(alpha: .75) : c.muted)),
               ]),
             ),
           ),
@@ -272,7 +295,7 @@ class MedalChip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(on ? Icons.star : Icons.star_border, size: 15, color: on ? c.medalInk : c.muted),
           const SizedBox(width: 5),
-          Flexible(child: Text(text, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12, color: on ? c.medalInk : c.muted)))),
+          Flexible(child: Text(text, style: GameFonts.ibmPlexMono(fontSize: 12, color: on ? c.medalInk : c.muted))),
         ]),
       );
 }
