@@ -452,6 +452,8 @@ const kEn = <String, String>{
       'Closed: nothing gets out here. Tap to open',
   'Aberto: a bola pode sair por aqui. Toque para fechar':
       'Open: the ball can get out here. Tap to close',
+  'Textos: a dica da fase Centenário e o subtítulo do capítulo Grandes obras não dizem mais que são o fim do jogo.':
+      'Texts: the hint for the Centennial level and the subtitle of the Great works chapter no longer say they are the end of the game.',
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',
@@ -549,10 +551,10 @@ const kEn = <String, String>{
       'Engine brake',
   'Uma ladeira comprida e, no fim, a meta dentro do vão. Rápido demais, a bola pula por cima.':
       'A long slope and, at the end, the goal inside the gap. Too fast, and the ball jumps right over it.',
-  'A última: gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!':
-      'The last one: seesaw, lift and the door with the button way back, with a loose ball. Congratulations on making it this far!',
-  'Tudo junto, até a última fase':
-      'Everything together, up to the last level',
+  'Gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!':
+      'Seesaw, lift and the door with the button way back, with a loose ball. Congratulations on making it this far!',
+  'Tudo junto, em obras maiores':
+      'Everything together, on a bigger scale',
   'Fase nova no capítulo Truques: Freio motor, uma ladeira em que a bola precisa cair dentro do vão. O jogo agora tem 101 fases.':
       'New level in the Tricks chapter: Engine brake, a slope where the ball has to drop into the gap. The game now has 101 levels.',
   'Muralha':
