@@ -45,12 +45,11 @@ void _sound(Sfx s, double amount, double volume) {
 
 void _vibe(Sfx s) {
   final Future<void> Function() f = switch (s) {
-    Sfx.tap || Sfx.undo => HapticFeedback.selectionClick,
+    Sfx.tap || Sfx.undo || Sfx.bump => HapticFeedback.selectionClick,
     Sfx.place || Sfx.remove || Sfx.stop => HapticFeedback.lightImpact,
     Sfx.start => HapticFeedback.mediumImpact,
     Sfx.error => HapticFeedback.heavyImpact,
     Sfx.win || Sfx.medal => HapticFeedback.vibrate,
-    Sfx.bump => HapticFeedback.selectionClick,
   };
   f().catchError((_) {});
 }

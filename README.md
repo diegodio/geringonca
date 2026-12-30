@@ -48,7 +48,14 @@ Precisa do Flutter 3.38 ou mais novo. No Android também do NDK, e no iOS do Xco
 flutter pub get
 flutter run            # celular ou emulador conectado
 flutter run -d chrome  # web (o Box2D roda em WebAssembly)
-flutter test           # testes da física e dos códigos
+flutter test           # todos os testes
+```
+
+Os testes cobrem todas as linhas de `lib/` que o Flutter consegue medir. Para conferir:
+
+```sh
+flutter test --coverage && python3 tool/cobertura.py  # lista as linhas sem teste
+flutter test --platform chrome test/navegador         # o que só existe no navegador
 ```
 
 ## Organização

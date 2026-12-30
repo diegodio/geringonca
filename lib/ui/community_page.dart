@@ -1161,9 +1161,12 @@ class _NoticesSheet extends StatelessWidget {
                 const SizedBox(height: 10),
                 if (rows.isEmpty) Text(tr('Nenhum aviso por enquanto.'), style: muted),
                 for (final r in rows)
-                  Container(
+                  Card(
+                    // Material, e não só uma caixa: sem ele o toque no aviso não aparece
                     margin: const EdgeInsets.only(top: 6),
-                    decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(6), border: Border.all(color: r.fresh ? r.color : c.line)),
+                    elevation: 0,
+                    color: c.bg,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: r.fresh ? r.color : c.line)),
                     child: ListTile(
                       dense: true,
                       leading: Icon(r.icon, color: r.color),

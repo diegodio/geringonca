@@ -15,6 +15,7 @@ void _frames(GameController g, double seconds) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async => initializeForge2D());
 
   test('vitória: som, confete na bola e mesmo tempo de sempre', () {

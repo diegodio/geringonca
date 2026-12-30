@@ -19,7 +19,13 @@ import 'net/telemetry.dart';
 import 'ui/account_sheet.dart';
 import 'ui/platform/link.dart';
 
-Future<void> main() async {
+Future<void> main() => openGame();
+
+Future<Backend> connectServer() => SupabaseBackend.start(redirectTo: pageUrl());
+
+/// Abre o jogo. [connect] liga ao servidor; só existe quando a publicação traz
+/// o endereço e a chave dele.
+Future<void> openGame({Future<Backend> Function()? connect = kBackendConfigured ? connectServer : null}) async {
   WidgetsFlutterBinding.ensureInitialized();
   // as fontes vêm de assets/fonts; sem buscar no Google ao abrir
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -38,9 +44,9 @@ Future<void> main() async {
   final g = GameController(store)..fxOut = playFx;
   // conta: só quando a publicação traz o endereço e a chave do Supabase
   Backend? backend;
-  if (kBackendConfigured) {
+  if (connect != null) {
     try {
-      backend = await SupabaseBackend.start(redirectTo: pageUrl());
+      backend = await connect();
     } catch (_) {
       backend = null; // sem servidor: o jogo segue só no aparelho
     }

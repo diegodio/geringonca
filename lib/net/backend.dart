@@ -11,7 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const kSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
 // chave pública do projeto ("publishable", sb_publishable_...; a antiga "anon" também serve)
 const kSupabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-bool get kBackendConfigured => kSupabaseUrl.isNotEmpty && kSupabaseKey.isNotEmpty;
+const bool kBackendConfigured = kSupabaseUrl != '' && kSupabaseKey != '';
 
 /// Quem está conectado.
 class AccountUser {

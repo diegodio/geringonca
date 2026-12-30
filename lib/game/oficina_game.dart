@@ -10,6 +10,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart' show Body;
 
@@ -445,6 +446,10 @@ class _InputLayer extends PositionComponent with TapCallbacks, DragCallbacks, Sc
 
   final Map<int, Vector2> _taps = {}; // toques em andamento: id -> onde começaram
   final Map<int, int> _dragToTap = {}; // id do arraste -> id do toque
+  /// Onde está o dedo de cada arraste: o início mais a soma dos movimentos. A
+  /// posição que o Flame entrega em cada movimento não serve: a "final" conta o
+  /// último movimento duas vezes, e a peça ficava um passo à frente do dedo.
+  final Map<int, Vector2> _dragAt = {};
   final Map<int, int> _orphans = {}; // toque cancelado ainda sem arraste: id -> quadros de espera
 
   static Pt _pt(Vector2 v) => Pt(v.x, v.y);
@@ -488,19 +493,22 @@ class _InputLayer extends PositionComponent with TapCallbacks, DragCallbacks, Sc
     }
     _orphans.remove(best);
     _dragToTap[e.pointerId] = best;
+    _dragAt[e.pointerId] = e.localPosition.clone();
   }
 
   @override
   void onDragUpdate(DragUpdateEvent e) {
     game.wake();
     final id = _dragToTap[e.pointerId];
-    if (id != null) g.pointerMove(id, _pt(e.localEndPosition));
+    final at = _dragAt[e.pointerId];
+    if (id != null && at != null) g.pointerMove(id, _pt(at..add(e.localDelta)));
   }
 
   @override
   void onDragEnd(DragEndEvent e) {
     super.onDragEnd(e);
     final id = _dragToTap.remove(e.pointerId);
+    _dragAt.remove(e.pointerId);
     if (id == null) return;
     _taps.remove(id);
     g.pointerUp(id);
@@ -534,7 +542,7 @@ class _InputLayer extends PositionComponent with TapCallbacks, DragCallbacks, Sc
 
 /// O sistema pediu menos movimento (acessibilidade): sem confete nem anéis
 /// animados; a vitória fica só com um círculo parado na meta.
-bool get reduceMotion => PlatformDispatcher.instance.accessibilityFeatures.disableAnimations;
+bool get reduceMotion => SchedulerBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
 /// Desenha as marcas curtas da bancada (veja [FxMark]). Só desenho: nada aqui
 /// toca a simulação. As posições do confete vêm de uma conta fixa, sem sorteio.
