@@ -1379,7 +1379,13 @@ List<Level> buildBuiltinLevels() => [
     ];
 
 final List<Level> kBuiltin = buildBuiltinLevels();
-bool isBuiltin(String? id) => kBuiltin.any((l) => l.id == id);
+
+/// Posição de cada fase pronta em [kBuiltin], pelo id.
+final Map<String?, int> _builtinAt = {for (final (i, l) in kBuiltin.indexed) l.id: i};
+
+/// Posição da fase pronta [id] em [kBuiltin] (-1 se não for uma delas).
+int builtinIndex(String? id) => _builtinAt[id] ?? -1;
+bool isBuiltin(String? id) => _builtinAt.containsKey(id);
 
 Level blankLevel() => Level(name: 'Fase nova', zone: zone0(), goal: R(790, 360, 180, 140), ball: Pt(170, 440));
 

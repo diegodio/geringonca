@@ -29,10 +29,10 @@ class OficinaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Palette.of(context);
-    final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
-    return _menuList(c, g, (context) {
+    final ink = Ink(g, c, mono: GameFonts.ibmPlexMono().fontFamily!, display: GameFonts.chakraPetch().fontFamily!);
+    return _menuList(c, g, (context, width) {
       final mine = g.progress.custom;
-      final small = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.muted));
+      final small = GameFonts.ibmPlexSans(fontSize: 14, color: c.muted);
       return [
         Row(
           children: [
@@ -44,7 +44,7 @@ class OficinaPage extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               tr('Oficina'),
-              style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)),
+              style: GameFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink),
             ),
           ],
         ),
@@ -69,7 +69,7 @@ class OficinaPage extends StatelessWidget {
         if (mine.isEmpty)
           Text(tr('Nenhuma fase ainda. Crie a primeira no editor.'), style: small)
         else
-          _grid(minW: 230, maxCols: 4, [for (final lv in mine) (w) => _OficinaCard(c: c, g: g, ink: ink, lv: lv, width: w)]),
+          ..._gridRows(width, minW: 230, maxCols: 4, [for (final lv in mine) (w) => _OficinaCard(c: c, g: g, ink: ink, lv: lv, width: w)]),
       ];
     });
   }
@@ -145,7 +145,7 @@ class _OficinaCard extends StatelessWidget {
                     lv.name.isEmpty ? tr('Sem nome') : lv.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w600, color: c.ink)),
+                    style: GameFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w600, color: c.ink),
                   ),
                   const SizedBox(height: 2),
                   Row(
@@ -157,7 +157,7 @@ class _OficinaCard extends StatelessWidget {
                           status,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: color)),
+                          style: GameFonts.ibmPlexMono(fontSize: 11.5, color: color),
                         ),
                       ),
                     ],

@@ -14,6 +14,16 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.43.02',
+    date: '2026-12-30',
+    items: [
+      'Comunidade e perfis mais leves: só as fases perto da tela são montadas, e as miniaturas não são refeitas à toa.',
+      'Jogar pesa menos: as telas do menu esperam embaixo da bancada, sem se refazer a cada mudança.',
+      'Publicar logo depois de criar uma fase não a duplica mais na sua conta.',
+      'Editor: tocar para desenhar um morro não causa mais um erro no desenho da bancada.',
+    ],
+  ),
+  (
     version: '0.43.01',
     date: '2026-12-30',
     items: [

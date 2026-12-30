@@ -230,7 +230,7 @@ mixin _RunControl on GameState {
 
   /// Próxima fase pronta depois da atual, se existir e já estiver liberada.
   Level? get nextLevel {
-    final i = kBuiltin.indexWhere((l) => l.id == level.id);
+    final i = builtinIndex(level.id);
     if (i < 0 || i + 1 >= kBuiltin.length) return null;
     final n = kBuiltin[i + 1];
     return progress.isUnlocked(n.id!) ? n : null;
@@ -239,7 +239,7 @@ mixin _RunControl on GameState {
   /// A próxima fase pronta, quando o que falta para abrir é só entrar na conta
   /// (sem conta, o jogo para depois da fase [kGuestLevels]).
   Level? get nextNeedsAccount {
-    final i = kBuiltin.indexWhere((l) => l.id == level.id);
+    final i = builtinIndex(level.id);
     if (i < 0 || i + 1 >= kBuiltin.length) return null;
     final n = kBuiltin[i + 1];
     return progress.needsAccount(n.id!) ? n : null;

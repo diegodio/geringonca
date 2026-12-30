@@ -60,7 +60,9 @@ class Progress {
   final List<Level> visiting = [];
 
   Level? find(String id) {
-    for (final l in [...allLevels, ...visiting]) {
+    final i = builtinIndex(id);
+    if (i >= 0) return kBuiltin[i];
+    for (final l in custom.followedBy(visiting)) {
       if (l.id == id) return l;
     }
     return null;
@@ -103,7 +105,7 @@ class Progress {
   /// Fases próprias e importadas estão sempre abertas.
   /// Uma fase já concluída continua aberta, mesmo que entre uma fase nova antes dela.
   bool isUnlocked(String id) {
-    final i = kBuiltin.indexWhere((l) => l.id == id);
+    final i = builtinIndex(id);
     if (needsAccount(id)) return false;
     if (i <= 0 || _done.contains(id)) return true;
     return kBuiltin.take(i).where(_pending).length <= 1;
@@ -129,13 +131,13 @@ class Progress {
   bool needsAccount(String id) {
     final lim = guestLimit;
     if (lim == null) return false;
-    return kBuiltin.indexWhere((l) => l.id == id) >= lim;
+    return builtinIndex(id) >= lim;
   }
 
   /// A fase que precisa ser concluída para liberar [id]: a primeira das anteriores por fazer.
   /// Nulo também quando o que falta é entrar na conta (veja [needsAccount]).
   Level? blocker(String id) {
-    final i = kBuiltin.indexWhere((l) => l.id == id);
+    final i = builtinIndex(id);
     if (i <= 0 || isUnlocked(id) || needsAccount(id)) return null;
     return kBuiltin.take(i).firstWhere(_pending);
   }

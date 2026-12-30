@@ -454,6 +454,10 @@ const kEn = <String, String>{
       'Open: the ball can get out here. Tap to close',
   'Textos: a dica da fase Centenário e o subtítulo do capítulo Grandes obras não dizem mais que são o fim do jogo.':
       'Texts: the hint for the Centennial level and the subtitle of the Great works chapter no longer say they are the end of the game.',
+  'Comunidade e perfis mais leves: só as fases perto da tela são montadas, e as miniaturas não são refeitas à toa.': 'Lighter Community and profiles: only levels near the screen are built, and thumbnails are no longer redrawn needlessly.',
+  'Jogar pesa menos: as telas do menu esperam embaixo da bancada, sem se refazer a cada mudança.': 'Playing is lighter: the menu screens wait underneath the bench instead of rebuilding on every change.',
+  'Publicar logo depois de criar uma fase não a duplica mais na sua conta.': 'Publishing right after creating a level no longer duplicates it in your account.',
+  'Editor: tocar para desenhar um morro não causa mais um erro no desenho da bancada.': 'Editor: tapping to draw a hill no longer causes a drawing error on the bench.',
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',

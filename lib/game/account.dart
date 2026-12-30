@@ -227,7 +227,24 @@ class Account extends ChangeNotifier {
   final Map<String, String> _sent = {};
   static String _sig(Level lv) => jsonEncode(lv.toJson(withId: false));
 
+  /// Um envio de cada vez: dois ao mesmo tempo (o automático e o de publicar)
+  /// criariam a mesma fase nova duas vezes na nuvem.
   Future<void> _pushLevels() async {
+    while (_pushingLevels != null) {
+      await _pushingLevels!.future;
+    }
+    final turn = _pushingLevels = Completer<void>();
+    try {
+      await _pushLevelsNow();
+    } finally {
+      _pushingLevels = null;
+      turn.complete();
+    }
+  }
+
+  Completer<void>? _pushingLevels;
+
+  Future<void> _pushLevelsNow() async {
     final b = backend!;
     // novas ou alteradas
     for (final lv in List.of(progress.custom)) {

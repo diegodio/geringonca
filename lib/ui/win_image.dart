@@ -58,7 +58,7 @@ void paintWinImage(Canvas canvas, GameController g, Palette c, WinInfo i, {Strin
   canvas.save();
   canvas.clipRRect(card);
   canvas.translate(pad, top);
-  final ink = Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+  final ink = Ink(g, c, mono: GameFonts.ibmPlexMono().fontFamily!, display: GameFonts.chakraPetch().fontFamily!);
   paintLevelThumb(canvas, const Size(thumbW, thumbH), g.level, ink, parts: g.parts, ball: g.ball0);
   canvas.restore();
   canvas.drawRRect(card, Paint()

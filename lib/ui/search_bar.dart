@@ -47,7 +47,7 @@ class _SearchFilters<T> extends StatelessWidget {
             controller: ctl,
             onChanged: onSearch,
             textInputAction: TextInputAction.search,
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, color: c.ink)),
+            style: GameFonts.ibmPlexSans(fontSize: 15, color: c.ink),
             decoration: InputDecoration(
               isDense: true,
               filled: true,

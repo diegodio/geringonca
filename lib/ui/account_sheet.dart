@@ -2,7 +2,6 @@
 // conectado, quem está conectado, a sincronização e sair.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/i18n.dart';
 import '../game/account.dart';
@@ -108,10 +107,10 @@ class _NicknameDialogState extends State<_NicknameDialog> {
     return AlertDialog(
       backgroundColor: c.paper,
       title: Text(tr(widget.required ? 'Escolha um apelido' : 'Mudar apelido'),
-          style: withSymbols(GoogleFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink))),
+          style: GameFonts.chakraPetch(fontWeight: FontWeight.w700, color: c.ink)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(tr('É assim que os outros jogadores veem você nas fases e soluções que publicar. Pode ser igual ao de outra pessoa: o código depois do # é só seu.'),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+            style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 14),
         TextField(
           controller: _ctl,
@@ -128,7 +127,7 @@ class _NicknameDialogState extends State<_NicknameDialog> {
           ),
           onSubmitted: (_) => _save(),
         ),
-        if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
+        if (_error != null) Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText)),
       ]),
       actions: [
         if (widget.required)
@@ -267,12 +266,12 @@ class _AccountPanelState extends State<AccountPanel> {
       if (_error != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
+          child: Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText)),
         ),
       if (_info != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(_info!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.zoneText))),
+          child: Text(_info!, style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.zoneText)),
         ),
     ],
   );
@@ -287,13 +286,13 @@ class _AccountPanelState extends State<AccountPanel> {
     padding: const EdgeInsets.only(bottom: 4),
     child: Text(
       tr(s),
-      style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+      style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink),
     ),
   );
 
   Widget _sub(String s) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
-    child: Text(s, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.muted))),
+    child: Text(s, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.muted)),
   );
 
   @override
@@ -342,14 +341,14 @@ class _AccountPanelState extends State<AccountPanel> {
               Icon(a.syncError != null ? Icons.cloud_off_outlined : Icons.cloud_done_outlined, color: a.syncError != null ? c.goal : c.zone, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(status, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink))),
+                child: Text(status, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.ink)),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             tr('Todas as fases liberadas. O progresso e as fases que você cria ficam iguais em qualquer aparelho em que entrar.'),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted)),
+            style: GameFonts.ibmPlexSans(fontSize: 13, color: c.muted),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -401,7 +400,7 @@ class _AccountPanelState extends State<AccountPanel> {
             Expanded(child: Divider(color: c.line)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(tr('ou com e-mail'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+              child: Text(tr('ou com e-mail'), style: GameFonts.ibmPlexSans(fontSize: 13, color: c.muted)),
             ),
             Expanded(child: Divider(color: c.line)),
           ]),

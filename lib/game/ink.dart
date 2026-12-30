@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/i18n.dart';
@@ -229,30 +230,46 @@ class Ink {
     text(tr('META'), lv.goal.x + 6, lv.goal.y - 7, c.goal);
   }
 
+  /// Os contornos do cenário cinza de cada fase e a união deles. Juntar as formas é
+  /// a parte cara do desenho e, com elevador ou caixa se mexendo, ele se repete a
+  /// cada quadro: só refaz quando o chão, um morro ou um bloco muda (no editor).
+  static final _solids = Expando<({List<double> sig, List<Path> solid, Path? all})>();
+
+  ({List<Path> solid, Path? all}) _solidOf(Level lv) {
+    final sig = <double>[
+      lv.ground ? 1 : 0,
+      lv.hills.length.toDouble(),
+      for (final r in lv.hills.followedBy(lv.blocks)) ...[r.x, r.y, r.w, r.h],
+    ];
+    final old = _solids[lv];
+    if (old != null && listEquals(old.sig, sig)) return (solid: old.solid, all: old.all);
+    final solid = <Path>[
+      if (lv.ground) Path()..addRect(const Rect.fromLTWH(-10, 500, kW + 20, kH - 490)),
+      for (final h in lv.hills) hillPath(h),
+      for (final b in lv.blocks) Path()..addRect(Rect.fromLTWH(b.x, b.y, b.w, b.h)),
+    ];
+    Path? all;
+    for (final p in solid) {
+      all = all == null ? p : Path.combine(PathOperation.union, all, p);
+    }
+    _solids[lv] = (sig: sig, solid: solid, all: all);
+    return (solid: solid, all: all);
+  }
+
   /// [rulers]: as marcas de metro embaixo (as miniaturas do menu não usam).
   void scenery(Level lv, Sim? s, {bool rulers = true}) {
     // Chão, morros e blocos formam um só cenário cinza: primeiro os contornos (com
     // o dobro da espessura), depois o cinza de todos por cima. Onde dois se encostam
     // ou se sobrepõem, o cinza cobre a linha; só fica o contorno onde o cinza
     // encontra outra cor. O chão passa das bordas, para não ganhar contorno nelas.
-    final solid = <Path>[
-      if (lv.ground) Path()..addRect(const Rect.fromLTWH(-10, 500, kW + 20, kH - 490)),
-      for (final h in lv.hills) hillPath(h),
-      for (final b in lv.blocks) Path()..addRect(Rect.fromLTWH(b.x, b.y, b.w, b.h)),
-    ];
+    final (:solid, :all) = _solidOf(lv);
     final edge = stroke(c.ink, 3)..strokeJoin = StrokeJoin.round;
     for (final p in solid) {
       cv.drawPath(p, edge);
     }
     // o cinza vai num caminho só (a união de todos): pintar peça por peça deixava
     // uma linha fina de contorno aparecendo na emenda entre duas peças encostadas
-    if (solid.isNotEmpty) {
-      var all = solid.first;
-      for (final p in solid.skip(1)) {
-        all = Path.combine(PathOperation.union, all, p);
-      }
-      cv.drawPath(all, fill(c.ground));
-    }
+    if (all != null) cv.drawPath(all, fill(c.ground));
     // plataformas: cinza sem contorno, por cima (encostadas, viram parte do cenário)
     for (final p in lv.plats) {
       plat(p.a, p.b);
@@ -388,6 +405,7 @@ class Ink {
   /// Morro solto (rascunho do editor): a curva preenchida até o pé, com contorno
   /// só na curva. [a] < 1 no rascunho.
   void hill(R h, [double a = 1]) {
+    if (h.w <= 0) return; // o dedo tocou e ainda não arrastou: não há curva
     final body = hillPath(h);
     cv.drawPath(body, fill(c.ground, a));
     final pts = hillPoints(h, 48);

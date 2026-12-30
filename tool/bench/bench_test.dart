@@ -124,6 +124,32 @@ void main() {
         1000, 'ms');
   });
 
+  test('cenário com peças que se mexem (redesenhado a cada quadro ao rodar)', () {
+    final g = GameController(Store(null));
+    final ink = Ink(g, Palette.light, mono: 'IBMPlexMono', display: 'ChakraPetch');
+    final all = kBuiltin.where((l) => (l.lifts.isNotEmpty || l.crates.isNotEmpty || l.doors.isNotEmpty) && l.blocks.length + l.hills.length > 1).toList();
+    var total = 0.0, worst = 0.0;
+    for (final lv in all) {
+      final us = _us(() {
+        final rec = PictureRecorder();
+        ink.on(Canvas(rec)).scenery(lv, null);
+        rec.endRecording().dispose();
+      }, warm: 5, runs: 40);
+      total += us;
+      if (us > worst) worst = us;
+    }
+    _report('cenario_movel (média de ${all.length} fases)', total / all.length, 'µs');
+    _report('cenario_movel (pior fase)', worst, 'µs');
+  });
+
+  test('registrar uma vitória com quase todas as fases feitas', () {
+    final g = GameController(Store(null));
+    for (final l in kBuiltin.take(100)) {
+      g.progress.recordWin(l, 5, [], l.ball);
+    }
+    _report('registrar_vitoria', _us(() => g.progress.recordWin(kBuiltin[100], 5, [], kBuiltin[100].ball), warm: 5, runs: 50), 'µs');
+  });
+
   test('ler uma fase do JSON (cartões da comunidade faziam isto a cada build)', () {
     final data = kBuiltin.firstWhere((l) => l.id == 'l103').toJson(withId: false);
     _report('level_from_json', _us(() => Level.fromJson(data), runs: 2000), 'µs');
@@ -194,6 +220,28 @@ void main() {
     _report('game_page_quadro_sem_aviso', sw2.elapsedMicroseconds / 60 / 1000, 'ms');
   });
 
+  testWidgets('jogando com o menu e a lista de fases por baixo: quadro por aviso', (t) async {
+    t.view
+      ..physicalSize = const Size(412, 915)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final g = GameController(Store(null));
+    final nav = GlobalKey<NavigatorState>();
+    await t.pumpWidget(MaterialApp(navigatorKey: nav, home: MenuPage(g: g)));
+    for (final w in [LevelsPage(g: g), GamePage(g: g)]) {
+      nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => w));
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+    }
+    final sw = Stopwatch()..start();
+    for (var i = 0; i < 30; i++) {
+      g.notifyListeners();
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    _report('jogo_sobre_o_menu_quadro_por_aviso', sw.elapsedMicroseconds / 30 / 1000, 'ms');
+  });
+
   testWidgets('comunidade com 40 fases: quadro depois de um aviso', (t) async {
     t.view
       ..physicalSize = const Size(412, 915)
@@ -239,8 +287,11 @@ void main() {
       return sw.elapsedMicroseconds / 1000;
     }
 
-    // aquece
-    await first(LevelsPage(g: g));
+    // aquece bastante: com pouco aquecimento, o número depende dos testes de antes
+    for (var i = 0; i < 30; i++) {
+      await first(LevelsPage(g: g));
+      await first(MenuPage(g: g));
+    }
     var ms = 0.0;
     for (var i = 0; i < 5; i++) {
       ms += await first(LevelsPage(g: g));

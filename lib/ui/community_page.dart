@@ -44,8 +44,15 @@ Future<void> startChallenge(BuildContext context, GameController g, Challenge ch
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => GamePage(g: g)));
 }
 
+final _parsed = Expando<Level>();
+
+/// A fase de um cartão da comunidade, lida do JSON uma vez só. É a mesma a cada
+/// reconstrução, então a miniatura não é redesenhada à toa. Só para mostrar:
+/// quem joga ou edita lê a sua própria cópia.
+Level parsedLevel(CommunityLevel lv) => _parsed[lv.data] ??= Level.fromJson(lv.data);
+
 Ink _inkOf(GameController g, Palette c) =>
-    Ink(g, c, mono: withSymbols(GoogleFonts.ibmPlexMono()).fontFamily!, display: withSymbols(GoogleFonts.chakraPetch()).fontFamily!);
+    Ink(g, c, mono: GameFonts.ibmPlexMono().fontFamily!, display: GameFonts.chakraPetch().fontFamily!);
 
 /// Joinha numa fase da comunidade; sem conta, abre a conta. Devolve a fase com a contagem nova.
 Future<CommunityLevel?> _toggleLike(BuildContext context, GameController g, CommunityLevel lv) async {
@@ -139,23 +146,23 @@ class _CommunityPageState extends State<CommunityPage> {
   Widget build(BuildContext context) {
     final c = Palette.of(context);
     final ink = _inkOf(g, c);
-    final text = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, color: c.ink));
-    return _menuScaffold(c, g, (context) {
+    final text = GameFonts.ibmPlexSans(fontSize: 14.5, color: c.ink);
+    return _menuList(c, g, (context, width) {
       final me = g.account?.me;
       final shown = _levels.where(_shows).toList();
       if (_seal != null) shown.sort((a, b) => _sealCount(b).compareTo(_sealCount(a)));
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      return [Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 4),
-          Expanded(child: Text(tr('Comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)))),
+          Expanded(child: Text(tr('Comunidade'), style: GameFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink))),
           if (me != null && me.tag.isNotEmpty)
             IconButton(tooltip: tr('Meu perfil'), icon: Icon(Icons.person_outline, color: c.muted), onPressed: () => openProfile(context, g, me.tag)),
           IconButton(tooltip: tr('Atualizar'), icon: Icon(Icons.refresh, color: c.muted), onPressed: _loading ? null : _load),
         ]),
         const SizedBox(height: 6),
         Text(tr('Fases criadas pelos jogadores, com as soluções de quem já venceu. Para publicar a sua, vença-a uma vez e use Publicar na Oficina.'),
-            style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+            style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 14),
         SegmentedButton<bool>(
           segments: [
@@ -194,7 +201,7 @@ class _CommunityPageState extends State<CommunityPage> {
               visualDensity: VisualDensity.compact,
               showCheckmark: false,
               avatar: Icon(icon, size: 16, color: _seal == id ? c.accent : c.muted),
-              label: Text(tr(name), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.ink))),
+              label: Text(tr(name), style: GameFonts.ibmPlexSans(fontSize: 12.5, color: c.ink)),
               selected: _seal == id,
               backgroundColor: c.bg,
               selectedColor: c.accent.withValues(alpha: .16),
@@ -204,32 +211,29 @@ class _CommunityPageState extends State<CommunityPage> {
         ]),
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+        if (_error != null) Text(tr(_error!), style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
         if (!_loading && _error == null && shown.isEmpty)
           Text(
             tr(_levels.isEmpty && _search.text.trim().isEmpty ? 'Ainda não há fases publicadas. Seja a primeira pessoa a publicar!' : 'Nenhuma fase encontrada.'),
             style: text,
           ),
-        _CommunityGrid(g: g, c: c, ink: ink, levels: shown, onChanged: _replace),
-      ]);
+      ]),
+        ..._communityRows(context, width, g: g, c: c, ink: ink, levels: shown, onChanged: _replace),
+      ];
     });
   }
 }
 
-/// Grade de cartões de fases da comunidade; tocar abre a folha da fase.
-class _CommunityGrid extends StatelessWidget {
-  final GameController g;
-  final Palette c;
-  final Ink ink;
-  final List<CommunityLevel> levels;
-  final ValueChanged<CommunityLevel> onChanged;
-
-  /// No perfil, o autor é o dono da página: o cartão não leva a ele de novo.
-  final bool showAuthor;
-  const _CommunityGrid({required this.g, required this.c, required this.ink, required this.levels, required this.onChanged, this.showAuthor = true});
-
-  @override
-  Widget build(BuildContext context) => _grid([
+/// Linhas de cartões de fases da comunidade ([_menuList]); tocar abre a folha da fase.
+/// [showAuthor] falso no perfil: o autor é o dono da página, o cartão não leva a ele de novo.
+List<Widget> _communityRows(BuildContext context, double width,
+        {required GameController g,
+        required Palette c,
+        required Ink ink,
+        required List<CommunityLevel> levels,
+        required ValueChanged<CommunityLevel> onChanged,
+        bool showAuthor = true}) =>
+    _gridRows(width, [
         // as que a pessoa acabou de tirar da comunidade somem na hora
         for (final lv in levels)
           if (!(g.account?.removedFromCommunity.contains(lv.id) ?? false))
@@ -254,7 +258,6 @@ class _CommunityGrid extends StatelessWidget {
                 },
               ),
       ]);
-}
 
 /// Cartão de uma fase da comunidade: miniatura, nome, autor, joinhas e soluções.
 class _CommunityCard extends StatelessWidget {
@@ -285,8 +288,8 @@ class _CommunityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final level = Level.fromJson(lv.data);
-    final small = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted));
+    final level = parsedLevel(lv);
+    final small = GameFonts.ibmPlexMono(fontSize: 11, color: c.muted);
     return SizedBox(
       width: width,
       child: Material(
@@ -311,7 +314,7 @@ class _CommunityCard extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.call_split, size: 13, color: c.muted),
                       const SizedBox(width: 3),
-                      Text(tr('Remix'), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
+                      Text(tr('Remix'), style: GameFonts.ibmPlexMono(fontSize: 11, color: c.muted)),
                     ]),
                   ),
                 ),
@@ -325,7 +328,7 @@ class _CommunityCard extends StatelessWidget {
                     Text(lv.name.isEmpty ? tr('Sem nome') : lv.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink))),
+                        style: GameFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink)),
                     if (showAuthor)
                       InkWell(
                         onTap: lv.author.tag.isEmpty ? null : onAuthor,
@@ -352,7 +355,7 @@ class _CommunityCard extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(liked ? Icons.thumb_up : Icons.thumb_up_outlined, size: 18, color: liked ? c.accent : c.muted),
                       const SizedBox(width: 4),
-                      Text('$likes', style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted))),
+                      Text('$likes', style: GameFonts.ibmPlexMono(fontSize: 12.5, color: liked ? c.accent : c.muted)),
                     ]),
                   ),
                 ),
@@ -529,7 +532,7 @@ class _LevelSheetState extends State<_LevelSheet> {
   Widget build(BuildContext context) {
     final ink = _inkOf(g, c);
     final liked = g.account?.liked.contains(lv.id) ?? false;
-    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+    final muted = GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -540,14 +543,14 @@ class _LevelSheetState extends State<_LevelSheet> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ClipRRect(borderRadius: BorderRadius.circular(6), child: LevelThumb(lv: Level.fromJson(lv.data), ink: ink)),
+              ClipRRect(borderRadius: BorderRadius.circular(6), child: LevelThumb(lv: parsedLevel(lv), ink: ink)),
               const SizedBox(height: 10),
               Text.rich(
                 TextSpan(children: [
                   TextSpan(text: lv.name.isEmpty ? tr('Sem nome') : lv.name),
                   if (lv.code.isNotEmpty) TextSpan(text: ' #${lv.code}', style: TextStyle(color: c.muted, fontWeight: FontWeight.w400)),
                 ]),
-                style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+                style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink),
               ),
               Align(
                 alignment: Alignment.centerLeft,
@@ -558,7 +561,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                 ),
               ),
               // remix: de qual fase e de quem (os dois levam até lá)
-              if (Level.fromJson(lv.data) case final src when src.basedOnCode != null)
+              if (parsedLevel(lv) case final src when src.basedOnCode != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 2, 8, 2),
                   child: RemixCredit(
@@ -594,7 +597,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                 if (_mine) TB(c: c, icon: Icons.public_off_outlined, label: 'Tirar da comunidade', onTap: _unpublish),
               ]),
               const SizedBox(height: 18),
-              Text(tr('Selos'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(tr('Selos'), style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
               Text(
                   tr(_canSeal
                       ? 'Você venceu esta fase: marque o que achou dela.'
@@ -613,7 +616,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                   onToggle: _canSeal ? _toggleSeal : null,
                 ),
               const SizedBox(height: 18),
-              Text(tr('Soluções'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+              Text(tr('Soluções'), style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
               Text(tr('As melhores primeiro: menor tempo, depois menor custo e menos peças. Vença a fase com a conta para a sua entrar aqui.'), style: muted),
               if (!_canWatch) ...[
                 const SizedBox(height: 4),
@@ -621,7 +624,7 @@ class _LevelSheetState extends State<_LevelSheet> {
               ],
               const SizedBox(height: 8),
               if (_loading) const LinearProgressIndicator(),
-              if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+              if (_error != null) Text(tr(_error!), style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
               if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém venceu esta fase ainda.'), style: muted),
               for (final (i, s) in _list.indexed) _SolutionRow(
                   c: c,
@@ -633,7 +636,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                 ),
               if (lv.code.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text(tr('Remixes desta fase'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(tr('Remixes desta fase'), style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink)),
                 if (_remixes.isEmpty)
                   Text(tr(widget.inGame ? 'Ninguém remixou esta fase ainda.' : 'Ninguém remixou esta fase ainda. Toque em Remixar para criar a sua versão.'), style: muted)
                 else
@@ -643,8 +646,8 @@ class _LevelSheetState extends State<_LevelSheet> {
                       dense: true,
                       leading: Icon(Icons.call_split, color: c.accent),
                       title: Text(r.name.isEmpty ? tr('Sem nome') : r.name,
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink))),
-                      subtitle: Text(tr('por {a}', {'a': handleOf(r.author)}), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: GameFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink)),
+                      subtitle: Text(tr('por {a}', {'a': handleOf(r.author)}), style: GameFonts.ibmPlexMono(fontSize: 11.5, color: c.muted)),
                       trailing: Icon(Icons.chevron_right, color: c.muted),
                       onTap: () => _openRemix(r),
                     ),
@@ -672,7 +675,7 @@ class _SolutionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12, color: c.muted));
+    final mono = GameFonts.ibmPlexMono(fontSize: 12, color: c.muted);
     return Container(
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
@@ -687,7 +690,7 @@ class _SolutionRow extends StatelessWidget {
           child: rank <= 3
               // medalha para os três primeiros
               ? Text(const ['🥇', '🥈', '🥉'][rank - 1], style: withSymbols(const TextStyle(fontSize: 20)))
-              : Text('$rank', style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.muted))),
+              : Text('$rank', style: GameFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.muted)),
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -696,8 +699,8 @@ class _SolutionRow extends StatelessWidget {
               child: Text(handleOf(s.author),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: withSymbols(GoogleFonts.ibmPlexSans(
-                      fontSize: 14, fontWeight: FontWeight.w600, color: onAuthor == null ? c.ink : c.accent, decoration: onAuthor == null ? null : TextDecoration.underline, decorationColor: c.accent))),
+                  style: GameFonts.ibmPlexSans(
+                      fontSize: 14, fontWeight: FontWeight.w600, color: onAuthor == null ? c.ink : c.accent, decoration: onAuthor == null ? null : TextDecoration.underline, decorationColor: c.accent)),
             ),
             Text('${fmt(s.t)} s · ${trN(s.n, '1 peça', '{n} peças')} · \$${s.c}', style: mono),
           ]),
@@ -763,11 +766,11 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final c = Palette.of(context);
     final ink = _inkOf(g, c);
-    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.muted));
-    return _menuScaffold(c, g, (context) {
+    final muted = GameFonts.ibmPlexSans(fontSize: 14, color: c.muted);
+    return _menuList(c, g, (context, width) {
       final p = _p;
       final mine = p != null && p.id == g.account?.me?.id;
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      return [Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           IconButton(tooltip: tr('Voltar'), icon: Icon(Icons.arrow_back, color: c.ink), onPressed: () => Navigator.of(context).maybePop()),
           const SizedBox(width: 4),
@@ -779,7 +782,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: withSymbols(GoogleFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink)),
+              style: GameFonts.chakraPetch(fontSize: 26, fontWeight: FontWeight.w700, color: c.ink),
             ),
           ),
           if (p != null) IconButton(tooltip: tr('Compartilhar perfil'), icon: Icon(Icons.ios_share, color: c.muted), onPressed: () => _share(context, p)),
@@ -799,12 +802,12 @@ class _ProfilePageState extends State<ProfilePage> {
         ],
         const SizedBox(height: 12),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+        if (_error != null) Text(tr(_error!), style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
         if (p != null && !_loading) ...[
           // no próprio perfil, o progresso deste aparelho (sempre o mais atual)
           _ProfileStatsCard(c: c, stats: mine ? ProfileStats.from(g.progress.syncData()) : _stats),
           const SizedBox(height: 22),
-          Text(tr('Fases publicadas na comunidade'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink))),
+          Text(tr('Fases publicadas na comunidade'), style: GameFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink)),
           const SizedBox(height: 2),
           // as que a pessoa acabou de tirar da comunidade já não contam
           if ([for (final l in _levels) if (!(g.account?.removedFromCommunity.contains(l.id) ?? false)) l].length case final n)
@@ -816,7 +819,10 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           const SizedBox(height: 10),
         ],
-        _CommunityGrid(
+      ]),
+        ..._communityRows(
+          context,
+          width,
           g: g,
           c: c,
           ink: ink,
@@ -824,7 +830,7 @@ class _ProfilePageState extends State<ProfilePage> {
           showAuthor: false,
           onChanged: (lv) => setState(() => _levels = [for (final l in _levels) l.id == lv.id ? lv : l]),
         ),
-      ]);
+      ];
     });
   }
 }
@@ -839,15 +845,15 @@ class _ProfileStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = stats;
-    final title = withSymbols(GoogleFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink));
-    final small = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted));
-    final mono = withSymbols(GoogleFonts.ibmPlexMono(fontSize: 12.5, color: c.ink));
+    final title = GameFonts.chakraPetch(fontSize: 20, fontWeight: FontWeight.w700, color: c.ink);
+    final small = GameFonts.ibmPlexSans(fontSize: 13, color: c.muted);
+    final mono = GameFonts.ibmPlexMono(fontSize: 12.5, color: c.ink);
     Widget big(IconData icon, Color color, String value, String label) => Padding(
           padding: const EdgeInsets.only(right: 22, bottom: 6),
           child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
             Icon(icon, size: 24, color: color),
             const SizedBox(width: 6),
-            Text(value, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 24, fontWeight: FontWeight.w700, color: c.ink))),
+            Text(value, style: GameFonts.chakraPetch(fontSize: 24, fontWeight: FontWeight.w700, color: c.ink)),
             const SizedBox(width: 6),
             Text(tr(label), style: small),
           ]),
@@ -873,7 +879,7 @@ class _ProfileStatsCard extends StatelessWidget {
               Text('${tr(label)}: ${s.medals[k]}/${s.medalsMax[k]}', style: mono),
           ]),
           const SizedBox(height: 12),
-          Text(tr('Desafios extras'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+          Text(tr('Desafios extras'), style: GameFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink)),
           const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final (id, name, desc) in kChallenges)
@@ -886,7 +892,7 @@ class _ProfileStatsCard extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 12),
-          Text(tr('Capítulos completos'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink))),
+          Text(tr('Capítulos completos'), style: GameFonts.ibmPlexSans(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink)),
           const SizedBox(height: 4),
           if (s.chapters.isEmpty)
             Text(tr('Nenhum capítulo completo ainda.'), style: small)
@@ -982,15 +988,15 @@ class _RankingSheetState extends State<_RankingSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+    final muted = GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted);
     final signedIn = g.account?.signedIn ?? false;
     return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
       Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Ranking'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
-            Text(widget.title, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w600, color: c.ink))),
+            Text(tr('Ranking'), style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
+            Text(widget.title, style: GameFonts.ibmPlexSans(fontSize: 15, fontWeight: FontWeight.w600, color: c.ink)),
             const SizedBox(height: 4),
             Text(tr('Os melhores primeiro: menor tempo, depois menor custo e menos peças.'), style: muted),
             Text(tr(signedIn ? 'Ao vencer a fase, o seu resultado entra aqui (fica o melhor).' : 'Entre na sua conta para o seu resultado entrar aqui.'), style: muted),
@@ -1000,7 +1006,7 @@ class _RankingSheetState extends State<_RankingSheet> {
             ],
             const SizedBox(height: 10),
             if (_loading) const LinearProgressIndicator(),
-            if (_error != null) Text(tr(_error!), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.goalText))),
+            if (_error != null) Text(tr(_error!), style: GameFonts.ibmPlexSans(fontSize: 14, color: c.goalText)),
             if (!_loading && _error == null && _list.isEmpty) Text(tr('Ninguém entrou no ranking ainda. Seja a primeira pessoa!'), style: muted),
             for (final (i, s) in _list.indexed)
               _SolutionRow(
@@ -1144,13 +1150,13 @@ class _NoticesSheet extends StatelessWidget {
       listenable: a,
       builder: (context, _) {
         final rows = _rows(context, a.notices);
-        final muted = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted));
+        final muted = GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted);
         return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(tr('Avisos'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(tr('Avisos'), style: GameFonts.chakraPetch(fontSize: 22, fontWeight: FontWeight.w700, color: c.ink)),
                 Text(tr('Joinhas e remixes das suas fases, e quando alguém bate o seu tempo.'), style: muted),
                 const SizedBox(height: 10),
                 if (rows.isEmpty) Text(tr('Nenhum aviso por enquanto.'), style: muted),
@@ -1161,8 +1167,8 @@ class _NoticesSheet extends StatelessWidget {
                     child: ListTile(
                       dense: true,
                       leading: Icon(r.icon, color: r.color),
-                      title: Text(r.text, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink, fontWeight: r.fresh ? FontWeight.w600 : FontWeight.w400))),
-                      subtitle: Text(_ago(r.at), style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11.5, color: c.muted))),
+                      title: Text(r.text, style: GameFonts.ibmPlexSans(fontSize: 14, color: c.ink, fontWeight: r.fresh ? FontWeight.w600 : FontWeight.w400)),
+                      subtitle: Text(_ago(r.at), style: GameFonts.ibmPlexMono(fontSize: 11.5, color: c.muted)),
                       onTap: r.open,
                       trailing: r.tag == null && r.rematch == null
                           ? null
@@ -1269,8 +1275,8 @@ class _ReportDialogState extends State<_ReportDialog> {
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
-    final q = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink));
-    final opt = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 14, color: c.ink));
+    final q = GameFonts.ibmPlexSans(fontSize: 14.5, fontWeight: FontWeight.w600, color: c.ink);
+    final opt = GameFonts.ibmPlexSans(fontSize: 14, color: c.ink);
     Widget choices(List<(String, String)> list, String? value, ValueChanged<String?> on) => RadioGroup<String>(
           groupValue: value,
           onChanged: on,
@@ -1282,13 +1288,13 @@ class _ReportDialogState extends State<_ReportDialog> {
     return AlertDialog(
       backgroundColor: c.paper,
       title: Text(tr(widget.target == 'fase' ? 'Denunciar fase' : 'Denunciar perfil'),
-          style: withSymbols(GoogleFonts.chakraPetch(fontSize: 21, fontWeight: FontWeight.w700, color: c.ink))),
+          style: GameFonts.chakraPetch(fontSize: 21, fontWeight: FontWeight.w700, color: c.ink)),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Algumas perguntas rápidas para entendermos o problema. Ninguém vê quem denunciou.'),
-                style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13, color: c.muted))),
+                style: GameFonts.ibmPlexSans(fontSize: 13, color: c.muted)),
             const SizedBox(height: 12),
             Text(tr('1. Onde está o problema?'), style: q),
             choices(_places, _place, (v) => setState(() => _place = v)),
@@ -1310,7 +1316,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
-            if (_error != null) Text(_error!, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText))),
+            if (_error != null) Text(_error!, style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.goalText)),
           ]),
         ),
       ),

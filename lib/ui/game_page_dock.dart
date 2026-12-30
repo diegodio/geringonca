@@ -24,7 +24,7 @@ extension _Dock on _GamePageState {
 
   /// Assistindo a um replay recebido, parado: ver de novo ou sair (nada se constrói).
   Widget _watchBar(Palette c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(tr('Replay recebido: só para assistir.'), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 13.5, color: c.muted))),
+        Text(tr('Replay recebido: só para assistir.'), style: GameFonts.ibmPlexSans(fontSize: 13.5, color: c.muted)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           TB(c: c, primary: true, icon: Icons.play_arrow_rounded, label: 'Ver de novo', onTap: g.retry),
@@ -72,7 +72,7 @@ extension _Dock on _GamePageState {
             child: Row(children: [
               Icon(Icons.info_outline, size: 15, color: c.muted),
               const SizedBox(width: 6),
-              Expanded(child: Text(rules.join(' · '), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12, color: c.muted)))),
+              Expanded(child: Text(rules.join(' · '), style: GameFonts.ibmPlexSans(fontSize: 12, color: c.muted))),
             ]),
           )
         : const SizedBox.shrink();
@@ -83,7 +83,7 @@ extension _Dock on _GamePageState {
             child: Row(children: [
               Icon(Icons.sports_score, size: 16, color: c.accent),
               const SizedBox(width: 6),
-              Expanded(child: Text(g.challengeText(ch), style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.ink)))),
+              Expanded(child: Text(g.challengeText(ch), style: GameFonts.ibmPlexSans(fontSize: 12.5, fontWeight: FontWeight.w600, color: c.ink))),
             ]),
           )
         : const SizedBox.shrink();
@@ -106,7 +106,7 @@ extension _Dock on _GamePageState {
         note,
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(g.countText, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 11, color: c.muted))),
+          child: Text(g.countText, style: GameFonts.ibmPlexMono(fontSize: 11, color: c.muted)),
         ),
         LayoutBuilder(builder: (context, box) {
           final w = (box.maxWidth - 6) / 2;
@@ -145,7 +145,7 @@ extension _Dock on _GamePageState {
     Widget speed(double s, String t) => Padding(
           padding: const EdgeInsets.only(right: 4),
           child: ChoiceChip(
-            label: Text(t, style: withSymbols(GoogleFonts.ibmPlexMono(fontSize: 13, color: g.speed == s ? c.paper : c.ink))),
+            label: Text(t, style: GameFonts.ibmPlexMono(fontSize: 13, color: g.speed == s ? c.paper : c.ink)),
             selected: g.speed == s,
             showCheckmark: false,
             selectedColor: c.ink,
