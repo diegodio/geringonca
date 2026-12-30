@@ -145,8 +145,9 @@ class Sim {
     world = World(definition: WorldDef(gravity: Vector2(0, 10), enableSleep: false));
 
     // Paredes, chão e cenário fixo.
-    _box(-20, kH / 2, 40, kH * 3);
-    _box(kW + 20, kH / 2, 40, kH * 3);
+    if (!lv.leftOpen) _box(-20, kH / 2, 40, kH * 3);
+    if (!lv.rightOpen) _box(kW + 20, kH / 2, 40, kH * 3);
+    if (lv.topClosed) _box(kW / 2, -20, kW + 80, 40);
     if (lv.ground) {
       // o chão tem um buraco embaixo de cada elevador com poço
       final holes = [

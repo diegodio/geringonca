@@ -136,9 +136,32 @@ extension _Editor on _GamePageState {
         et('magN', 'Ímã fixo N', Sw.mag(c.mN, c.ink, 'N')),
         et('magS', 'Ímã fixo S', Sw.mag(c.mS, c.ink, 'S')),
       ]),
+      // como as bordas de uma célula: cada botão fecha ou abre um lado
+      group('Bordas da fase', [
+        for (final (side, icon, label) in const [
+          ('top', Icons.border_top, 'Em cima'),
+          ('bottom', Icons.border_bottom, 'Embaixo'),
+          ('left', Icons.border_left, 'Esquerda'),
+          ('right', Icons.border_right, 'Direita'),
+        ])
+          TB(
+            c: c,
+            small: true,
+            icon: icon,
+            label: label,
+            tooltip: g.sideClosed(side) ? 'Fechado: nada sai por aqui. Toque para abrir' : 'Aberto: a bola pode sair por aqui. Toque para fechar',
+            pressed: g.sideClosed(side),
+            onTap: () => g.toggleSide(side),
+          ),
+        for (final (icon, label, v) in const [
+          (Icons.border_outer, 'Tudo fechado', {'top': true, 'bottom': true, 'left': true, 'right': true}),
+          (Icons.border_clear, 'Tudo aberto', {'top': false, 'bottom': false, 'left': false, 'right': false}),
+          (Icons.horizontal_rule, 'Só o chão', {'top': false, 'bottom': true, 'left': false, 'right': false}),
+        ])
+          TB(c: c, small: true, icon: icon, label: label, onTap: () => g.setSides(v)),
+      ]),
       group('Bancada', [
         TB(c: c, small: true, icon: Icons.grid_4x4, label: 'Grade', tooltip: 'Encaixar de 20 em 20 cm (desligada: de 5 em 5)', pressed: g.egrid, onTap: g.toggleGrid),
-        TB(c: c, small: true, icon: Icons.horizontal_rule, label: 'Chão', tooltip: 'Ligar ou desligar o chão', pressed: lv.ground, onTap: g.toggleGround),
         TB(c: c, small: true, icon: Icons.flip, label: 'Espelhar', tooltip: 'Inverter a fase da esquerda para a direita', onTap: g.mirrorLevel),
       ]),
     ];
