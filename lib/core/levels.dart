@@ -10,6 +10,10 @@ const _noMotor = ['rod', 'water', 'free', 'magN', 'magS'];
 /// Progress.isUnlocked); elas continuam abertas para jogar.
 const kAddedLater = {'l104'};
 
+/// Fases da última leva: levam a etiqueta "NOVA" na tela de Fases até a pessoa
+/// abrir cada uma pela primeira vez.
+final Set<String> kNewLevels = {for (var i = 105; i <= 124; i++) 'l$i'};
+
 /// Capítulos: nome, subtítulo e quantas fases têm, na ordem de [kBuiltin].
 const kChapters = [
   ('Primeiras peças', 'Uma ideia por peça', 9),
@@ -22,9 +26,11 @@ const kChapters = [
   ('Engrenagens', 'Tetos baixos, balsas e gangorras', 10),
   ('Truques', 'Ímãs, guindastes, portas e relógios', 14),
   ('Grandes obras', 'Tudo junto, até a última fase', 11),
+  ('Sem moldura', 'Bordas abertas, tetos fechados e muito vazio', 10),
+  ('Invenções', 'Cada fase pede uma máquina que você nunca fez', 10),
 ];
 
-/// As 104 fases prontas, em ordem crescente de dificuldade, divididas em 10
+/// As 124 fases prontas, em ordem crescente de dificuldade, divididas em 12
 /// capítulos por tema. Cada fase pede uma ideia própria. As ids não seguem a
 /// ordem porque as fases mantêm a id original (o progresso salvo usa a id). Cada fase tem uma
 /// solução de referência em test/levels_test.dart, que confere que ela vence,
@@ -1207,6 +1213,168 @@ List<Level> buildBuiltinLevels() => [
         tip: 'A última: gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!',
         ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 160, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(560, 508, 600, 508)], seesaws: [_s(350, 500, 550, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(670, 508), Pt(670, 308), 160, 1.5)], doors: [R(860, 140, 25, 160)], buttons: [Pt(-10, 500)],
         targets: Targets(t: 5.6, n: 8, c: 120),
+      ),
+      // ---------- capítulo: Sem moldura ----------
+      // 105
+      Level(
+        id: 'l105',
+        name: 'Piscina de caixas',
+        tip: 'O fosso está cheio de caixas soltas. Atravesse por cima delas e suba do outro lado.',
+        looseBall: true, ground: false, zone: R(30, 220, 240, 180), goal: R(860, 250, 130, 110), ball: Pt(150, 350), blocks: [R(0, 400, 300, 160), R(700, 360, 300, 200), R(300, 540, 400, 20)], crates: [for (var j = 0; j < 4; j++) for (var i = 0; i < 12; i++) R(304.0 + i * 33, 499.0 - 31 * j, 30, 30)],
+        targets: Targets(t: 2.6, n: 6, c: 90),
+      ),
+      // 106
+      Level(
+        id: 'l106',
+        name: 'Catraca',
+        tip: 'As tábuas em pé giram, mas não saem do lugar. Passe por elas sem perder a bola nem travar.',
+        looseBall: true, zone: R(30, 330, 240, 170), goal: R(860, 390, 130, 110), ball: Pt(150, 450), blocks: [R(330, 0, 480, 300)], seesaws: [_s(420, 312, 420, 488), _s(600, 312, 600, 488), _s(770, 312, 770, 488)],
+        targets: Targets(t: 2.7, n: 6, c: 90),
+      ),
+      // 107
+      Level(
+        id: 'l107',
+        name: 'Campainha',
+        tip: 'O botão está no alto, na parede de trás. Construa algo parado que bata nele enquanto a bola segue.',
+        topClosed: true, zone: R(70, 110, 310, 390), goal: R(870, 400, 120, 100), ball: Pt(330, 450), blocks: [R(0, 150, 60, 24), R(560, 0, 40, 330)], doors: [R(565, 330, 30, 170)], buttons: [Pt(30, 150)],
+        targets: Targets(t: 1.7, n: 7, c: 85),
+      ),
+      // 108
+      Level(
+        id: 'l108',
+        name: 'Vira-volta',
+        tip: 'A meta fica embaixo de onde você começa. Depois da queda, a engenhoca tem que andar para o outro lado.',
+        zone: R(30, 50, 260, 200), goal: R(20, 390, 130, 110), ball: Pt(150, 190), blocks: [R(0, 250, 560, 40)],
+        targets: Targets(t: 4.1, n: 3, c: 60),
+      ),
+      // 109
+      Level(
+        id: 'l109',
+        name: 'Teleférico',
+        tip: 'Sem motor e sem chão. O cabo passa por cima da meta: a bola precisa ir pendurada, na altura certa.',
+        ground: false, leftOpen: true, rightOpen: true, zone: R(30, 40, 260, 280), goal: R(700, 400, 110, 90), ball: Pt(150, 270), plats: [_s(40, 140, 900, 320)], blocks: [R(480, 460, 180, 100), R(660, 490, 340, 70)], allowed: _noMotor,
+        targets: Targets(t: 3.3, n: 2, c: 20),
+      ),
+      // 110
+      Level(
+        id: 'l110',
+        name: 'Estrela',
+        tip: 'Degraus altos demais para rodas. Invente uma roda que não seja redonda.',
+        topClosed: true, zone: R(30, 270, 270, 230), goal: R(870, 30, 120, 120), ball: Pt(170, 400), blocks: [R(340, 430, 120, 70), R(460, 360, 120, 140), R(580, 290, 120, 210), R(700, 220, 120, 280), R(820, 150, 180, 350)],
+        targets: Targets(t: 4.6, n: 7, c: 85),
+      ),
+      // 111
+      Level(
+        id: 'l111',
+        name: 'Madeira!',
+        tip: 'A bola está no topo de uma torre de caixas. Derrube a torre para o lado certo.',
+        looseBall: true, rightOpen: true, zone: R(30, 200, 280, 300), goal: R(660, 270, 170, 130), ball: Pt(420, 158), blocks: [R(660, 400, 170, 100)], crates: [for (var i = 0; i < 8; i++) R(400, 460.0 - i * 40, 40, 40)],
+        targets: Targets(t: 2.3, n: 5, c: 80),
+      ),
+      // 112
+      Level(
+        id: 'l112',
+        name: 'Avalanche',
+        tip: 'Sem motor. Em 2 s a porta sobe e as caixas descem a ladeira: prepare algo que aproveite o empurrão.',
+        zone: R(350, 330, 220, 170), goal: R(790, 370, 150, 130), ball: Pt(420, 470), plats: [_s(-10, 80, 310, 496)], doors: [R(266, 120, 16, 320)], crates: [for (final (x, y) in [(210.0, 301.0), (158.0, 233.4), (106.0, 165.8)]) for (var j = 0; j < 3; j++) R(x, y - j * 51, 50, 50)], blocks: [R(650, 476, 60, 24)], allowed: _noMotor,
+        targets: Targets(t: 9.7, n: 1, c: 15),
+      ),
+      // 113
+      Level(
+        id: 'l113',
+        name: 'Apoio no teto',
+        tip: 'O vão é mais largo do que parece, e o carro tomba para a frente. O teto pode ajudar a segurar.',
+        ground: false, rightOpen: true, zone: R(30, 260, 260, 240), goal: R(860, 380, 130, 120), ball: Pt(160, 450), plats: [_s(0, 508, 300, 508), _s(490, 508, 1000, 508)], blocks: [R(0, 190, 720, 60)],
+        targets: Targets(t: 2.5, n: 6, c: 95),
+      ),
+      // 114
+      Level(
+        id: 'l114',
+        name: 'Estacas',
+        tip: 'Só três estacas finas no meio do vazio. Quem é curto cai entre uma e outra.',
+        ground: false, leftOpen: true, rightOpen: true, zone: R(20, 330, 330, 170), goal: R(880, 380, 120, 120), ball: Pt(160, 450), plats: [_s(0, 508, 350, 508)], blocks: [R(525, 500, 20, 60), R(720, 500, 20, 60), R(915, 500, 85, 60)],
+        targets: Targets(t: 2.8, n: 8, c: 125),
+      ),
+      // ---------- capítulo: Invenções ----------
+      // 115
+      Level(
+        id: 'l115',
+        name: 'Pistões',
+        tip: 'O chão sobe e desce a cada 2 s. Suba de pistão em pistão com a bola solta.',
+        topClosed: true, looseBall: true, zone: R(30, 330, 230, 170), goal: R(870, 40, 120, 110), ball: Pt(150, 450), blocks: [R(420, 390, 90, 110), R(640, 270, 90, 230), R(860, 150, 140, 350)], doors: [R(300, 500, 118, 112), R(512, 390, 126, 122), R(732, 270, 126, 122)],
+        targets: Targets(t: 10.7, n: 6, c: 90),
+      ),
+      // 116
+      Level(
+        id: 'l116',
+        name: 'Chaminé',
+        tip: 'Só há duas paredes e um teto. Suba apertado entre elas.',
+        topClosed: true, zone: R(420, 330, 160, 170), goal: R(420, 0, 160, 90), ball: Pt(500, 470), blocks: [R(300, 90, 120, 410), R(580, 90, 120, 410)],
+        targets: Targets(t: 1.0, n: 3, c: 60),
+      ),
+      // 117
+      Level(
+        id: 'l117',
+        name: 'Demolição',
+        tip: 'Uma parede de caixas fecha o túnel. Empurre tudo para fora: a direita está aberta.',
+        rightOpen: true, zone: R(30, 300, 270, 200), goal: R(840, 400, 130, 100), ball: Pt(160, 450), blocks: [R(380, 0, 460, 325)], crates: [for (var i = 0; i < 3; i++) for (var j = 0; j < 4; j++) R(460.0 + i * 41, 460.0 - j * 40, 40, 40)],
+        targets: Targets(t: 2.4, n: 5, c: 80),
+      ),
+      // 118
+      Level(
+        id: 'l118',
+        name: 'Pêndulo',
+        tip: 'Sem motor. A área verde acaba antes do vão, mas o que balança pode ir além dela.',
+        ground: false, zone: R(60, 80, 300, 420), goal: R(500, 180, 110, 100), ball: Pt(120, 160), plats: [_s(0, 508, 380, 508)], blocks: [R(500, 280, 110, 280)], allowed: _noMotor,
+        targets: Targets(t: 1.4, n: 4, c: 25),
+      ),
+      // 119
+      Level(
+        id: 'l119',
+        name: 'Pregos',
+        tip: 'A bola cai entre os pregos. Com só \$20 em barras, desvie a queda até a divisória certa.',
+        looseBall: true, zone: R(360, 215, 280, 110), goal: R(255, 440, 90, 60), ball: Pt(505, 50), plats: [for (var j = 0; j < 5; j++) for (var i = 0; i < 8; i++) if (j != 2 || i < 3 || i > 4) _s(147.0 + i * 100 + (j.isOdd ? 50 : 0), 130.0 + j * 70, 153.0 + i * 100 + (j.isOdd ? 50 : 0), 130.0 + j * 70)], blocks: [for (var i = 0; i < 8; i++) R(140.0 + i * 100, 450, 10, 50)], allowed: ['rod', 'water'], budget: 20,
+        targets: Targets(t: 3.7, n: 2, c: 20),
+      ),
+      // 120
+      Level(
+        id: 'l120',
+        name: 'De cabeça para baixo',
+        tip: 'Não há chão até a meta, só um teto cheio de ímãs. Ande por ele.',
+        ground: false, rightOpen: true, zone: R(120, 240, 220, 260), goal: R(850, 240, 120, 130), ball: Pt(200, 440), plats: [_s(0, 508, 340, 508)], blocks: [R(100, 170, 880, 70)], magnets: [for (var i = 0; i < 14; i++) FixedMag(140.0 + i * 60, 220, 'S')],
+        targets: Targets(t: 4.2, n: 3, c: 60),
+      ),
+      // 121
+      Level(
+        id: 'l121',
+        name: 'O trem',
+        tip: 'O trem passa lá embaixo, vem de fora da tela e não espera. Chegue à beirada na hora certa.',
+        ground: false, leftOpen: true, rightOpen: true, zone: R(300, 120, 240, 140), goal: R(820, 340, 160, 135), ball: Pt(400, 210), blocks: [R(300, 260, 200, 30), R(640, 0, 60, 370)], lifts: [Lift(Pt(-160, 470), Pt(1160, 470), 220, 0, 160)],
+        targets: Targets(t: 5.6, n: 1, c: 25),
+      ),
+      // 122
+      Level(
+        id: 'l122',
+        name: 'Tacada',
+        tip: 'A bola está parada na beira, sem nada em volta. Construa um taco e acerte a força.',
+        ground: false, leftOpen: true, rightOpen: true, looseBall: true, zone: R(40, 150, 260, 290), goal: R(560, 200, 220, 190), ball: Pt(330, 398), plats: [_s(0, 448, 290, 448)], blocks: [R(310, 420, 40, 140), R(560, 390, 220, 170)],
+        targets: Targets(t: 1.2, n: 6, c: 60),
+      ),
+      // 123
+      Level(
+        id: 'l123',
+        name: 'Canhão',
+        tip: 'A bola desce rolando até você, devagar demais para pular o vão. Faça uma máquina que a dispare.',
+        ground: false, rightOpen: true, looseBall: true, zone: R(330, 230, 240, 262), goal: R(760, 230, 210, 190), ball: Pt(60, 170), plats: [_s(20, 200, 330, 380), _s(320, 500, 580, 500)], blocks: [R(760, 420, 240, 140)],
+        targets: Targets(t: 2.8, n: 7, c: 75),
+      ),
+      // 124
+      Level(
+        id: 'l124',
+        name: 'A grande fuga',
+        tip: 'Catraca, caixas no caminho e um pistão até o alto, com a bola solta e o vazio dos dois lados. A última de todas!',
+        ground: false, topClosed: true, leftOpen: true, rightOpen: true, looseBall: true, zone: R(40, 330, 300, 170), goal: R(880, 180, 110, 120), ball: Pt(240, 440), plats: [_s(0, 508, 350, 508)], seesaws: [_s(455, 325, 455, 480)], blocks: [R(420, 500, 250, 60), R(400, 200, 230, 110), R(800, 300, 200, 260)], crates: [R(560, 460, 40, 40), R(560, 420, 40, 40)], doors: [R(672, 500, 126, 206)],
+        targets: Targets(t: 11.8, n: 6, c: 90),
       ),
     ];
 

@@ -334,6 +334,124 @@ const kEn = <String, String>{
       'Seals: whoever beats a community level with an account picks ready-made seals (Creative, Hard, Funny, Polished), on the win panel or on the level page. The level shows how many people picked each one, the card shows the most picked, and the Community can filter by seal.',
   'Métricas (só para quem administra): a lista de dias mostra quantos aparelhos e quantas contas jogaram. Tocar num dia mostra quem jogou com a conta, com apelido, e-mail, nome, quando a conta foi criada, o último acesso e quantas fases venceu, e um botão copia os e-mails.': 'Metrics (admins only): the list of days shows how many devices and accounts played. Tapping a day shows who played with an account, with nickname, email, name, when the account was created, last sign-in and how many levels they beat, and a button copies the emails.',
   "Privacidade: a página explica o que a administração do jogo vê das contas.": "Privacy: the page explains what the game's admins can see about accounts.",
+  '20 fases novas, em dois capítulos no fim do jogo: "Sem moldura" e "Invenções". Elas têm a etiqueta "NOVA" na tela de Fases até você abrir cada uma.':
+      '20 new levels, in two chapters at the end of the game: "No frame" and "Inventions". They carry a "NEW" tag on the Levels screen until you open each one.',
+  'Editor: em "Bordas da fase", quatro botões fecham ou abrem cada lado (em cima, embaixo, à esquerda e à direita), e três atalhos mudam todos de uma vez.':
+      'Editor: under "Level borders", four buttons close or open each side (top, bottom, left and right), and three shortcuts change them all at once.',
+  'Na bancada, o lado fechado aparece com linha cheia, e o lado aberto, com linha tracejada.':
+      'On the bench, a closed side has a solid line and an open side has a dashed line.',
+  'Tela inicial: todos os cartões têm o mesmo tamanho.':
+      'Home screen: all the cards are the same size.',
+  'Piscina de caixas':
+      'Box pool',
+  'O fosso está cheio de caixas soltas. Atravesse por cima delas e suba do outro lado.':
+      'The pit is full of loose boxes. Cross over them and climb out on the other side.',
+  'Catraca':
+      'Turnstile',
+  'As tábuas em pé giram, mas não saem do lugar. Passe por elas sem perder a bola nem travar.':
+      'The upright planks spin but stay in place. Get past them without losing the ball or jamming.',
+  'Campainha':
+      'Doorbell',
+  'O botão está no alto, na parede de trás. Construa algo parado que bata nele enquanto a bola segue.':
+      'The button is high on the back wall. Build something that stays put and hits it while the ball moves on.',
+  'Vira-volta':
+      'Turnaround',
+  'A meta fica embaixo de onde você começa. Depois da queda, a engenhoca tem que andar para o outro lado.':
+      'The goal is below where you start. After the fall, the contraption has to drive the other way.',
+  'Teleférico':
+      'Cable car',
+  'Sem motor e sem chão. O cabo passa por cima da meta: a bola precisa ir pendurada, na altura certa.':
+      'No motor and no ground. The cable runs above the goal: the ball has to hang from it, at the right height.',
+  'Estrela':
+      'Star',
+  'Degraus altos demais para rodas. Invente uma roda que não seja redonda.':
+      'Steps too tall for wheels. Invent a wheel that is not round.',
+  'Madeira!':
+      'Timber!',
+  'A bola está no topo de uma torre de caixas. Derrube a torre para o lado certo.':
+      'The ball sits on top of a tower of boxes. Knock the tower over the right way.',
+  'Avalanche':
+      'Avalanche',
+  'Sem motor. Em 2 s a porta sobe e as caixas descem a ladeira: prepare algo que aproveite o empurrão.':
+      'No motor. In 2 s the door rises and the boxes slide down the slope: set up something that uses the push.',
+  'Apoio no teto':
+      'Ceiling support',
+  'O vão é mais largo do que parece, e o carro tomba para a frente. O teto pode ajudar a segurar.':
+      'The gap is wider than it looks, and the car tips forward. The ceiling can help hold it.',
+  'Estacas':
+      'Stakes',
+  'Só três estacas finas no meio do vazio. Quem é curto cai entre uma e outra.':
+      'Just three thin stakes in the middle of the void. Anything short falls between them.',
+  'Pistões':
+      'Pistons',
+  'O chão sobe e desce a cada 2 s. Suba de pistão em pistão com a bola solta.':
+      'The floor goes up and down every 2 s. Climb from piston to piston with the ball loose.',
+  'Chaminé':
+      'Chimney',
+  'Só há duas paredes e um teto. Suba apertado entre elas.':
+      'There are only two walls and a ceiling. Squeeze your way up between them.',
+  'Demolição':
+      'Demolition',
+  'Uma parede de caixas fecha o túnel. Empurre tudo para fora: a direita está aberta.':
+      'A wall of boxes blocks the tunnel. Push it all out: the right side is open.',
+  'Pêndulo':
+      'Pendulum',
+  'Sem motor. A área verde acaba antes do vão, mas o que balança pode ir além dela.':
+      'No motor. The green area ends before the gap, but whatever swings can go beyond it.',
+  'Pregos':
+      'Pegs',
+  'A bola cai entre os pregos. Com só \$20 em barras, desvie a queda até a divisória certa.':
+      'The ball falls through the pegs. With only \$20 of rods, steer the fall into the right slot.',
+  'De cabeça para baixo':
+      'Upside down',
+  'Não há chão até a meta, só um teto cheio de ímãs. Ande por ele.':
+      'There is no ground on the way to the goal, just a ceiling full of magnets. Travel along it.',
+  'O trem':
+      'The train',
+  'O trem passa lá embaixo, vem de fora da tela e não espera. Chegue à beirada na hora certa.':
+      'The train runs far below, comes from off screen and does not wait. Reach the edge at the right moment.',
+  'Tacada':
+      'Golf shot',
+  'A bola está parada na beira, sem nada em volta. Construa um taco e acerte a força.':
+      'The ball sits still on the edge, with nothing around it. Build a club and get the strength right.',
+  'Canhão':
+      'Cannon',
+  'A bola desce rolando até você, devagar demais para pular o vão. Faça uma máquina que a dispare.':
+      'The ball rolls down to you, too slow to clear the gap. Build a machine that fires it.',
+  'A grande fuga':
+      'The great escape',
+  'Catraca, caixas no caminho e um pistão até o alto, com a bola solta e o vazio dos dois lados. A última de todas!':
+      'A turnstile, boxes in the way and a piston to the top, with the ball loose and the void on both sides. The very last one!',
+  'Sem moldura':
+      'No frame',
+  'Bordas abertas, tetos fechados e muito vazio':
+      'Open borders, closed ceilings and plenty of void',
+  'Invenções':
+      'Inventions',
+  'Cada fase pede uma máquina que você nunca fez':
+      'Each level needs a machine you have never built',
+  'NOVA':
+      'NEW',
+  'Bordas da fase':
+      'Level borders',
+  'Em cima':
+      'Top',
+  'Embaixo':
+      'Bottom',
+  'Esquerda':
+      'Left',
+  'Direita':
+      'Right',
+  'Tudo fechado':
+      'All closed',
+  'Tudo aberto':
+      'All open',
+  'Só o chão':
+      'Ground only',
+  'Fechado: nada sai por aqui. Toque para abrir':
+      'Closed: nothing gets out here. Tap to open',
+  'Aberto: a bola pode sair por aqui. Toque para fechar':
+      'Open: the ball can get out here. Tap to close',
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',

@@ -277,6 +277,26 @@ Map<String, (List<Part>, Pt?)> solutionsWithBall() {
     'l98': cageB(140, 50, w: 50, half: 20),
     'l99': ([wh('cw', 80, 460, 40), wh('cw', 240, 460, 40), rod(80, 460, 240, 460), rod(80, 460, 160, 434), rod(160, 434, 240, 460)], Pt(160, 434)),
     'l100': ([...cageB(240, 40, w: 60, half: 30).$1, wh('ccw', 70, 476, 24), rod(70, 476, 75, 434, 'water')], cageB(240, 40, w: 60, half: 30).$2),
+    'l105': ([rod(102, 348, 208, 348), rod(102, 348, 116, 279), rod(208, 348, 194, 279), rod(116, 279, 194, 279), wh('cw', 102, 348, 52), wh('cw', 208, 348, 52)], Pt(155, 322)),
+    'l106': ([rod(132, 469, 234, 469), rod(132, 469, 143, 411), rod(234, 469, 223, 411), rod(143, 411, 223, 411), wh('cw', 132, 469, 31), wh('cw', 234, 469, 31)], Pt(183, 443)),
+    'l107': ([wh('ccw', 109, 212, 30), rod(109, 212, 80, 490, 'water'), rod(109, 212, 240, 490, 'water'), rod(80, 490, 240, 490, 'water'), rod(79, 212, 160, 118), rod(109, 182, 160, 118), wh('cw', 335, 460, 40)], Pt(335, 460)),
+    'l108': ([wh('cw', 125, 213, 37), wh('ccw', 196, 199, 51), rod(125, 213, 196, 199)], Pt(125, 213)),
+    'l109': ([wh('free', 200, 149, 16), rod(200, 149, 200, 314, 'water')], Pt(200, 314)),
+    'l110': ([wh('cw', 148, 412, 58), rod(206, 412, 230, 412), rod(148, 470, 230, 412), rod(148, 470, 148, 494), rod(90, 412, 148, 494), rod(90, 412, 66, 412), rod(148, 354, 66, 412)], Pt(148, 412)),
+    'l111': ([wh('cw', 117, 451, 49), wh('cw', 236, 451, 49), rod(117, 451, 236, 451), rod(117, 451, 185, 226), rod(236, 451, 185, 226)], null),
+    'l112': ([wh('free', 485, 445, 55)], Pt(485, 445)),
+    'l113': ([wh('cw', 91, 440, 60), wh('cw', 268, 480, 20), wh('free', 78, 298, 37), rod(91, 440, 268, 480), rod(91, 440, 78, 298), rod(268, 480, 78, 298)], Pt(78, 298)),
+    'l114': ([wh('cw', 70, 452, 48), wh('cw', 179, 452, 48), wh('cw', 288, 452, 48), rod(70, 452, 179, 452), rod(179, 452, 288, 452), rod(70, 452, 205, 335), rod(179, 452, 205, 335), rod(288, 452, 205, 335)], Pt(205, 335)),
+    'l115': ([rod(104, 465, 168, 465), rod(104, 465, 99, 386), rod(168, 465, 173, 386), rod(99, 386, 173, 386), wh('cw', 104, 465, 35), wh('cw', 168, 465, 35)], Pt(136, 439)),
+    'l116': ([wh('ccw', 469, 381, 48), wh('cw', 529, 395, 50), rod(469, 381, 529, 395)], Pt(529, 395)),
+    'l117': ([wh('cw', 96, 440, 60), wh('cw', 193, 473, 27), rod(96, 440, 193, 473), rod(96, 440, 219, 429), rod(193, 473, 219, 429)], Pt(219, 429)),
+    'l118': ([rod(358, 98, 200, 490, 'water'), rod(358, 98, 347, 490, 'water'), rod(200, 490, 347, 490, 'water'), rod(358, 98, 162, 83)], Pt(162, 83)),
+    'l119': ([rod(409, 323, 604, 278), rod(604, 278, 576, 240)], null),
+    'l120': ([wh('ccw', 247, 260, 19), Part.mag('N', Pt(247, 260)), rod(247, 260, 247, 285, 'water')], Pt(247, 285)),
+    'l121': ([wh('cw', 444, 238, 22)], Pt(444, 238)),
+    'l122': ([wh('ccw', 220, 269, 40), rod(220, 269, 128, 430, 'water'), rod(220, 269, 180, 430, 'water'), rod(128, 430, 180, 430, 'water'), rod(220, 309, 243, 366), rod(180, 269, 243, 366)], null),
+    'l123': ([wh('ccw', 396, 302, 48), wh('cw', 426, 430, 60), rod(426, 430, 335, 486, 'water'), rod(426, 430, 546, 486, 'water'), rod(335, 486, 546, 486, 'water'), rod(396, 302, 335, 486, 'water'), rod(396, 302, 546, 486, 'water')], null),
+    'l124': ([rod(71, 473, 165, 473), rod(71, 473, 81, 417), rod(165, 473, 155, 417), rod(81, 417, 155, 417), wh('cw', 71, 473, 27), wh('cw', 165, 473, 27)], Pt(118, 447)),
   };
 }
 
@@ -413,16 +433,33 @@ Map<String, Map<String, List<Part>>> tooSimple() {
     'l98': {'carrinho de exemplo': sampleFor(l['l98']!, l['l98']!.ball) ?? []},
     'l99': {'roda grande na bola': axle(l['l99']!, 60)},
     'l100': {'carrinho de exemplo': sampleFor(l['l100']!, l['l100']!.ball) ?? []},
+    // ---------- Sem moldura e Invenções ----------
+    'l107': {for (final r in [28.0, 40.0, 60.0]) 'só a roda r${r.round()}': axle(l['l107']!, r)},
+    'l108': {for (final r in [28.0, 40.0, 60.0]) 'só a roda r${r.round()}': axle(l['l108']!, r), 'carro rígido': rigid(l['l108']!, 40, 100)},
+    'l109': {'nada': none()},
+    'l110': {for (final r in [40.0, 60.0]) 'roda redonda r${r.round()}': axle(l['l110']!, r), 'carro rígido': rigid(l['l110']!, 60, 100)},
+    'l111': {'nada': none()},
+    'l112': {'nada': none()},
+    'l113': {for (final r in [28.0, 40.0, 60.0]) 'roda r${r.round()}': axle(l['l113']!, r), 'carro rígido': rigid(l['l113']!, 60, 100)},
+    'l114': {for (final r in [28.0, 40.0, 60.0]) 'roda r${r.round()}': axle(l['l114']!, r), 'carro rígido': rigid(l['l114']!, 60, 100)},
+    'l116': {for (final r in [28.0, 40.0, 60.0]) 'uma roda só r${r.round()}': axle(l['l116']!, r)},
+    'l117': {for (final r in [28.0, 40.0, 60.0]) 'roda r${r.round()}': axle(l['l117']!, r), 'carro rígido': rigid(l['l117']!, 60, 100)},
+    'l118': {'nada': none()},
+    'l119': {'nada': none()},
+    'l120': {for (final r in [28.0, 40.0, 60.0]) 'roda sem ímã r${r.round()}': axle(l['l120']!, r)},
+    'l122': {'nada': none()},
+    'l123': {'nada': none()},
+    'l124': {'carrinho de exemplo': sampleFor(l['l124']!, l['l124']!.ball) ?? []},
   };
 }
 
 void main() {
   setUpAll(() async => initializeForge2D());
 
-  test('são 104 fases em 10 capítulos, e cada uma tem solução de referência', () {
-    expect(kBuiltin, hasLength(104));
-    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 104);
-    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(104));
+  test('são 124 fases em 12 capítulos, e cada uma tem solução de referência', () {
+    expect(kBuiltin, hasLength(124));
+    expect(kChapters.map((c) => c.$3).fold(0, (a, b) => a + b), 124);
+    expect(kBuiltin.map((l) => l.id).toSet(), hasLength(124));
     expect(solutions().keys.toList(), kBuiltin.map((l) => l.id).toList());
   });
 

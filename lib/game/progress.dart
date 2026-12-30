@@ -86,6 +86,13 @@ class Progress {
     store.set('published', _published.toList());
   }
 
+  /// Fases novas que a pessoa já abriu (perdem a etiqueta "NOVA").
+  late final Set<String> _seen = store.get<List>('seen', []).whereType<String>().toSet();
+  bool isNew(String id) => kNewLevels.contains(id) && !_seen.contains(id) && !isDone(id);
+  void markSeen(String id) {
+    if (kNewLevels.contains(id) && _seen.add(id)) store.set('seen', _seen.toList());
+  }
+
   bool isCustom(String? id) => custom.any((c) => c.id == id);
 
   String? get currentId => store.get<Object?>('cur', null) as String?;
