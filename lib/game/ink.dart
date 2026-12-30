@@ -205,6 +205,19 @@ class Ink {
     }
   }
 
+  /// As bordas da fase: linha cheia no lado fechado, tracejada no aberto. Com
+  /// chão, o de baixo já aparece no próprio chão.
+  void borders(Level lv) {
+    const a = 1.5, r = kW - 1.5, b = kH - 1.5;
+    void side(double x0, double y0, double x1, double y1, bool closed) => closed
+        ? line(x0, y0, x1, y1, stroke(c.ink, 3))
+        : dashLine(Offset(x0, y0), Offset(x1, y1), stroke(c.muted, 1.5), 10, 8);
+    side(a, a, r, a, lv.topClosed);
+    side(a, a, a, b, !lv.leftOpen);
+    side(r, a, r, b, !lv.rightOpen);
+    if (!lv.ground) side(a, b, r, b, false);
+  }
+
   void zones(Level lv) {
     final zr = Rect.fromLTWH(lv.zone.x, lv.zone.y, lv.zone.w, lv.zone.h);
     final gr = Rect.fromLTWH(lv.goal.x, lv.goal.y, lv.goal.w, lv.goal.h);

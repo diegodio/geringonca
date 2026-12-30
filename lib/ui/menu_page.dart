@@ -407,7 +407,9 @@ class _HomeCard extends StatelessWidget {
   const _HomeCard({required this.c, required this.width, required this.icon, required this.title, required this.sub, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) {
+    final style = withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.muted));
+    return SizedBox(
         width: width,
         child: Material(
           color: c.paper,
@@ -420,14 +422,19 @@ class _HomeCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(icon, color: c.accent, size: 26),
                 const SizedBox(height: 8),
-                Text(title, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: withSymbols(GoogleFonts.chakraPetch(fontSize: 18, fontWeight: FontWeight.w700, color: c.ink))),
                 const SizedBox(height: 2),
-                Text(sub, maxLines: 2, style: withSymbols(GoogleFonts.ibmPlexSans(fontSize: 12.5, color: c.muted))),
+                // duas linhas sempre reservadas: todos os cartões têm a mesma altura
+                Stack(children: [
+                  ExcludeSemantics(child: Opacity(opacity: 0, child: Text(' \n ', maxLines: 2, style: style))),
+                  Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
+                ]),
               ]),
             ),
           ),
         ),
       );
+  }
 }
 
 /// Cartão de uma fase: miniatura da bancada, número, nome, medalhas e situação
@@ -495,6 +502,16 @@ class _LevelCard extends StatelessWidget {
                     ),
                     child: Text(number!.toString().padLeft(2, '0'),
                         style: withSymbols(GoogleFonts.chakraPetch(fontSize: 15, height: 1.1, fontWeight: FontWeight.w700, color: c.paper))),
+                  ),
+                ),
+              if (pr.isNew(id))
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(8, 3, 7, 3),
+                    decoration: BoxDecoration(color: c.zone, borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(8))),
+                    child: Text(tr('NOVA'), style: withSymbols(GoogleFonts.chakraPetch(fontSize: 12, height: 1.1, fontWeight: FontWeight.w700, color: c.paper))),
                   ),
                 ),
               if (done)

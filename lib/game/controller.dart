@@ -492,6 +492,7 @@ class GameController extends GameState with _BuildTools, _CameraInput, _RunContr
   void selectLevel(String id) {
     level = progress.find(id) ?? kBuiltin[0];
     progress.currentId = level.id;
+    progress.markSeen(level.id!);
     final saved = progress.savedBall(level.id!);
     ball0 = saved != null && level.zone.contains(saved) ? saved : level.ball.copy();
     parts = progress.savedParts(level.id!) ?? (level.id == 'l1' ? sampleFor(level, ball0) ?? [] : []);

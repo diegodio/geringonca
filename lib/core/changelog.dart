@@ -14,6 +14,16 @@ typedef ChangelogEntry = ({String version, String date, List<String> items});
 
 const List<ChangelogEntry> kChangelog = [
   (
+    version: '0.43.00',
+    date: '2026-12-30',
+    items: [
+      '20 fases novas, em dois capítulos no fim do jogo: "Sem moldura" e "Invenções". Elas têm a etiqueta "NOVA" na tela de Fases até você abrir cada uma.',
+      'Editor: em "Bordas da fase", quatro botões fecham ou abrem cada lado (em cima, embaixo, à esquerda e à direita), e três atalhos mudam todos de uma vez.',
+      'Na bancada, o lado fechado aparece com linha cheia, e o lado aberto, com linha tracejada.',
+      'Tela inicial: todos os cartões têm o mesmo tamanho.',
+    ],
+  ),
+  (
     version: '0.42.01',
     date: '2026-12-29',
     items: [

@@ -157,6 +157,30 @@ mixin _LevelEditor on GameState {
     notifyListeners();
   }
 
+  /// O lado da fase está fechado? [side]: top, left, right ou bottom (o chão).
+  bool sideClosed(String side) => switch (side) {
+        'top' => editLevel!.topClosed,
+        'left' => !editLevel!.leftOpen,
+        'right' => !editLevel!.rightOpen,
+        _ => editLevel!.ground,
+      };
+
+  /// Fecha ou abre um lado da fase.
+  void toggleSide(String side) => setSides({side: !sideClosed(side)});
+
+  /// Muda vários lados de uma vez (true = fechado); os que não vêm ficam como estão.
+  void setSides(Map<String, bool> closed) {
+    if (closed.entries.every((e) => sideClosed(e.key) == e.value)) return;
+    _pushEU();
+    final lv = editLevel!;
+    lv
+      ..topClosed = closed['top'] ?? lv.topClosed
+      ..leftOpen = !(closed['left'] ?? !lv.leftOpen)
+      ..rightOpen = !(closed['right'] ?? !lv.rightOpen)
+      ..ground = closed['bottom'] ?? lv.ground;
+    notifyListeners();
+  }
+
   void setEditName(String v) => editLevel?.name = v;
   void setEditTip(String v) => editLevel?.tip = v.length > 160 ? v.substring(0, 160) : v;
 
@@ -281,6 +305,10 @@ mixin _LevelEditor on GameState {
     }
     lv.buttons.forEach(pt);
     pt(lv.ball);
+    final left = lv.leftOpen;
+    lv
+      ..leftOpen = lv.rightOpen
+      ..rightOpen = left;
     say(tr('Fase espelhada.'));
     notifyListeners();
   }

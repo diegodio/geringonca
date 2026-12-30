@@ -75,7 +75,9 @@ class OficinaGame extends FlameGame {
           (i) => i.zones(g.cur)),
       // rodando, só dá para guardar se nada do cenário se mexe (elevador, gangorra, porta, botão)
       _CachedLayer(this, 2, () => g.mode == Mode.edit || (g.mode == Mode.run && _movingScenery) ? null : 'cenario|${_levelKey()}',
-          (i) => i.scenery(g.cur, g.mode == Mode.run ? g.sim : null)),
+          (i) => i
+            ..scenery(g.cur, g.mode == Mode.run ? g.sim : null)
+            ..borders(g.cur)),
       // rastro da tentativa atual, ou o da última tentativa (mais claro) enquanto se constrói
       _Layer(this, 4, (i) {
         if (!g.trailOn || g.mode == Mode.edit) return;

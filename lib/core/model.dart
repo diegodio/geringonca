@@ -254,6 +254,10 @@ class Level {
   String? id;
   String name, tip;
   bool ground;
+
+  /// As outras bordas da fase. O padrão é o de sempre: lados fechados e topo
+  /// aberto. Só o que foge do padrão vai no JSON, para as fases antigas ficarem iguais.
+  bool topClosed, leftOpen, rightOpen;
   R zone, goal;
   Pt ball;
   List<R> blocks, doors;
@@ -293,6 +297,9 @@ class Level {
     required this.name,
     this.tip = '',
     this.ground = true,
+    this.topClosed = false,
+    this.leftOpen = false,
+    this.rightOpen = false,
     required this.zone,
     required this.goal,
     required this.ball,
@@ -332,6 +339,9 @@ class Level {
         'name': name,
         'tip': tip,
         'ground': ground,
+        if (topClosed) 'topClosed': true,
+        if (leftOpen) 'leftOpen': true,
+        if (rightOpen) 'rightOpen': true,
         'zone': zone.toJson(),
         'goal': goal.toJson(),
         'ball': ball.toJson(),
@@ -370,6 +380,9 @@ class Level {
       name: (m['name'] ?? 'Fase importada').toString().substring(0, math.min(40, (m['name'] ?? 'Fase importada').toString().length)),
       tip: (m['tip'] ?? '').toString().substring(0, math.min(160, (m['tip'] ?? '').toString().length)),
       ground: m['ground'] != false,
+      topClosed: m['topClosed'] == true,
+      leftOpen: m['leftOpen'] == true,
+      rightOpen: m['rightOpen'] == true,
       zone: R.fromJson(m['zone']) ?? zone0(),
       goal: R.fromJson(m['goal']) ?? R(790, 360, 180, 140),
       ball: Pt.fromJson(m['ball']) ?? Pt(170, 440),
