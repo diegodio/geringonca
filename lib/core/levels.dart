@@ -25,7 +25,7 @@ const kChapters = [
   ('Mestre de obras', 'Tudo junto, do jeito difícil', 9),
   ('Engrenagens', 'Tetos baixos, balsas e gangorras', 10),
   ('Truques', 'Ímãs, guindastes, portas e relógios', 14),
-  ('Grandes obras', 'Tudo junto, até a última fase', 11),
+  ('Grandes obras', 'Tudo junto, em obras maiores', 11),
   ('Sem moldura', 'Bordas abertas, tetos fechados e muito vazio', 10),
   ('Invenções', 'Cada fase pede uma máquina que você nunca fez', 10),
 ];
@@ -1210,7 +1210,7 @@ List<Level> buildBuiltinLevels() => [
       Level(
         id: 'l100',
         name: 'Centenário',
-        tip: 'A última: gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!',
+        tip: 'Gangorra, elevador e a porta com o botão lá atrás, com a bola solta. Parabéns por chegar até aqui!',
         ground: false, looseBall: true, zone: R(40, 330, 300, 170), goal: R(890, 160, 100, 140), ball: Pt(240, 440), plats: [_s(0, 508, 340, 508), _s(560, 508, 600, 508)], seesaws: [_s(350, 500, 550, 500)], blocks: [R(760, 300, 240, 200)], lifts: [Lift(Pt(670, 508), Pt(670, 308), 160, 1.5)], doors: [R(860, 140, 25, 160)], buttons: [Pt(-10, 500)],
         targets: Targets(t: 5.6, n: 8, c: 120),
       ),
