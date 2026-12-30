@@ -41,6 +41,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   crypto: ^3.0.8 # teste da política de segurança (hash do script da página)
+  http: ^1.6.0 # servidor falso nos testes da conta (sem internet)
+  url_launcher_platform_interface: ^2.3.2 # login do Google falso nos testes
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

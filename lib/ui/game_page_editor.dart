@@ -227,8 +227,8 @@ extension _Editor on _GamePageState {
             stepper('Posição x', m(mg.x), 'x', step),
             stepper('Posição y', m(mg.y), 'y', step),
           ],
-        Pt pt => [stepper('Posição x', m(pt.x), 'x', step), stepper('Posição y', m(pt.y), 'y', step)],
-        _ => <Widget>[],
+        // botão ou bola
+        _ => [stepper('Posição x', m((o as Pt).x), 'x', step), stepper('Posição y', m(o.y), 'y', step)],
       },
     ];
     return Container(

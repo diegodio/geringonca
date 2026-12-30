@@ -144,7 +144,10 @@ class AccountPanel extends StatefulWidget {
   final Account account;
   final Palette c;
   final GameController g;
-  const AccountPanel({super.key, required this.account, required this.c, required this.g});
+
+  /// Mostra também o login por e-mail e senha.
+  final bool emailLogin;
+  const AccountPanel({super.key, required this.account, required this.c, required this.g, this.emailLogin = kEmailLogin});
   @override
   State<AccountPanel> createState() => _AccountPanelState();
 }
@@ -381,11 +384,11 @@ class _AccountPanelState extends State<AccountPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _title(kEmailLogin && _create ? 'Criar conta' : 'Entrar'),
+        _title(widget.emailLogin && _create ? 'Criar conta' : 'Entrar'),
         _sub(tr('Com uma conta você joga todas as fases (sem conta, só as {n} primeiras) e guarda o progresso e as suas fases na nuvem.', {'n': kGuestLevels})),
         // Google: um toque, sem senha e sem e-mail de confirmação
         TB(c: c, primary: true, icon: Icons.account_circle_outlined, label: 'Continuar com o Google', onTap: _busy ? null : _google),
-        if (kEmailLogin) ..._emailForm() else ...[
+        if (widget.emailLogin) ..._emailForm() else ...[
           if (_busy) const Padding(padding: EdgeInsets.only(top: 10), child: LinearProgressIndicator()),
           _message(),
         ],
