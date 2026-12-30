@@ -458,6 +458,8 @@ const kEn = <String, String>{
   'Jogar pesa menos: as telas do menu esperam embaixo da bancada, sem se refazer a cada mudança.': 'Playing is lighter: the menu screens wait underneath the bench instead of rebuilding on every change.',
   'Publicar logo depois de criar uma fase não a duplica mais na sua conta.': 'Publishing right after creating a level no longer duplicates it in your account.',
   'Editor: tocar para desenhar um morro não causa mais um erro no desenho da bancada.': 'Editor: tapping to draw a hill no longer causes a drawing error on the bench.',
+  'Bancada: ao arrastar, a peça fica exatamente embaixo do dedo; antes, ficava um pouco à frente em movimentos rápidos.': 'Workbench: when you drag, the piece stays right under your finger; before, it ran slightly ahead in fast moves.',
+  'Avisos: tocar em um aviso agora mostra o destaque do toque.': 'Notices: tapping a notice now shows the touch highlight.',
   'Desafio': 'Challenge',
   'Revanche: tentar bater esse tempo':
       'Rematch: try to beat that time',
