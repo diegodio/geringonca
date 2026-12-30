@@ -217,6 +217,7 @@ class FakeBackend implements Backend {
 
   String _ownerOf(String id) => levelsOf.entries.firstWhere((e) => e.value.containsKey(id)).key;
 
+  CommunityLevel communityOf(String id) => _community(id);
   CommunityLevel _community(String id) => (
         id: id,
         code: 'f${id.hashCode.abs().toRadixString(36).padLeft(5, '0').substring(0, 5)}',
